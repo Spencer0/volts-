@@ -7,7 +7,7 @@ export type CamMode = 'chase' | 'far' | 'hood' | 'top';
 const a = new Vector3(), b = new Vector3(), c = new Vector3(), q = new Quaternion();
 const damp = (x: number, y: number, k: number, dt: number) => lerp(x, y, 1 - Math.exp(-k * dt));
 export class Cam {
-  mode: CamMode = 'chase'; yaw = 0; pitch = .2; dist = 8; pos = new Vector3(); look = new Vector3(); idle = 9; fov = 62; baseFov = 62; shake = 0; shakeK = 1; motionK = 1; private t = 0; private arm = 8; private ty = 0; private lift = 0; aim = new Vector3(); aimPt = new Vector3(); back = false; private roll = 0; private lagv = new Vector3(); cut: { p: Vector3; l: Vector3; t: number; T: number; p2?: Vector3; l2?: Vector3; fov?: number } | null = null; private py = 0; follow = 1;
+  mode: CamMode = 'chase'; yaw = 0; pitch = .2; dist = 8; pos = new Vector3(); look = new Vector3(); idle = 9; fov = 62; baseFov = 62; shake = 0; shakeK = 1; motionK = 1; private t = 0; private arm = 8; ty = 0; private lift = 0; aim = new Vector3(); aimPt = new Vector3(); back = false; private roll = 0; private lagv = new Vector3(); cut: { p: Vector3; l: Vector3; t: number; T: number; p2?: Vector3; l2?: Vector3; fov?: number } | null = null; private py = 0; follow = 1;
   constructor(public cam: PerspectiveCamera, public ph: Phys) { }
   /** user look: radians */
   orbit(dx: number, dy: number) { if (Math.abs(dx) + Math.abs(dy) < 1e-5) return; this.yaw -= dx; this.pitch = clamp(this.pitch + dy, -.55, 1.25); this.idle = 0; }

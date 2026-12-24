@@ -1,0 +1,2 @@
+/** Names as they appear under a portrait. */
+export const NAMES_OF: Record<string, string> = { odile: 'Odile Fettle', constance: 'Constance Lott', gerald: 'Gerald Plume', lorna: 'Lorna Grubb', desmond: 'Desmond Sprung', delia: 'Delia Sprung', mab: 'Mab Quillfeather', reg: 'Captain Reg Loop', fern: 'Commodore Aldous', whit: 'Whit Waiver', ramona: 'Ramona Crush', nils: 'Wing Commander Updraft', bev: 'Mayor Bev Ribbon', otis: 'Otis Grommet', pip: 'Pip Ledger', dale: 'Dale Momentum' };

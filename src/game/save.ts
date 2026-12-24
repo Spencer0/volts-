@@ -1,0 +1,28 @@
+/** Saves: automatic, versioned, two alternating slots with a checksum, exportable as text. Vehicles are never thrown away: anything overwritten goes to the attic. */
+import { Design, clone, encode } from '../sim/design';
+import { startParts } from '../sim/economy';
+export interface Settings { master: number; music: number; sfx: number; engine: number; voice: number; radio: number; quality: number; autoQ: boolean; sens: number; padSens: number; invY: boolean; shake: number; motion: number; rumble: number; subs: boolean; text: number; cb: number; assist: number; hold: boolean; adv: boolean; fps: boolean; diff: number; camera: string; fov: number; dead: number; few: boolean; follow: boolean; units: 'km' | 'mi' }
+export const DEFSET: Settings = { master: .9, music: .7, sfx: .85, engine: .75, voice: .9, radio: .75, quality: 2, autoQ: true, sens: 1, padSens: 1, invY: false, shake: 1, motion: 1, rumble: .8, subs: true, text: 1, cb: 0, assist: 1, hold: false, adv: false, fps: false, diff: 1, camera: 'chase', fov: 62, dead: .16, few: false, follow: true, units: 'km' };
+export interface Save {
+  v: number; when: number; volts: number; owned: string[]; mats: string[]; cos: string[]; bays: (Design | null)[]; cur: number; bps: Design[]; attic: { d: Design; t: number; why: string }[]; won: Record<string, number>; best: Record<string, number>; tries: Record<string, number>; crates: string[]; ach: string[]; fresh: string[]; seen: Record<string, number>; hour: number; visit: number; orders: { id: string }[]; flags: Record<string, number>; found: string[]; bills: number[]; worst: { d: Design; lost: number; why: string } | null; maps: Record<string, { kb: string[]; pad: string[] }>; ghosts: Record<string, number>; letters: number[]; carried: string[];
+  st: { time: number; dist: number; crashes: number; lost: number; built: number; air: number; big: number; wrecks: number; recover: number; earned: number; fastest: number; highest: number; deepest: number; tests: number; jumps: number; props: number };
+  set: Settings;
+}
+const KEY = 'roadunworthy.save.', VER = 1;
+export const fresh = (): Save => ({ v: VER, when: Date.now(), volts: 60, owned: startParts(), mats: ['ply'], cos: ['horn0', 'plate_plain'], bays: [null, null, null, null, null], cur: 0, bps: [], attic: [], won: {}, best: {}, tries: {}, crates: [], ach: [], fresh: [], seen: {}, hour: 8.4, visit: 0, orders: [], flags: {}, found: [], bills: [], worst: null, maps: {}, ghosts: {}, letters: [], carried: [], st: { time: 0, dist: 0, crashes: 0, lost: 0, built: 0, air: 0, big: 0, wrecks: 0, recover: 0, earned: 0, fastest: 0, highest: 0, deepest: 0, tests: 0, jumps: 0, props: 0 }, set: { ...DEFSET } });
+const sum = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+const pack = (s: Save) => { const j = JSON.stringify(s); return sum(j) + '|' + j; };
+const unpack = (t: string | null): Save | null => { if (!t) return null; const i = t.indexOf('|'); if (i < 0) return null; const j = t.slice(i + 1); if (sum(j) !== t.slice(0, i)) return null; try { return migrate(JSON.parse(j)); } catch { return null; } };
+/** older saves gain whatever they are missing; nothing is ever dropped */
+export function migrate(s: any): Save | null { if (!s || typeof s !== 'object' || !Array.isArray(s.owned)) return null; const f = fresh(); const r = { ...f, ...s, st: { ...f.st, ...s.st }, set: { ...f.set, ...s.set } } as Save; r.v = VER; for (const p of startParts()) if (!r.owned.includes(p)) r.owned.push(p); while (r.bays.length < 5) r.bays.push(null); return r; }
+export class Store {
+  s: Save = fresh(); had = false; ok = true; private slot = 0; private t = 0; private dirty = false; onFail: (() => void) | null = null;
+  load() { let a: Save | null = null, b: Save | null = null; try { a = unpack(localStorage.getItem(KEY + '0')); b = unpack(localStorage.getItem(KEY + '1')); } catch { this.ok = false; } const g = a && b ? (a.when > b.when ? a : b) : a ?? b; if (g) { this.s = g; this.had = true; this.slot = g === a ? 1 : 0; } return this.s; }
+  mark() { this.dirty = true; } tick(dt: number) { this.t += dt; if (this.dirty && this.t > 2) this.flush(); }
+  flush() { this.t = 0; this.dirty = false; this.s.when = Date.now(); try { localStorage.setItem(KEY + this.slot, pack(this.s)); this.slot ^= 1; this.ok = true; } catch { if (this.ok) { this.ok = false; this.onFail?.(); } } }
+  export() { const j = pack(this.s); const b = new TextEncoder().encode(j); let r = ''; for (let i = 0; i < b.length; i += 6000) r += String.fromCharCode(...b.subarray(i, i + 6000)); return 'ROADUNWORTHY-' + btoa(r); }
+  import(t: string) { try { const m = t.replace(/\s+/g, '').match(/ROADUNWORTHY-([A-Za-z0-9+/=]+)/); if (!m) return false; const r = atob(m[1]); const s = unpack(new TextDecoder().decode(Uint8Array.from(r, c => c.charCodeAt(0)))); if (!s) return false; this.s = s; this.flush(); this.flush(); return true; } catch { return false; } }
+  wipe() { const keep = this.s.set, maps = this.s.maps, bps = [...this.s.bps, ...this.s.bays.filter(Boolean) as Design[]]; this.s = fresh(); this.s.set = keep; this.s.maps = maps; this.s.attic = bps.slice(-60).map(d => ({ d, t: Date.now(), why: 'from your last life' })); this.flush(); this.flush(); }
+  /** keep an old version of a vehicle */
+  toAttic(d: Design | null | undefined, why: string) { if (!d || d.parts.length < 3) return; const k = encode(d); if (this.s.attic.length && encode(this.s.attic[this.s.attic.length - 1].d) === k) return; this.s.attic.push({ d: clone(d), t: Date.now(), why }); if (this.s.attic.length > 60) this.s.attic.shift(); this.mark(); }
+}

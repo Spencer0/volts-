@@ -10,9 +10,11 @@ export class WB extends GB {
   uv: number[] = []; cu = 0; cv = 0; base = 0; ao = true; aoH = 2.6;
   v(x: number, y: number, z: number, nx: number, ny: number, nz: number, shade = 1) {
     const i = super.v(x, y, z, nx, ny, nz, shade); while (this.uv.length < i * 2) this.uv.push(0, 0); this.uv.push(this.cu, this.cv);
-    if (this.ao && this.a !== M.GLOW && this.a !== NEON) { const h = this.p[i * 3 + 1] - this.base; let k = h < this.aoH ? .7 + .3 * Math.max(0, h) / this.aoH : 1 + Math.min(.07, (h - this.aoH) * .006); if (this.n[i * 3 + 1] < -.5) k *= .72; const c = i * 4; for (let j = 0; j < 3; j++) this.c[c + j] = Math.min(255, this.c[c + j] * k); }
+    if (this.ao && this.a !== M.GLOW && this.a !== NEON) { const h = this.p[i * 3 + 1] - this.base; let k = h < this.aoH ? .7 + .3 * Math.max(0, h) / this.aoH : 1 + Math.min(.07, (h - this.aoH) * .006); if (this.n[i * 3 + 1] < -.5) k *= .84; const c = i * 4; for (let j = 0; j < 3; j++) this.c[c + j] = Math.min(255, this.c[c + j] * k); }
     return i;
   }
+  // the builder passes itself, so town kits can use the extra shapes inside a local transform
+  in(x: number, y: number, z: number, rx: number, ry: number, rz: number, fn: (g: WB) => void, s: number | [number, number, number] = 1): this { return super.in(x, y, z, rx, ry, rz, fn as (g: GB) => void, s) as this; }
   /** unbevelled box standing on y0, bottom face skipped */
   bx(w: number, h: number, d: number, x = 0, y0 = 0, z = 0, sh = 1, bottom = false) { const a = x - w / 2, b = x + w / 2, c = y0, e = y0 + h, f = z - d / 2, k = z + d / 2; this.quad([b, c, f], [a, c, f], [a, e, f], [b, e, f], sh).quad([a, c, k], [b, c, k], [b, e, k], [a, e, k], sh).quad([a, c, f], [a, c, k], [a, e, k], [a, e, f], sh).quad([b, c, k], [b, c, f], [b, e, f], [b, e, k], sh).quad([a, e, k], [b, e, k], [b, e, f], [a, e, f], sh * 1.06); if (bottom) this.quad([a, c, f], [b, c, f], [b, c, k], [a, c, k], sh); return this; }
   /** bevelled box standing on y0 */

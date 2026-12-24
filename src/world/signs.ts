@@ -3,6 +3,7 @@ export type SignStyle = 'shop' | 'neon' | 'bill' | 'road' | 'warn' | 'white' | '
 export interface SignSpec { id: string; st: SignStyle; bg: number; fg: number; t: string; sub?: string; ic?: string; ac?: number; even?: boolean }
 export const SIGNS: SignSpec[] = []; const S = (st: SignStyle, id: string, bg: number, fg: number, t: string, sub?: string, ic?: string, ac?: number, even = false) => { SIGNS.push({ id, st, bg, fg, t, sub, ic, ac, even }); };
 const R = 0xd8322a, Y = 0xffc72e, T = 0x18a79b, C = 0xfff3d6, D = 0x2b2440, B = 0x245a9e, G = 0x1f7a4a, P = 0xe83e8c, O = 0xf08030, V = 0x6a4bb0, W = 0xfffaf0, K = 0x3a1d0e;
+S('warn', 'lowbridge', Y, D, '1.5 METRES', 'THE BRIDGE ALWAYS WINS'); S('notice', 'bigpipe', W, D, 'STORM PIPE. NOT A SHORT CUT.', 'it is a short cut', undefined, B);
 // ---- landmarks and big names
 S('shop', 'pft', R, C, 'PASS FIRST TIME', 'driving school. results may vary.', 'L', Y); S('hand', 'fourteen', C, K, '14 TIMES AND COUNTING'); S('shop', 'dubious', T, C, 'DUBIOUS AUTO & BAIT', 'you did not get it here', 'fish', Y); S('neon', 'baitpole', D, Y, 'PARTS|BAIT', 'ask which', 'fish', T);
 S('shop', 'reckoning', B, W, 'MATTRESS RECKONING', 'closing down since 1994', 'moon', Y); S('shop', 'finalmattress', P, W, 'FINAL MATTRESS', 'also closing. closing harder.', 'moon', Y); S('neon', 'reckoningp', D, 0x7fd0ff, "THEY'RE|LYING", 'see opposite', 'arrowR', Y); S('neon', 'finalmattressp', D, 0xff8ac0, 'THEY ARE|LYING DOWN', 'see opposite', 'arrowL', Y);
