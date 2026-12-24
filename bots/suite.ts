@@ -1,4 +1,4 @@
-/** npm run bots -- [--missions=a,b] [--arch=engineer,hero] [--k=0,1] [--slice[=50]] [--workers=3] [--fresh] [--cover] [--list] [--trace=5] | career
+/** npm run bots -- [--missions=a,b] [--arch=engineer,hero] [--k=0,1] [--slice[=50]] [--workers=3] [--fresh] [--cover] [--again] [--list] [--trace=5] | career
  *  Every kind of player tries every job. Results go to bots/results/<mission>.json as they happen, so it can be stopped and carried on at any time;
  *  a run is only repeated when its vehicle or its mission changed. --slice stops after that many seconds and says how much is left. */
 import { fork, ChildProcess } from 'child_process'; import fs from 'fs'; import path from 'path';
@@ -11,14 +11,14 @@ import { world, play, hint, describe, revOf, hash, Result } from './lib';
 import { report } from './report';
 process.stdout.on('error', () => { }); export const DIR = path.resolve('bots/results'); fs.mkdirSync(DIR, { recursive: true });
 const A = process.argv.slice(2), opt = (n: string) => { const a = A.find(a => a === '--' + n || a.startsWith('--' + n + '=')); return a === undefined ? undefined : a.includes('=') ? a.slice(a.indexOf('=') + 1) : ''; };
-interface Job { m: string; arch: string; k: number; skill: number; code: string; key: string; rev: string; team?: Team; trace?: number }
+interface Job { seed?: number; m: string; arch: string; k: number; skill: number; code: string; key: string; rev: string; team?: Team; trace?: number }
 type Book = { hint?: Hint; rev?: string; runs: Record<string, Result> };
 export const load = (id: string): Book => { try { return JSON.parse(fs.readFileSync(path.join(DIR, id + '.json'), 'utf8')); } catch { return { runs: {} }; } };
 const save = (id: string, b: Book) => { const f = path.join(DIR, id + '.json'); fs.writeFileSync(f + '.tmp', JSON.stringify(b)); fs.renameSync(f + '.tmp', f); };
 if (process.send && A.includes('--worker')) {
   process.on('message', async (j: Job | { hint: string }) => {
     const ph = await world(); if ('hint' in j) { process.send!({ hint: j.hint, h: hint(ph, MISSION[j.hint]) }); return; }
-    const def = MISSION[j.m]; const d = j.team ? decode(j.team.codes[0])! : decode(j.code)!; const r = play(ph, def, d, { skill: j.skill, cap: def.kind === 'finale' ? 900 : Math.min(400, Math.max(260, (def.par.k === 'time' ? def.par.b ?? 330 : 0) + 8)), wall: def.kind === 'finale' ? 170000 : 50000, carry: j.team ? { designs: j.team.codes.map(c => decode(c)!), order: j.team.order } : null, trace: j.trace, seed: j.team ? j.k + 1 : undefined });
+    const def = MISSION[j.m]; const d = j.team ? decode(j.team.codes[0])! : decode(j.code)!; const r = play(ph, def, d, { skill: j.skill, cap: def.kind === 'finale' ? 900 : Math.min(400, Math.max(260, (def.par.k === 'time' ? def.par.b ?? 330 : 0) + 8)), wall: def.kind === 'finale' ? 170000 : 50000, carry: j.team ? { designs: j.team.codes.map(c => decode(c)!), order: j.team.order } : null, trace: j.trace, seed: j.team ? j.k + 1 : j.seed });
     const s = describe(def.lend ?? d); const out: Result = { ...r, ...s, m: j.m, arch: j.arch, k: j.k, rev: j.rev, ...(j.team ? { name: j.team.name, team: j.team.codes, parts: [...new Set(j.team.codes.flatMap(c => decode(c)!.parts.map(q => q.id)))] } : {}) }; process.send!({ key: j.key, r: out });
   }); process.on('disconnect', () => process.exit(0));
 } else await main();
@@ -40,12 +40,13 @@ async function main() {
     dead.set(id, live);
   }
   if (opt('cover') !== undefined) { jobs.length = 0; for (const c of cover(books as any)) { const code = encode(c.d), key = 'cover/' + c.part + '/' + hash(code); if (!books[c.m] || books[c.m].runs[key]) continue; jobs.push({ m: c.m, arch: 'cover', k: 0, skill: .9, code, key, rev: books[c.m].rev! }); } }
-  else for (const id in books) for (const k in books[id].runs) { const r = books[id].runs[k]; if (archs.includes(r.arch as Arch) && r.arch !== 'cover' && !dead.get(id)?.has(k)) delete books[id].runs[k]; }
+  else if (opt('again') !== undefined) { /* "can win" is about possibility: where fewer than three types won first time, the losers get two more starts */ jobs.length = 0; for (const id in books) { const def = MISSION[id], R = Object.values(books[id].runs).filter(r => r.arch !== 'cover' && r.arch !== 'again' && r.state !== 'refused'), won = new Set(R.filter(r => r.medal).map(r => r.type)); if (def.kind === 'finale' || def.lend || won.size > 2) continue; for (const r of R) if (!r.medal && !won.has(r.type)) for (const seed of [1, 2]) { const key = `again/${r.arch}/${r.k}/${seed}/${hash(r.code)}`; if (!books[id].runs[key]) jobs.push({ m: id, arch: 'again', k: r.k, skill: SKILL[r.arch as Arch] ?? .8, code: r.code, key, rev: books[id].rev!, seed }); } } }
+  else for (const id in books) for (const k in books[id].runs) { const r = books[id].runs[k]; if (archs.includes(r.arch as Arch) && r.arch !== 'cover' && r.arch !== 'again' && !dead.get(id)?.has(k)) delete books[id].runs[k]; }
   // mix the missions up so a short slice says something about all of them
   if (jobs.length > 1) { const by = new Map<string, Job[]>(); for (const j of jobs) (by.get(j.m) ?? by.set(j.m, []).get(j.m)!).push(j); jobs.length = 0; const L = [...by.values()]; while (L.some(l => l.length)) for (const l of L) if (l.length) jobs.push(l.shift()!); }
   if (opt('list') !== undefined) { console.log(jobs.length, 'to run,', have, 'done'); return; } const total = jobs.length; let done = 0;
   const book = (j: Job, r: Result) => { books[j.m].runs[j.key] = r; save(j.m, books[j.m]); done++; if (opt('quiet') === undefined) console.log(`${j.m.padEnd(16)} ${(j.arch + '/' + j.k).padEnd(14)} ${r.name.slice(0, 22).padEnd(22)} ${r.type.padEnd(16)} ${r.state.padEnd(7)} ${'-BSG'[r.medal]} t ${String(r.t).padStart(5)} score ${String(r.score).padStart(6)} hp ${r.hp} ${(r.ms / 1000).toFixed(1)}s ${r.bad.length ? '!! ' + r.bad.join('; ') + ' ' : ''}${r.state === 'won' ? '' : r.why.slice(0, 90)}`); };
   onMsg = (w, x) => { if (w.prev) book(w.prev, x.r); }; onDead = (_w, j, why) => { if (!j || 'hint' in j) return; const d = j.team ? null : decode(j.code)!; book(j, { ...(d ? describe(d) : { name: j.team!.name, type: 'team', n: 0, kg: 0, parts: [], code: '' }), m: j.m, arch: j.arch, k: j.k, rev: j.rev, state: 'hung', medal: 0, t: 0, score: 0, why, hp: 0, vmax: 0, bad: ['hung'], ms: Date.now() - T0, steps: 0 }); };
-  await pump(() => jobs.shift() ?? null);
+  if (jobs.length) await pump(() => jobs.shift() ?? null);
   for (const w of ws) if (w.p.connected) w.p.disconnect(); for (const id in books) if (Object.keys(books[id].runs).length) save(id, books[id]); console.log(`${done} of ${total} run, ${have} already done, ${jobs.length} left, ${((Date.now() - T0) / 1000).toFixed(0)} s`); if (!jobs.length && slice === Infinity) report(); void SKILL; void HEROES; void hero;
 }

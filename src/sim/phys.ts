@@ -11,7 +11,7 @@ export const DT = 1 / 60;
 export const CG = { WORLD: 1, PROP: 2, VEH: 4, FOOT: 8, PROJ: 16 };
 export const groups = (m: number, f: number) => ((m & 0xffff) << 16 | (f & 0xffff)) >>> 0;
 export interface WorldFns { heightAt(L: Layout, x: number, z: number): number; surfAt(L: Layout, x: number, z: number): Surf; waterLevel(L: Layout, x: number, z: number): number }
-export interface Thing { body: RAPIER.RigidBody; col: RAPIER.Collider; id: string; mass: number; steel: boolean; hx: number; hy: number; hz: number; float: number; prop: number; type: PropType | null; ttl: number; tag: string; dead: boolean; held: any; hp: number; fragile: number; anchored: boolean; data: any; round?: string; sound: string; inWater: number }
+export interface Thing { body: RAPIER.RigidBody; col: RAPIER.Collider; id: string; mass: number; steel: boolean; hx: number; hy: number; hz: number; float: number; prop: number; type: PropType | null; ttl: number; tag: string; dead: boolean; held: any; hp: number; fragile: number; anchored: boolean; data: any; round?: string; sound: string; inWater: number; /** delivered: hooks leave it alone */ home?: boolean }
 export interface Ev { t: string; x: number; y: number; z: number; k?: string; m?: number; a?: any; nx?: number; ny?: number; nz?: number }
 export interface Info { veh?: Vehicle; part?: PartRt; thing?: Thing; surf: Surf; tag?: string; steel?: boolean }
 export interface Zone { x: number; y: number; z: number; r: number; k: 'ice' | 'grease' | 'glue' | 'brick' | 'smoke' | 'fire' | 'hedge'; t: number; col?: RAPIER.Collider; own?: any }
