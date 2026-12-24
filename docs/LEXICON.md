@@ -10,8 +10,8 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 
 | Status | Terms |
 |---|---|
-| present | 464 |
-| partial | 33 |
+| present | 468 |
+| partial | 29 |
 | MISSING | 0 |
 | CUT | 36 |
 | pending | 32 |
@@ -44,7 +44,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | toy before game | present | You can build and drive before accepting any job: `game.ts` `driveIt()` |
 | tinkering | present | Stat changes show before you place a part, with 300 undo steps: `builder.ts` |
 | iteration loop | present | Hold recover to rebuild on the spot, or one key to the workshop and one to drive out, no loading: `game.ts` `rebuild()` |
-| time-to-fun | partial | Title, one button, two wheels, drive. Short by design, but nobody has timed it: `screens.ts` |
+| time-to-fun | present | Fresh save, real clicks, software drawing: wheels on 18 s after the title, moving at 24 s, by a scripted player that knows what to do: `docs/QA.md` |
 | slapstick | present | Parts fly off, one hubcap always rolls away, people dive: `fx.ts` `hubcap()`, `town.ts` `dive()` |
 | water-cooler moment | present | 20 staged absurd events, such as a parade float under a low bridge: `town.ts` events list |
 | clip-worthy | partial | Slow motion on part loss and wins, and a photo mode; no clip or replay capture: `game.ts` `slow()`, `screens.ts` `photo()` |
@@ -390,7 +390,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | attrition | present | Beaten can mean stripped, stuck or worn down: `mission.ts` `beaten()` |
 | preparation phase | present | Briefing, workshop, then a line-up of five bays: `storyCore.ts` `lineup()` |
 | counter-building | present | The briefing names the opposition and any build may answer it: `storyCore.ts` `brief()` |
-| scouting | partial | Opposition is described in words; you cannot look at the foe's vehicle first: `mission.ts` `brief.opposition` |
+| scouting | present | The briefing shows a picture of each opponent, built from the same parts as yours: `scout.ts`, `storyCore.ts` `brief()` |
 | checkpoint | present | The finale resumes at the last movement: `storyCore.ts` `from` |
 | spectacle | present | The Variance walks down the runway, wades the lake and loses towers, floors and its clubhouse: `variance.ts`, `docs/img/finale.jpg` |
 | escalation | present | Carts, trucks, gazebo for pursuit; four act bosses, then The Variance |
@@ -584,7 +584,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | frame pacing | present | Drawn between physics steps so motion stays even: `game.ts` `alpha` |
 | 1% low | present | Shown with the frame rate, over the last 1,200 frames: `hud.ts` `perf()` |
 | 0.1% low | present | Same place as 1% low |
-| hitch | partial | Town building is cut into 2 ms slices, yet first use of a shader can still stop a frame: `view.ts` `work()` |
+| hitch | present | Town building is cut into 2 ms slices, shaders are compiled and one crash is rehearsed behind the loading bar: `view.ts`, `game.ts` `practice()` |
 | jank | partial | Picture size adapts to slow machines; not measured on any: `gfx.ts` `adapt()` |
 | main thread | present | Everything runs there, in slices: `view.ts` `work()`, `bank.ts` |
 | worker thread | CUT | Rules and physics share data every step; building the town is sliced into 2 ms pieces instead. Logged in `DECISIONS.md` |
@@ -613,7 +613,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | soak test | pending | Expected in `bots/suite.ts` |
 | stress test | pending | Expected: many vehicles and full builds at once in `bots/suite.ts` |
 | thermal throttling | partial | Picture size drops if the machine slows; never tried on a hot laptop: `gfx.ts` `adapt()` |
-| cold start | partial | A real progress bar with 6.5 s at most for town building; total never timed: `game.ts` |
+| cold start | present | Progress bar, 6 to 8 s to the title on the 4-core test machine without a graphics card: `game.ts` |
 
 ## §14 Bots and testing
 

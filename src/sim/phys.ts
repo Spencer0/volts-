@@ -83,7 +83,7 @@ export class Phys {
     for (const t of this.things) { if (t.ttl !== Infinity) t.ttl -= DT; if (t.body.isSleeping() || t.anchored) continue; const p = t.body.translation(); const wl = this.water(p.x, p.z); if (wl > -1e5 && p.y - t.hy < wl + .1) { const sub = clamp((wl + .08 * Math.sin(this.time * 1.3 + p.x) - (p.y - t.hy)) / (2 * t.hy)); const v = t.body.linvel(); if (!t.inWater) this.emit('splash', p.x, wl, p.z, '', Math.min(3, t.mass / 60 * Math.abs(v.y) * .3)); t.inWater = 1; const up = t.mass * GRAV * sub * (t.float ? 1.9 * t.float : .35), k = Math.min(.9, sub * DT * 1.6) * t.mass; t.body.applyImpulse({ x: -v.x * k, y: up * DT - v.y * k * 1.6, z: -v.z * k }, true); const w = t.body.angvel(); t.body.setAngvel({ x: w.x * .97, y: w.y * .97, z: w.z * .97 }, true); } else t.inWater = 0; if (p.y < -60 || p.y > 900) { if (t.tag) { t.body.setTranslation({ x: p.x, y: this.height(p.x, p.z) + 3, z: p.z }, true); t.body.setLinvel({ x: 0, y: 0, z: 0 }, true); } else t.ttl = -1; } }
     for (let i = this.things.length - 1; i >= 0; i--) { const t = this.things[i]; if (t && t.ttl < 0 && !t.held) { this.emit('poof', ...this.at(t), t.id, t.hx); this.kill(t); } }
     for (let i = this.zones.length - 1; i >= 0; i--) { const q = this.zones[i]; if ((q.t -= DT) < 0) this.dropZone(q); }
-    stepShots(this); this.w.step(this.eq);
+    stepShots(this); for (const v of this.vehicles) v.brace(); this.w.step(this.eq);
     this.eq.drainContactForceEvents(e => { const a = this.info.get(e.collider1()), b = this.info.get(e.collider2()); if (!a || !b) return; const J = e.totalForceMagnitude() * DT; this.contact(a, b, J); });
     for (const v of this.vehicles) v.post();
   }
