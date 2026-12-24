@@ -2,7 +2,7 @@
  *  Everything is judged on outcomes: nobody ever asks how. */
 import { Vector3, Quaternion } from 'three';
 import { Thing, DT, CG, groups } from './phys';
-import { Vehicle } from './vehicle';
+import { Vehicle, PartRt } from './vehicle';
 import { GRAV } from './design';
 import { MissionRun, Marker, Actor, Medal, Target, Decal } from './mission';
 import { Roads, Driver } from './driver';
@@ -84,6 +84,15 @@ export function fight(m: MissionRun, o: { foes: Actor[]; leash?: ZoneAt; range?:
   const out = new Set<Actor>(); m.onStart(() => { for (const f of o.foes) if (f.driver && f.driver.goal.k === 'idle') { f.driver.goal = f.v.armed && f.v.parts.some(p => p.d.weapon && !['ram', 'ball', 'saw'].includes(p.d.weapon.kind)) ? { k: 'shoot', v: m.player, range: o.range ?? 24 } : { k: 'chase', v: m.player }; if (o.leash) f.driver.leash = o.leash; } });
   m.tick(() => { let n = 0; for (const f of o.foes) if (m.beaten(f)) { n++; if (!out.has(f)) { out.add(f); m.push('break', f.v.pos.x, f.v.pos.y, f.v.pos.z, out.size, f.name); o.onOut?.(f, out.size); if (f.driver) f.driver.goal = { k: 'idle' }; } } if (o.count !== false && o.foes.length > 1) m.hud.count = { n, of: o.foes.length, what: 'dealt with' }; if (o.bars !== false) m.hud.bars = o.foes.filter(f => !f.out).slice(0, 3).map(f => ({ name: f.name, v: f.v.health, foe: true })); if (n >= o.foes.length) (o.done ?? (() => m.finish()))(); });
   m.aim(() => { let t: Actor | null = null, d = 1e9; for (const f of o.foes) if (!f.out && !f.v.dead) { const q = f.v.pos.distanceTo(m.player.pos); if (q < d) { d = q; t = f; } } return t ? { kind: 'shoot', x: t.v.pos.x, y: t.v.pos.y, z: t.v.pos.z, v: t.v, range: 18 } : null; }); return { out };
+}
+/** A boss is a conversation, not a target. Every phase but the last has a pool of armour that can only be spent so fast; when it is gone the boss shuts up shop for a while, sheds something silly, and comes back. Only in the last phase can it really come apart. Nobody ends this in one salvo. */
+export function phases(m: MissionRun, A: Actor, o: { n?: number; /** share of its own hp per phase */ pool?: number; guard?: number; open?: number; intro?: number; who?: string; lines?: string[]; onPhase?: (k: number) => void } = {}) {
+  const v = A.v, n = o.n ?? 3, open = o.open ?? 5, tough0 = v.toughness; let total = 0; for (const p of v.parts) total += p.max; const size = total * (o.pool ?? .06); let k = 0, pool = size, shut = o.intro ?? 5, budget = 0; const S = { get k() { return k; }, get shut() { return shut > 0; }, get last() { return k >= n - 1; } };
+  const vital = (p: PartRt) => p === v.root || !!p.d.engine || !!p.d.wheel || !!p.d.prop || !!p.d.jet || !!p.d.fuel || !!p.d.water || !!p.d.joint || v.gr.adj[p.i].filter(j => v.parts[j].alive).length > 1; const hurt0 = v.hurt, lose0 = v.lose;
+  v.hurt = function (p, d, kind, src) { if (S.last && shut <= 0) return hurt0.call(v, p, d, kind, src); if (shut > 0 || !p.alive || pool <= 0) return; const e = Math.min(d / v.toughness, budget, pool); if (e <= 0) return; budget -= e; pool -= e; const floor = vital(p) ? p.max * .5 : 0; hurt0.call(v, p, Math.min(e * v.toughness, Math.max(0, p.hp - floor)), kind, src); };
+  v.lose = function (L, why) { if (S.last && shut <= 0) return lose0.call(v, L, why); lose0.call(v, L.filter(p => !vital(p)), why); };
+  m.tick(() => { if (A.out) return; budget = Math.min(size / open, budget + size / open * DT); if (shut > 0) { shut -= DT; if (shut <= 0) { if (S.last) v.toughness = tough0 * .6; m.push('phase', v.pos.x, v.pos.y, v.pos.z, k + 1, S.last ? 'Its armour is off for good' : 'Now. It is open'); } } else if (!S.last && pool <= 0) { k++; pool = size; shut = o.guard ?? 13; A.still = 0; const junk = v.parts.filter(p => p.alive && v.att(p) && !vital(p)).slice(0, 4); if (junk.length) lose0.call(v, junk, 'shed'); m.push('phase', v.pos.x, v.pos.y, v.pos.z, k + 1, `Phase ${k + 1}. Armour up`); const l = o.lines?.[k - 1]; if (l) m.say(o.who ?? A.char ?? 'constance', l); o.onPhase?.(k); } if (!S.last || shut > 0) A.still = 0;
+    const b = m.hud.bars?.find(b => b.name === A.name); if (b) b.v = clamp((n - 1 - k + (S.last ? clamp((v.health - .3) / .7) : pool / size)) / n); if (shut > 0) m.hud.note = `${A.name}: armour up, ${Math.ceil(shut)}`; }); return S;
 }
 /** these two mend each other while they are close */
 export function couple(m: MissionRun, A: Actor, B: Actor, r: number) { const line: Decal = { k: 'line', a: new Float32Array(6), n: 0 }; m.decals.push(line); m.tick(() => { const on = !A.out && !B.out && A.v.pos.distanceTo(B.v.pos) < r; line.n = on ? 2 : 0; m.hud.note = on ? 'They are mending each other' : undefined; if (!on) return; line.a.set([A.v.pos.x, A.v.pos.y + 1, A.v.pos.z, B.v.pos.x, B.v.pos.y + 1, B.v.pos.z]); for (const v of [A.v, B.v]) for (const p of v.parts) if (p.alive && v.att(p) && p.hp < p.max) p.hp = Math.min(p.max, p.hp + p.max * .035 * DT); }); }

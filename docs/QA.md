@@ -25,7 +25,7 @@ Found by playing the built page in a headless browser, by bots, or by reading th
 
 | Level | What happened | Cause and fix |
 |---|---|---|
-| S1 | The vehicle vanished off the map when a job restarted during the failure stamp | Result card outlived the job. All cards close when a job starts |
+| S2 | The results card stayed on screen, under the "Failed" stamp, when a job was restarted | The card outlived the job. All cards close when a job starts |
 | S2 | Setting "toggle" on button 1 did nothing and changed the wrong button | Stored one place off. Fixed, and "tap" now really taps |
 | S2 | Share codes lost paint, hats and number plates | Codes now carry looks. Old codes still open |
 | S2 | Walking vehicles fell on their faces when turning | Legs now balance. Odile warns if a build is taller than it is long |
