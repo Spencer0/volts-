@@ -10,10 +10,10 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 
 | Status | Terms |
 |---|---|
-| present | 423 |
-| partial | 56 |
-| MISSING | 28 |
-| CUT | 5 |
+| present | 440 |
+| partial | 32 |
+| MISSING | 4 |
+| CUT | 36 |
 | pending | 53 |
 | all | 565 |
 
@@ -60,7 +60,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | attachment node | present | Each part lists the faces that can attach: `parts.ts` `faces`, `design.ts` `facesOf()` |
 | socket | present | Faces are the sockets; a wheel only takes hold by its hub side: `design.ts` `facesOf()`, `autoOri()` |
 | ghost preview | present | A see-through copy, green, amber or red: `builder.ts` `makeGhost()`, `vehicleView.ts` `uGhostC` |
-| gizmo | partial | A forward arrow and balance markers only; no drag handles, parts are moved by picking up: `builder.ts` |
+| gizmo | CUT | Dragging, arrow keys and the cursor do the job of handles. Logged in `DECISIONS.md` |
 | pivot | present | Multi-cell parts turn about their centre: `design.ts` `centre()` |
 | orientation | present | All 24 turns by three keys: `math.ts` `ORI`, `builder.ts` |
 | symmetry plane | present | Mirror mode with a drawn centre line and a second ghost: `builder.ts` `mirrorPart()` |
@@ -74,7 +74,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | heatmap overlay | present | Green to red over the vehicle: `builder.ts` `heatmap()`, `vehicleView.ts` `uHeatM` |
 | stress view | present | The same overlay: weight carried against part strength, "Weakest": `builder.ts` `heatmap()` |
 | stat delta | present | Up and down arrows beside each reading while a part is held: `builderUi.ts`, `builder.ts` `dS` |
-| radar chart | MISSING | Ten bars and a side-by-side compare table instead; no radar shape is drawn anywhere: `builderUi.ts` `READS` |
+| radar chart | present | Six-point ring for all five bays in the garage's side-by-side view: `screens.ts` `compare()` |
 | tooltip | present | Hover a part or a reading for its explanation: `builderUi.ts` |
 | constraint validation | present | Placement is refused with a reason, and the inspection form warns: `builder.ts` `place()`, `design.ts` `advise()` |
 | connected component | present | Parts not joined to the seat are marked loose: `design.ts` `graph()` |
@@ -82,14 +82,14 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | weld | present | Touching faces join into one rigid body: `design.ts` groups, `vehicle.ts` |
 | joint | present | Hinges, pistons, springs, turntables split the body in two: `parts.ts` `joint`, `vehicle.ts` |
 | sub-assembly | present | Everything beyond a joint is its own moving group: `design.ts` `graph()` |
-| module | partial | You can copy a group of parts, but not save it by name: `builder.ts` clipboard |
+| module | present | Save selected parts, then "Bolt it on" to anything: `screens.ts` `blueprints()`, `builder.ts` `bring()` |
 | prefab | present | 19 ready vehicles to start from: `blueprints.ts` |
 | blueprint | present | Save, name, load, compare and share whole designs: `screens.ts`, `save.ts` `bps` |
 | serialization | present | Five bytes a part: `design.ts` `encode()` and `decode()` |
-| share code | partial | Text code starting `RW1.` with a checksum; it leaves out cosmetics, pattern, plate and button modes: `design.ts` `encode()` |
+| share code | present | Text code with parts, colours, looks, plate and button modes: `design.ts` `encode()`, `decode()` |
 | versioning | present | `RW1.` prefix on codes and a version number with migration on saves: `design.ts`, `save.ts` |
 | thumbnail render | present | Cards show a real render of the design: `vehicleView.ts` `thumbnail()` |
-| turntable | MISSING | You orbit the camera yourself; nothing turns the vehicle for show: `camera.ts` `orbitAt()` |
+| turntable | present | Leave the workshop alone for nine seconds and the view turns slowly round the vehicle: `builder.ts` `camera()` |
 | sandbox | present | The garage has no timer and no part count to pay for: `builder.ts` |
 | iteration time | present | The mesh is rebuilt from cached pieces on each placement, and driving out needs no load: `vehicleView.ts` `build()` |
 | affordance | present | Ghost colour, cursor and highlighted faces say what will happen: `builder.ts` |
@@ -153,7 +153,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | rigid body | present | One Rapier body per welded group: `vehicle.ts` |
 | compound collider | present | Many boxes and rounds on one body: `vehicle.ts` `mkCols()` |
 | fixed timestep | present | 1/60 s always: `phys.ts` `DT`, `game.ts` |
-| substep | partial | Up to four fixed steps in a slow frame; no smaller steps inside one: `game.ts` |
+| substep | CUT | One fixed step per frame at 60 Hz, up to four to catch up; finer steps slow big builds. Logged in `DECISIONS.md` |
 | solver iterations | present | Six: `phys.ts` `numSolverIterations` |
 | constraint | present | Rapier joints between groups, and ropes that pull only when tight: `vehicle.ts`, `kernels.ts` `tether()` |
 | joint limit | present | Hinges and pistons stop at their range: `vehicle.ts` `setLimits` |
@@ -242,13 +242,13 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | collectible | present | 82 crates to bring home: `layout.ts` `crates`, `storyCore.ts` `crateTick()` |
 | secret | present | Hidden crates and named gaps not marked on the map until found: `layout_town*.ts`, `deeds.ts` |
 | stunt jump | present | 22 named ramps that pay once: `layout.ts` `ramps`, `deeds.ts` `step()` |
-| fast travel | partial | "Get towed there" works for jobs only, not for places: `storyCore.ts` |
+| fast travel | present | Tow truck to any depot already found, for five volts, and to any job: `game.ts` `towTo()` |
 | minimap | present | Round map with route and jobs: `hud.ts` `mini()` |
 | waypoint | present | Click the map: `screens.ts` `map()` |
-| fog of discovery | MISSING | The whole map is drawn from the start; districts only give a small reward when first entered: `deeds.ts` `enter()` |
+| fog of discovery | present | Districts you have not visited are veiled on the map: `screens.ts` `map()` |
 | metrics | present | One set of sizes: 0.7 m cells, road widths, 4 m ground grid, 6 m bridge wedges: `parts.ts`, `layout_core.ts`, `docs/BIBLE.md` |
 | playable space | present | All 2.4 km square is reachable, with an edge treatment: `layout_fill.ts` |
-| greyboxing | partial | Jobs and vehicles are tried in a plain flat test world without scenery (`testworld.ts`); no grey town was kept |
+| greyboxing | CUT | The flat test world did this for vehicles; the town was judged from drives through it. Logged in `DECISIONS.md` |
 
 ## §7 Humour and writing
 
@@ -286,7 +286,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | voice | present | Each has own words and own nonsense voice: `chatter.ts`, `voices.ts` |
 | subtext | present | The Sprungs feud over a sale, then mention supper at seven: `text.ts`, `missions_act2.ts` |
 | microcopy | present | Buttons, errors and loading tips are in the same voice: `text.ts` `LOADING`, `screens.ts` |
-| localisation-ready | partial | Most writing is in `src/data`, but menu text is inside `screens.ts` and `builderUi.ts` |
+| localisation-ready | CUT | English only. The jokes would need rewriting, not translating. Logged in `DECISIONS.md` |
 
 ## §8 Missions
 
@@ -304,7 +304,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | medal tier | present | Bronze, silver, gold: `mission.ts` `Medal` |
 | par time | present | Shown with your best: `mission.ts` `par`, `storyCore.ts` `hud()` |
 | score attack | present | Burgers, mattresses, percent mown: `par.k` `score` in `missions_act1.ts` |
-| ghost | MISSING | Best times are kept but no recorded run is drawn; `ghosts` in `save.ts` only holds old medals |
+| ghost | present | Your best run on any timed job comes back see-through: `ghost.ts`; switch in Settings, Driving |
 | leaderboard-ready | CUT | Best times stay on this machine (`save.ts` `best`); an online board needs a server, logged in `docs/DECISIONS.md` |
 | escalation | pending | Acts 1 and 2 rise from bins to a boss pair; acts 3 to 5 expected |
 | twist | pending | Small ones exist (the Sprungs heal each other); expected larger ones in acts 3 to 5 |
@@ -318,7 +318,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | cheese | pending | Expected: a bot search for wins that ignore the point of a job |
 | emergent solution | pending | Suggested in `others` lines; expected proof from bots |
 | edge case | present | Dead cargo, cargo stuck at rest, driver off the road are handled: `kernels.ts` `haul()`, `driver.ts` |
-| rubber-banding | MISSING | Rivals keep a fixed pace and do not slow or speed up for you: `kernels.ts` `Rival.pace` |
+| rubber-banding | CUT | Rivals keep an honest pace, so a gold time means something. Logged in `DECISIONS.md` |
 | AI racer | present | Same physics and controls as you: `driver.ts`, `kernels.ts` `race()` |
 | racing line | partial | Rivals follow the road centre and brake for bends; they do not cut to the inside: `driver.ts` |
 | convoy | pending | A scripted follower exists (`kernels.ts` `glide()`); no job uses it yet |
@@ -370,7 +370,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | armour value | present | Armour parts multiply damage down: `vehicle.ts` `hurt()` `def.v` |
 | damage falloff | present | Blast damage fades with distance: `vehicle.ts` blast, `phys.ts` `explode()` |
 | projectile arc | present | Mortars, bowls and mattresses fall in curves: `combat.ts` |
-| lock-on | partial | Homing fireworks follow a target and aim bends towards foes; no lock marker on screen: `combat.ts` `aimDir()` |
+| lock-on | present | Corner marks round whatever the guns picked: `hud.ts` `lock()`, `combat.ts` `aimDir()` |
 | turret traverse | present | Turntables turn at 2.6 rad/s: `vehicle.ts` |
 | firing arc | present | Weapons only reach within a cone of the barrel: `combat.ts` `aimDir()` |
 | ammunition economy | present | Counted shots shown on the buttons: `parts.ts` `ammo`, `hud.ts` |
@@ -425,32 +425,32 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | modular kit | present | Walls, roofs, windows and awnings as reusable pieces: `view_kit_base.ts` |
 | trim sheet | CUT | Surfaces are made in the shader from vertex codes, so there is no trim texture: `material.ts` |
 | texture atlas | present | One 4096-pixel sheet for signs, one for traffic, one for sprites: `view_signs.ts`, `traffic_kit.ts`, `fx.ts` |
-| texel density | partial | Signs share one scale and never stretch; the rest has almost no textures to compare: `view_signs.ts` |
+| texel density | CUT | There are almost no textures, only sign sheets. Logged in `DECISIONS.md` |
 | vertex colour | present | Colour and surface type are stored on corners: `kit.ts`, `view_core.ts` |
-| hand-painted texture | partial | The 2048-pixel ground picture is painted by code, not by hand: `view_ground.ts` `bakeMap()` |
+| hand-painted texture | CUT | Everything is made by code; paint wear comes from noise. Logged in `DECISIONS.md` |
 | decal | present | Stickers, plates, road marks: `cosmetics.ts`, `decals.ts` |
 | wear mask | partial | Lighter edges and burn darkening; no scratch or dirt mask: `kit.ts`, `vehicleView.ts` |
 | paint mask | present | Only painted surfaces take your colour and pattern: `kit.ts` `M.PAINT`, `vehicleView.ts` |
-| triplanar mapping | partial | Surface noise uses the strongest of three directions, without blending: `material.ts` |
+| triplanar mapping | CUT | Noise is taken from world position, no texture to project. Logged in `DECISIONS.md` |
 | instancing | present | Props, people, traffic, garage lamps: `view_props.ts`, `crowd.ts`, `traffic.ts` |
 | LOD | present | Near, far and ground steps: `view.ts`, `view_kits.ts` `FAR` |
-| impostor | MISSING | Far buildings are simple shapes, not flat pictures: `view.ts` `farBlock()` |
+| impostor | CUT | Far blocks are plain shapes already cheap to draw. Logged in `DECISIONS.md` |
 | billboard | present | Particles always face you; real roadside billboards too: `fx.ts`, `layout_town.ts` |
 | skybox | present | A sky dome made in the shader, with sun, stars and clouds: `gfx.ts` |
 | rig | present | One skinned skeleton a person: `characters.ts` |
-| blend tree | partial | Poses are mixed in code by time and speed; there is no named blend tree: `characters.ts` |
+| blend tree | CUT | Code mixes about a dozen poses; a tree would add nothing. Logged in `DECISIONS.md` |
 | additive animation | present | Breathing, gaze and lean are added over any pose: `characters.ts` |
 | inverse kinematics | present | Two-bone arms reach the wheel and held things: `characters.ts` `reach()` |
 | ragdoll | CUT | One animated tumble instead; logged in `docs/DECISIONS.md`, played by `characters.ts` `fall`, `panic` |
-| cloth and jiggle | partial | Hats, moustaches and ties swing; no cloth, flags wave in the shader: `characters.ts` `loose`, `view_live.ts` |
+| cloth and jiggle | CUT | Hats, ties and trailers swing; real cloth would cost physics time. Logged in `DECISIONS.md` |
 | particle system | present | 1,400 pooled particles: `fx.ts` |
 | flipbook | partial | A 4 x 4 sheet of still shapes; no shape plays as an animation: `fx.ts` `atlas()` |
 | ribbon trail | present | Skid marks are a ribbon of 1,600 pieces: `fx.ts` `sk` |
 | skid decal | present | Marks laid where tyres slip, darker with more slip: `fx.ts` `skid()` |
 | debris | present | Up to 130 loose parts that bounce and shrink away: `fx.ts` |
-| dissolve | MISSING | Things shrink away or puff instead: `fx.ts` `poof` |
+| dissolve | CUT | Debris shrinks away in a puff, which reads better at toy scale. Logged in `DECISIONS.md` |
 | hit flash | present | Struck parts flash white: `vehicleView.ts` |
-| impact frame | partial | A star burst and slow motion on big hits; `hitstop` in `game.ts` is declared and never used |
+| impact frame | present | Physics stops for 60 ms on a big hit, off when motion effects are low: `game.ts` `hitstop` |
 | time dilation | present | Slow motion on big hits, losses and wins: `game.ts` `slow()` |
 | photo mode | present | Free camera, hour, lens and save: `screens.ts` `photo()` |
 
@@ -469,13 +469,13 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | spot light | present | Your headlights are a cone in the shader: `material.ts` `uHeadP` |
 | hemisphere light | present | `gfx.ts` `hemi` |
 | ambient light | present | The hemisphere light, coloured by the hour: `gfx.ts` |
-| light probe | MISSING | Reflections use one sky formula for all places: `material.ts` `skyEnv()` |
-| baked lightmap | MISSING | Only corner darkening is baked, not light: `view_core.ts` |
-| global illumination | MISSING | No light bounces between surfaces |
+| light probe | CUT | The sun moves all day, so stored light would be wrong most of the time. Logged in `DECISIONS.md` |
+| baked lightmap | CUT | Same reason as light probe. Logged in `DECISIONS.md` |
+| global illumination | CUT | Same reason; sky and ground colour stand in. Logged in `DECISIONS.md` |
 | ambient occlusion | present | Baked darker towards the ground and in corners: `view_core.ts` `ao`, `kit.ts`; none is computed live |
 | contact shadow | partial | Baked dirt round buildings and the normal shadow map; no extra shadow where vehicles touch: `view_ground.ts` `bakeMap()` |
 | shadow cascade | CUT | One fitted shadow map; logged in `docs/DECISIONS.md`: `gfx.ts` |
-| penumbra | partial | Shadow edges have one fixed softness: `gfx.ts` |
+| penumbra | CUT | One softness, because there is one shadow map. Logged in `DECISIONS.md` |
 | shadow bias | present | -0.0004 and 0.06 along the normal, with steady texel snapping: `gfx.ts` |
 | attenuation | present | Lamp and headlight brightness falls with distance: `material.ts` `lampLight()` |
 | colour temperature | present | Warm lamps, cool moon, sun colour by hour: `gfx.ts` `KEYS` |
@@ -483,43 +483,43 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | golden hour | present | 18:42 has its own colour key: `gfx.ts` `KEYS` |
 | blue hour | present | 20:00 has its own colour key: `gfx.ts` `KEYS` |
 | neon spill | present | Lit signs colour the ground at night: `view_ground.ts` `LightPools` |
-| god rays | partial | Only see-through cones and a glow round the sun: `gfx.ts`, `view_live.ts` lighthouse |
-| volumetrics | partial | Fog by height and distance; nothing is marched through air: `material.ts` |
-| light shafts | partial | The lighthouse beam and job markers are cones: `view_live.ts`, `markers.ts` |
+| god rays | CUT | As volumetrics. Logged in `DECISIONS.md` |
+| volumetrics | CUT | Marching through air is too dear for weak machines; cones of light stand in at lamps and lighthouse. Logged in `DECISIONS.md` |
+| light shafts | CUT | As volumetrics. Logged in `DECISIONS.md` |
 | aerial perspective | present | Distance takes sky and sun colour: `material.ts` |
 | height fog | present | Thicker low down: `material.ts` `uFogH` |
 | heat haze | present | Lower half of the picture shimmers in hot weather: `gfx.ts` `uHeat`; hot weather only comes with a job |
 | light cookie | present | Cloud shadows slide over the ground: `material.ts` `uCloudShade` |
 | emissive | present | Glow surface code: `material.ts` code 6, `kit.ts` `M.GLOW` |
 | bloom | present | Four blurred levels: `gfx.ts` |
-| halation | partial | Bloom alone; no red glow at bright edges: `gfx.ts` |
-| lens flare | MISSING | Nothing is drawn when looking at the sun beyond its glow |
-| exposure | partial | Set by hour and weather; it does not adapt when you enter the dark: `gfx.ts` `uExp` |
+| halation | CUT | Bloom is enough for a clean toy look. Logged in `DECISIONS.md` |
+| lens flare | present | Four faint circles and a glow when the sun is really in view: `gfx.ts` `uFl` |
+| exposure | present | By hour, and eyes adjust under a roof: `gfx.ts` `eye` |
 | HDR | present | Half-float picture until the last pass: `gfx.ts` |
 | tone mapping | present | `gfx.ts` `tm()` |
 | filmic curve | present | A film-like curve plus a little extra contrast: `gfx.ts` `tm()` |
 | colour grading | present | Tint and saturation by hour, weather and mood: `gfx.ts` `uGrade`, `uSat` |
-| LUT | MISSING | Grading is three multipliers, not a lookup picture: `gfx.ts` |
+| LUT | CUT | Tint, saturation and contrast by hour do the grading. Logged in `DECISIONS.md` |
 | vignette | present | `gfx.ts` `uVig` |
 | half-Lambert | present | Light wraps past the edge of the shade: `material.ts` ramp from -0.12 |
 | specular highlight | present | Sun highlight sized by surface code: `material.ts` `sh` |
 | gloss | present | `gl` per surface code: `material.ts` |
 | roughness | partial | Highlight tightness per code stands in for it; no roughness value: `material.ts` |
 | metalness | present | `met` per surface code: `material.ts` |
-| clear coat | partial | Vehicle paint gets a sharper highlight and sky edge, but no second layer: `material.ts` code 7 |
+| clear coat | present | Paint and gloss have a second tight highlight: `material.ts` `coat` |
 | Fresnel | present | On all shiny surfaces and water: `material.ts` `fr`, `view_ground.ts` `fr2` |
-| matcap | MISSING | A sky formula does this job: `material.ts` `skyEnv()` |
-| environment map | partial | A formula for sky, horizon and ground; the town itself is never reflected: `material.ts` `skyEnv()` |
-| planar reflection | MISSING | Water and puddles show sky and lamps only: `view_ground.ts` |
+| matcap | CUT | The sky formula gives the same shine and follows the hour. Logged in `DECISIONS.md` |
+| environment map | CUT | A formula of the sky replaces a stored picture. Logged in `DECISIONS.md` |
+| planar reflection | CUT | It would draw the town twice for one lake. Logged in `DECISIONS.md` |
 | toon ramp | present | One soft step from shade to light: `material.ts` |
-| normal map | MISSING | Only water has a moving bumpy surface, from noise: `view_ground.ts` |
+| normal map | CUT | Flat toy surfaces are the style; surface codes and noise carry the difference. Logged in `DECISIONS.md` |
 | vertex displacement | present | Dents, waves, flags: `vehicleView.ts`, `view_ground.ts` |
 | wind sway | present | Trees and plants lean with the wind: `material.ts` `uWind` |
 | water depth fade | present | Colour and see-through by depth: `view_ground.ts` `dep` |
 | foam | present | At the shore and on wave tops: `view_ground.ts` `fm` |
 | caustics | present | Moving light lines in shallow water: `view_ground.ts` `ca` |
-| flow map | MISSING | Water patterns drift one way everywhere: `view_ground.ts` |
-| refraction | MISSING | The bottom is seen without bending; only a wobble when you are under: `gfx.ts` `uUw` |
+| flow map | CUT | The lake has no current worth showing. Logged in `DECISIONS.md` |
+| refraction | CUT | Colour by depth already hides the bottom. Logged in `DECISIONS.md` |
 | wet-surface response | present | Ground darkens, shines and forms puddles in rain: `material.ts` `wet`, `pud` |
 | dithering | present | Fine noise before the picture is stored: `gfx.ts` last line of the final pass |
 | soft particles | partial | Particles fade near the camera, but cut hard into ground: `fx.ts` |
@@ -532,7 +532,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | Term | Status | Where or how |
 |---|---|---|
 | engine synthesis | present | Each engine family is generated by code: `engines.ts` |
-| granular loop | partial | Tyre and surface loops are built from grains beforehand; none live: `dsp.ts` `grains()` |
+| granular loop | CUT | Engine grains are rendered beforehand, which costs nothing while driving. Logged in `DECISIONS.md` |
 | RPM crossfade | present | Three speed loops mixed at equal power: `vehicle.ts` (audio) |
 | load layer | partial | Load changes loudness and brightness; there is no separate loop: `vehicle.ts` (audio) |
 | Doppler | present | On other vehicles: `vehicle.ts` (audio) `dop` |
@@ -549,8 +549,8 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | voice limiting | present | 30 sounds at once, 5 of a kind: `audio.ts` |
 | priority | present | The quietest gives way; the five nearest vehicles are heard: `audio.ts` |
 | attenuation | present | Quieter and duller with distance: `audio.ts` `where()` |
-| occlusion | MISSING | A wall between you and a sound changes nothing: `audio.ts` `where()` |
-| reverb zone | MISSING | One room sound is used everywhere, tunnel or field: `audio.ts` `init()` |
+| occlusion | present | A ray to each sound; walls halve and muffle it: `audio.ts` `blocked` |
+| reverb zone | present | The echo rises under any roof and falls outdoors: `audio.ts` `room()` |
 | ambience bed | present | Per district, day and night: `ambience.ts` |
 | adaptive score | present | Music follows place, race, fight and boss: `themes.ts`, `sequencer.ts` |
 | stem | present | Each tune has separate lanes: `themes.ts` |
@@ -560,7 +560,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | jingle | present | Sung adverts: `radio.ts` |
 | diegetic radio | present | Five stations through a small dashboard speaker: `radio.ts`, `audio.ts` |
 | ducking | present | Music and town dip for voices, crashes and stings: `audio.ts` `duck()` |
-| sidechain | partial | Dips are triggered by events, not driven by the other sound's level: `audio.ts` `duck()` |
+| sidechain | CUT | Event dips are easier to control than a chained compressor. Logged in `DECISIONS.md` |
 | mix bus | present | Music, effects, engine, voice, radio, town, each with volume: `audio.ts` `bus` |
 | headroom | present | Compressor, limiter and soft ceiling: `audio.ts` `init()` |
 | loudness | present | Sounds are levelled when made: `dsp.ts`; no loudness figure measured |
@@ -582,18 +582,18 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | frame budget | present | Stated in `docs/BIBLE.md`: 60 a second, about 300 draws, 500,000 triangles |
 | frame time | present | Optional line shows average, worst and work time: `hud.ts` `perf()` |
 | frame pacing | present | Drawn between physics steps so motion stays even: `game.ts` `alpha` |
-| 1% low | MISSING | Only rate and worst frame are shown: `hud.ts` `perf()` |
-| 0.1% low | MISSING | Same line lacks it: `hud.ts` `perf()` |
+| 1% low | present | Shown with the frame rate, over the last 1,200 frames: `hud.ts` `perf()` |
+| 0.1% low | present | Same place as 1% low |
 | hitch | partial | Town building is cut into 2 ms slices, yet first use of a shader can still stop a frame: `view.ts` `work()` |
 | jank | partial | Picture size adapts to slow machines; not measured on any: `gfx.ts` `adapt()` |
 | main thread | present | Everything runs there, in slices: `view.ts` `work()`, `bank.ts` |
-| worker thread | MISSING | None is started; work is sliced instead |
+| worker thread | CUT | Rules and physics share data every step; building the town is sliced into 2 ms pieces instead. Logged in `DECISIONS.md` |
 | draw call | present | Shown on the optional line: `hud.ts` `perf()` |
 | batching | present | Props share batches: `view_props.ts` |
 | mesh merging | present | Each town cell and each vehicle is one mesh: `view.ts`, `vehicleView.ts` |
 | instancing | present | People, traffic, trees: `crowd.ts`, `traffic.ts`, `view.ts` |
 | culling | present | By view and distance: `view.ts` |
-| occlusion | MISSING | Things behind buildings are still drawn |
+| occlusion | CUT | A low town hides little; distance limits do the work. Logged in `DECISIONS.md` |
 | texture memory | partial | A few shared sheets (4096 signs, 2048 ground, small noise); the total is not shown: `view_signs.ts`, `view_ground.ts` |
 | garbage collection pressure | partial | Physics and effects reuse vectors; not measured: `vehicle.ts`, `fx.ts` |
 | object pooling | present | Particles, skid pieces, people: `fx.ts`, `crowd.ts` |
@@ -604,7 +604,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | collider simplification | present | Boxes and rounds stand in for models: `vehicle.ts` `mkCols()`, `layout_core.ts` |
 | debris budget | present | 130 loose pieces and 14 broken chunks: `fx.ts`, `vehicle.ts` |
 | streaming cell | present | 96 m: `view.ts` |
-| shader warm-up | MISSING | Town pieces are built while loading, but shaders are never prepared (no `compile` call): `game.ts` |
+| shader warm-up | present | All materials compile behind the loading bar: `game.ts` `load` |
 | dynamic resolution | present | `gfx.ts` `adapt()` |
 | scalability | present | Four quality levels: `gfx.ts` `setQuality()` |
 | determinism | present | Seeded random numbers and fixed steps, no `Math.random` in `src/sim`: `math.ts` `Rng` |
@@ -651,86 +651,3 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | severity | MISSING | No bug list exists in the repository |
 | bug bash | MISSING | No session recorded |
 | release candidate | MISSING | `package.json` says 1.0.0, but no release checklist or candidate is named |
-
-## Gaps worth closing
-
-Every partial and missing term, the most useful first. Sizes are guesses.
-
-### Close first
-
-- **ghost**: Record position and turn ten times a second during a job, keep the best run in `save.ts`, and draw it with a see-through `VehicleView` in `storyCore.ts`. About 60 lines.
-- **share code**: In `design.ts` `encode()` and `decode()`, add cosmetics, pattern, plate and button modes after the parts, as version `RW2.`; keep reading `RW1.` About 30 lines.
-- **shader warm-up, hitch**: In `game.ts` loading, call `compileAsync` once with one of each: vehicle, fire, water, rain, foe. About 8 lines.
-- **1% low, 0.1% low**: In `game.ts`, keep the last 2,000 frame times in a ring; in `hud.ts` `perf()`, sort a copy once a second and show both numbers. About 12 lines.
-- **severity, bug bash, release candidate**: One file `docs/QA.md`: three severity levels, a list of faults with seed and share code, one dated session, and the checks a release must pass. About 40 lines of text.
-- **radar chart**: In `builderUi.ts`, draw the ten readings as a ring on a small canvas in the compare window, two designs over each other. About 30 lines.
-- **heat haze in free play**: Haze, rain and fog only come with jobs. In `game.ts` `env()`, pick weather by day number from a seed when no job is running. About 15 lines. (Heat haze, wet surfaces and rain barks are marked present, but few players will meet them today.)
-- **occlusion (sound)**: In `audio.ts` `where()`, one physics ray per nearby sound, a few times a second; if blocked, halve the volume and lower the filter. About 15 lines.
-- **reverb zone**: Set the level of the one room by place: high in tunnel, drain and garage, low outdoors. `audio.ts` `rev.gain`, called from `game.ts` `hear()`. About 10 lines.
-- **impact frame**: Use the idle `hitstop` in `game.ts`: freeze physics for three frames when a hit takes a part off. About 6 lines.
-- **fog of discovery**: In `screens.ts` `map()`, draw a soft cover over districts not yet in the save's `found` list. `deeds.ts` `enter()` already records them. About 15 lines.
-- **turntable**: In `camera.ts` `orbitAt()`, turn slowly after eight still seconds in the garage and on the title. About 6 lines.
-- **scouting**: Show a small turning picture of each foe in the briefing with `vehicleView.ts` `thumbnail()`. About 15 lines in `storyCore.ts` `brief()`.
-- **lock-on**: Draw a bracket round the target that `combat.ts` `aimDir()` picked. About 12 lines in `hud.ts`.
-
-### Close if time allows
-
-- **module**: "Save group" beside copy: store the clipboard as a small design in `save.ts`, list it with the blueprints. About 40 lines.
-- **clip-worthy**: Keep the last eight seconds of poses and replay them from photo mode; it can share the recorder made for the ghost. About 50 lines.
-- **mascot**: Give Too Much a cup with a face: one sign, one roof figure, one radio line. `signs.ts`, `view_kit_land.ts`, `radio.ts`. About 30 lines.
-- **fast travel**: Add "Get towed there" for districts already visited, for a small fee. `storyCore.ts` map card. About 8 lines.
-- **soft particles**: Give `fx.ts` the ground height under each puff and fade the last 0.5 m. About 10 lines; no depth picture needed.
-- **contact shadow**: A dark soft blob under each wheel and body from the ground distance. `fx.ts`, about 25 lines.
-- **flipbook**: Give smoke four shapes in the sprite sheet and step through them by age. `fx.ts` `atlas()`, about 12 lines.
-- **dissolve**: Drop fragments by noise in `material.ts` as debris ends its life, instead of shrinking. About 8 lines.
-- **friction curve, slip angle**: In `vehicle.ts`, compute the angle from forward and sideways speed and let grip fall to about 85% past its best angle. About 8 lines, then all driving times need a new check, so do it before bot tuning or not at all.
-- **traction control**: Make it a part of "Driving help": with None, drive force may pass the grip limit and spin the wheel. `vehicle.ts`, about 6 lines.
-- **racing line**: Move race targets toward the inside of a bend by up to a third of the road width. `driver.ts`, about 12 lines.
-- **load layer**: One extra intake noise loop per engine, louder with load. `engines.ts` and audio `vehicle.ts`, about 25 lines.
-- **exposure**: Lower or raise `uExp` over one second when a ray to the sky is blocked (tunnel, drain). `game.ts` `env()`, about 8 lines.
-- **lens flare**: Three soft circles along the line from sun to centre in the final pass, hidden when the sun is blocked. `gfx.ts`, about 12 lines.
-- **god rays, light shafts, volumetrics**: Two or three slanted cones at the drain grates and garage door, same trick as the lighthouse. `view_live.ts`, about 15 lines. Real marching through air costs too much on weak machines.
-- **clear coat**: A second, tighter highlight for paint. `material.ts` codes 7 and 13, two lines.
-- **wear mask**: Use the noise picture to show darker primer where hit points are low. `vehicleView.ts`, about 6 lines.
-- **gizmo**: Arrow handles for moving a selection one cell. `builder.ts`, about 40 lines; keys already do this, so a cut is fair.
-
-### Needs measuring or a decision, not code
-
-- **emergent gameplay, versatility**: Let the bot suite list wins by unusual designs, and test the written tricks.
-- **time-to-fun, cold start**: Time from page open to first drive on one ordinary laptop and write it in `docs/QA.md`.
-- **game feel, appeal**: Needs people who did not make the game: five players, ten minutes each.
-- **stat budget, data-driven tuning, inflation**: Come from bot results: cost against win rate by part, and volts held at each job.
-- **jank, thermal throttling, garbage collection pressure, physics budget, overdraw, texture memory**: One 20-minute run on a weak laptop with the frame numbers above; print picture memory (`renderer.info.memory`) in the same line.
-- **saturation hierarchy, value structure**: Take five fixed shots, view them in grey, and note the result in the bible.
-- **art bible**: Add ten lines and four pictures to `docs/BIBLE.md`: shapes, colours by district, corner sizes, what not to do.
-- **localisation-ready**: Cut: English only. The jokes would need rewriting, not translation. If wanted later, move menu text from `screens.ts` and `builderUi.ts` into `text.ts`.
-
-### Honest cuts, to be logged as decisions
-
-- **rubber-banding**: Rivals keep an honest pace, so gold times mean something. The brief asks for it sparingly; none is the sparing end.
-- **LUT**: Tint, saturation and contrast by hour already do the grading.
-- **matcap**: The sky formula gives the same shine and follows the hour.
-- **environment map**: A formula replaces a stored picture; the town is not mirrored in paint.
-- **planar reflection**: It would draw the town twice for one lake.
-- **light probe, baked lightmap, global illumination, bounce light**: The sun moves all day, so stored light would be wrong most of the time. Sky and ground colour stand in.
-- **normal map, roughness, triplanar mapping, hand-painted texture, texel density**: Flat toy surfaces are the style; surface codes and noise carry the difference.
-- **flow map, refraction**: The water has no current worth showing, and colour by depth already hides the bottom.
-- **halation**: Bloom is enough for a clean toy look.
-- **penumbra**: One softness, because there is one shadow map.
-- **impostor**: Far blocks are simple shapes, already cheap to draw.
-- **occlusion (drawing)**: A mostly low town hides little; distance limits do the work.
-- **worker thread**: Physics must share the main thread with the game rules; town building is sliced to 2 ms instead.
-- **substep**: Four fixed steps a frame are enough at 60 a second; finer steps would slow big builds.
-- **granular loop**: Grains are rendered beforehand, which sounds close and costs nothing while driving.
-- **sidechain**: Event dips are easier to control than a chained compressor.
-- **blend tree**: Code mixes about a dozen poses; a tree editor would add nothing.
-- **cloth and jiggle**: Swinging hats and ties stay; cloth would cost physics time.
-- **greyboxing**: The flat test world did this job for vehicles; the town was judged from drives through it.
-
-## Faults found while reading
-
-- **Button modes land on the wrong button.** `builderUi.ts` `groupDraw()` stores the choice at places 0 to 3; `vehicle.ts` `pre()` and `driver.ts` read places 1 to 4. Setting button 1 changes nothing, setting button 2 changes button 1. Fix: use `k + 1` in `groupDraw()`, or read `i - 1` in both others.
-- **"Hold" and "tap" behave the same.** `pre()` in `vehicle.ts` only treats "toggle" differently.
-- **`hitstop` in `game.ts` does nothing.** It is declared and never read.
-- **`npm run bots` and `npm test` fail.** Both name files that do not exist yet: `bots/suite.ts` and `bots/smoke.ts`.
-- **32 of 150 parts are not named in `bots/lab.ts`**, among them the spoiler, blimp, helicopter rotor and brace.

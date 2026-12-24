@@ -58,10 +58,10 @@ float wet=uWet*up*(code==12.?1.:.5);float pud=code==12.?wet*smoothstep(.5,.62,te
 alb*=1.-wet*.38;gl=mix(gl,1.,max(pud,wet*.35));sh=mix(sh,110.,wet);
 float vis=1.;vec3 dd=reflectedLight.directDiffuse;
 vec3 col=(dd*shade+reflectedLight.indirectDiffuse)*(1.-met*.55)*(1.-wet*.38);
-float nv=max(dot(N,V),0.);float fr=pow(1.-nv,4.);vec3 R=reflect(-V,N);
+bool coat=code==7.||code==13.;float nv=max(dot(N,V),0.);float fr=pow(1.-nv,4.);vec3 R=reflect(-V,N);
 vec3 env=skyEnv(R);float litf=clamp(dot(dd,vec3(.4))/(dot(alb,vec3(.4))+.001),0.,1.);
 col+=env*mix(vec3(1.),alb*1.6,met)*(met*.42+gl*(.05+fr*.55)+pud*(.25+.5*fr));
-vec3 H=normalize(uSunDir+V);col+=uSunCol*pow(max(dot(N,H),0.),sh)*gl*litf*shade*(sh*.012+.2)*mix(vec3(1.),alb*1.6,met);
+vec3 H=normalize(uSunDir+V);col+=uSunCol*pow(max(dot(N,H),0.),sh)*gl*litf*shade*(sh*.012+.2)*mix(vec3(1.),alb*1.6,met);if(coat)col+=uSunCol*pow(max(dot(N,H),0.),420.)*2.2*litf*shade+env*fr*.22;
 col+=alb*fr*(uHor*.35+uSunCol*.12*uSunVis)*(1.-met);
 if(uLampN+uHeadI>0.)col+=(alb+pud*.25)*lampLight(vW,N);
 col+=diffuseColor.rgb*emi*1.9${o.map && o.mapNight ? `+diffuseColor.rgb*uNight*${o.mapNight.toFixed(2)}` : ''};

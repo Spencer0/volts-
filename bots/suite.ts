@@ -9,7 +9,7 @@ import { teams, Team } from './teams';
 import { cover } from './cover';
 import { world, play, hint, describe, revOf, hash, Result } from './lib';
 import { report } from './report';
-export const DIR = path.resolve('bots/results'); fs.mkdirSync(DIR, { recursive: true });
+process.stdout.on('error', () => { }); export const DIR = path.resolve('bots/results'); fs.mkdirSync(DIR, { recursive: true });
 const A = process.argv.slice(2), opt = (n: string) => { const a = A.find(a => a === '--' + n || a.startsWith('--' + n + '=')); return a === undefined ? undefined : a.includes('=') ? a.slice(a.indexOf('=') + 1) : ''; };
 interface Job { m: string; arch: string; k: number; skill: number; code: string; key: string; rev: string; team?: Team; trace?: number }
 type Book = { hint?: Hint; rev?: string; runs: Record<string, Result> };

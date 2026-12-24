@@ -22,3 +22,34 @@ Short, in order of how much they shaped the game.
 | Online leaderboard | Needs a server. Times are kept on this machine; designs travel by share code. |
 | Loot with odds | Crates always contain something new. Gambling is not a mechanic here. |
 | Parts going out of date | The brief lists it as something to avoid. Early parts stay the lightest and cheapest answer to something. |
+| Rubber-banding | Rivals keep an honest pace, so a gold time means something. |
+| Impostor | Far blocks are plain shapes already cheap to draw. |
+| Light probe | The sun moves all day, so stored light would be wrong most of the time. |
+| Baked lightmap | Same reason as light probe. |
+| Global illumination | Same reason; sky and ground colour stand in. |
+| LUT | Tint, saturation and contrast by hour do the grading. |
+| Matcap | The sky formula gives the same shine and follows the hour. |
+| Planar reflection | It would draw the town twice for one lake. |
+| Normal map | Flat toy surfaces are the style; surface codes and noise carry the difference. |
+| Flow map | The lake has no current worth showing. |
+| Refraction | Colour by depth already hides the bottom. |
+| Worker thread | Rules and physics share data every step; building the town is sliced into 2 ms pieces instead. |
+| Dissolve | Debris shrinks away in a puff, which reads better at toy scale. |
+| Granular loop | Engine grains are rendered beforehand, which costs nothing while driving. |
+| Sidechain | Event dips are easier to control than a chained compressor. |
+| Blend tree | Code mixes about a dozen poses; a tree would add nothing. |
+| Cloth and jiggle | Hats, ties and trailers swing; real cloth would cost physics time. |
+| Halation | Bloom is enough for a clean toy look. |
+| Penumbra | One softness, because there is one shadow map. |
+| Environment map | A formula of the sky replaces a stored picture. |
+| Triplanar mapping | Noise is taken from world position, no texture to project. |
+| Hand-painted texture | Everything is made by code; paint wear comes from noise. |
+| Texel density | There are almost no textures, only sign sheets. |
+| Localisation-ready | English only. The jokes would need rewriting, not translating. |
+| Volumetrics | Marching through air is too dear for weak machines; cones of light stand in at lamps and lighthouse. |
+| God rays | As volumetrics. |
+| Light shafts | As volumetrics. |
+| Substep | One fixed step per frame at 60 Hz, up to four to catch up; finer steps slow big builds. |
+| Gizmo | Dragging, arrow keys and the cursor do the job of handles. |
+| Greyboxing | The flat test world did this for vehicles; the town was judged from drives through it. |
+| Occlusion culling | A low town hides little; distance limits do the work. |
