@@ -72,7 +72,7 @@ const PULL = ['towbar', 'claw', 'magnet', 'winch', 'sticky', 'forks'], GUN = ['e
 const rot = <T>(a: T[], k: number, n: number): T[] => a.length ? Array.from({ length: Math.min(n, a.length) }, (_, i) => a[(k + i) % a.length]) : [];
 type Kind = 'race' | 'carry' | 'pull' | 'push' | 'fight' | 'climb' | 'people' | 'tall' | 'air' | 'deep' | 'soft';
 const KIND: Record<string, Kind> = { push: 'push', balance: 'carry', race: 'race', tow: 'pull', passengers: 'people', mow: 'push', catch: 'carry', climb: 'climb', fight: 'fight', destroy: 'fight', survive: 'soft', height: 'tall', fly: 'air', air: 'air', lift: 'air', deep: 'deep', dive: 'deep', jump: 'race', chase: 'air', bomb: 'air', herd: 'push', carry: 'carry', cargo: 'carry', protect: 'carry', shield: 'carry', stealth: 'soft', precision: 'soft', build: 'tall', heavy: 'pull', pull: 'pull', defend: 'fight', bridge: 'climb', gentle: 'carry', ball: 'push', billboards: 'fight' };
-export const kindOf = (def: MissionDef, h: Hint): Kind => KIND[def.tag] ?? (h.deep && h.wet ? 'deep' : h.high > 12 ? 'air' : h.foes ? 'fight' : h.items ? 'pull' : 'race');
+export const kindOf = (def: MissionDef, h: Hint): Kind => def.tag === 'chase' && h.items >= 3 ? 'carry' : KIND[def.tag] ?? (h.deep && h.wet ? 'deep' : h.high > 12 ? 'air' : h.foes ? 'fight' : h.items ? 'pull' : 'race');
 /** a purpose-built ground vehicle; v picks between equally sensible ideas */
 function ground(def: MissionDef, x: Ctx, h: Hint, v: number, name: string): Design {
   const own = (L: string[]) => L.filter(i => x.own.has(i)), k = kindOf(def, h), wh = wheelsFor(def, x), n = def.n; const f = h.wet && ['pull', 'race', 'push'].includes(k);
