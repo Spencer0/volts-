@@ -88,7 +88,7 @@ export class MissionRun {
   /** done: grade by time or by score */
   finish(n = this.def.par.k === 'time' ? this.t : this.score, why = '') { this.score = n; const m = this.rank(n); if (m) this.win(m); else this.lose(why || this.rng.pick(this.def.fail)); }
   win(m: Medal) { if (this.state !== 'run') return; this.state = 'won'; this.medal = m; this.ev.push({ t: 'won', v: m }); this.over(); }
-  lose(why = '') { if (this.state !== 'run') return; this.state = 'lost'; this.medal = 0; this.why = why; this.ev.push({ t: 'lost', text: why }); this.over(); }
+  lose(why = '') { if (this.state !== 'run') return; this.state = 'lost'; this.medal = 0; this.why = why ||= this.def.fail[0]; this.ev.push({ t: 'lost', text: why }); this.over(); }
   private over() { for (const a of this.actors) if (a.driver) a.driver.goal = { k: 'idle' }; for (const m of this.markers) m.active = false; }
   /** out of the fight: wrecked, stripped, on its back or unable to move */
   beaten(a: Actor) { const v = a.v; if (a.out) return true; if (v.dead || v.wrecked) return a.out = true; const move = v.parts.some(p => p.alive && v.att(p) && (p.d.engine || p.d.jet)) && v.parts.some(p => p.alive && v.att(p) && (p.d.wheel && p.d.wheel.tq > 0 || p.d.prop || p.d.jet || p.d.water?.kind === 'hover')); a.still = !move || v.health < .3 || v.up.y < .1 && v.speed < 1.5 ? (a.still ?? 0) + DT : Math.max(0, (a.still ?? 0) - DT); if (a.still > 2.5) { a.out = true; v.empty = true; } return !!a.out; }

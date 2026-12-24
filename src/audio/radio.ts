@@ -14,6 +14,7 @@ const ADS: Line[] = [
   ['Mattress Reckoning', 'desmond', 'Mattress Reckoning is closing down! Again! This time I mean it, Delia!', 'angry'],
   ['Final Mattress', 'delia', 'Final Mattress is closing down first. It has been closing down since 1994, and it is very good at it.', 'smug'],
   ['Too Much', 'ad', 'Too Much. You came in for a light bulb. You are leaving with a canoe.', 'happy'],
+  ['Too Much', 'ad', 'Hi kids! It is Baggy, the Too Much bag! I have been on this roof since 1987! Please do not ask to come up. Please do come up.', 'happy'],
   ['Too Much', 'ad', 'Lost a loved one at Too Much? Visit aisle ninety. They have made a life there.'],
   ['Dubious Auto & Bait', 'mab', 'Dubious Auto and Bait. Everything here fell off something. We do not ask, and nor do you.'],
   ['Liability Falls', 'whit', 'Liability Falls Water Park. By hearing this advert you have agreed to it.'],
