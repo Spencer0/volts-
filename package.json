@@ -1,0 +1,27 @@
+{
+  "name": "roadunworthy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ROADUNWORTHY - an open-world vehicle-building game set in Standstill, a town going places.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "check": "tsc --noEmit",
+    "bots": "node tools/run.mjs bots/suite.ts",
+    "test": "node tools/run.mjs bots/smoke.ts"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
