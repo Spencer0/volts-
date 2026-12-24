@@ -25,6 +25,9 @@ Found by playing the built page in a headless browser, by bots, or by reading th
 
 | Level | What happened | Cause and fix |
 |---|---|---|
+| S1 | The last movement of the finale could kill the physics engine outright | A shot that had just vanished was still being asked where it was. Vanished things now leave a harmless stand-in |
+| S2 | The story ended on the same small card as a wheelie-bin job, with its last line cut off | A proper ending: `ending.ts` |
+| S2 | Beaten opponents never gave anything up | They now drop a part you do not own, about every other time |
 | S2 | The results card stayed on screen, under the "Failed" stamp, when a job was restarted | The card outlived the job. All cards close when a job starts |
 | S2 | Setting "toggle" on button 1 did nothing and changed the wrong button | Stored one place off. Fixed, and "tap" now really taps |
 | S2 | Share codes lost paint, hats and number plates | Codes now carry looks. Old codes still open |
@@ -38,3 +41,13 @@ Found by playing the built page in a headless browser, by bots, or by reading th
 | S3 | The lake turned blotchy brown in the distance | Reflections no longer look below the horizon |
 | S3 | Yellow glow filled the screen inside a job zone | The curtain of light hides when you are in it |
 | S3 | One lone blueprint stretched to the full height of the window | Rows keep their own height |
+
+## Measured
+
+| What | Result | How |
+|---|---|---|
+| Random machines, random inputs | 2,400 vehicles, 5 seconds each: no crash, nothing through the floor, fastest 60 m/s | `bots/guard.ts`, seeds 1, 2, 11, 12 |
+| Damaged saves | about 1,000 single-character errors and cut-offs: none believed | `bots/guard.ts` |
+| Same inputs, same result | 60 s with 5 vehicles, identical to the last digit | `bots/repeat.ts` |
+| Memory | 20 jobs in a row: heap level at 139 MB, geometries 65, 132, 154, 170, 176, textures 20 | the real game in a headless browser |
+| All 60 jobs start | 8 to 94 ms each, no console errors | the real game, pictures in `docs/img/jobs_1.jpg` to `jobs_3.jpg` |

@@ -11,10 +11,10 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | Status | Terms |
 |---|---|
 | present | 464 |
-| partial | 32 |
+| partial | 33 |
 | MISSING | 0 |
 | CUT | 36 |
-| pending | 33 |
+| pending | 32 |
 | all | 565 |
 
 ## §1 The idea
@@ -321,7 +321,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | rubber-banding | CUT | Rivals keep an honest pace, so a gold time means something. Logged in `DECISIONS.md` |
 | AI racer | present | Same physics and controls as you: `driver.ts`, `kernels.ts` `race()` |
 | racing line | partial | Rivals follow the road centre and brake for bends; they do not cut to the inside: `driver.ts` |
-| convoy | pending | A scripted follower exists (`kernels.ts` `glide()`); no job uses it yet |
+| convoy | partial | One lorry with the fines box goes round the Interstate in Chain of Command; it has no company: `missions_act4.ts` |
 | escort | present | Ducklings, sofas, geese and trolleys follow or must be herded; no fragile escort, on purpose: `kernels.ts` |
 | delivery | present | Burgers, coffee, bins: `kernels.ts` `haul()` |
 | time trial | present | Quarry climb and derby against the clock: `missions_act1.ts`, `missions_act2.ts` |
