@@ -10,11 +10,11 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 
 | Status | Terms |
 |---|---|
-| present | 440 |
+| present | 464 |
 | partial | 32 |
-| MISSING | 4 |
+| MISSING | 0 |
 | CUT | 36 |
-| pending | 53 |
+| pending | 33 |
 | all | 565 |
 
 ## §1 The idea
@@ -276,13 +276,13 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | background joke | present | A monorail that goes to itself: `view_live.ts` |
 | fake brand | present | Patty Easement, Too Much, Lease and Desist and more: `signs.ts`, `radio.ts` `ADS` |
 | jingle | present | Sung nonsense adverts on the radio: `radio.ts` `jingle` |
-| mascot | MISSING | No brand has a character of its own on signs, radio or street |
+| mascot | present | Baggy, the Too Much shopping bag: 9 metres of him on the roof and a line on the radio: `view_kit_land.ts`, `radio.ts` |
 | tone bible | present | `docs/BIBLE.md` Tone |
 | character bible | present | `docs/BIBLE.md` Cast table |
 | silhouette | present | Each person has own proportions, hat and prop: `characters_cast.ts` |
 | archetype | present | Tyrant, kind clerk, tired mentor, conspiracy man: `docs/BIBLE.md` Cast |
 | motivation | present | A "Wants" for everyone, and Constance's nine days circling: `docs/BIBLE.md`, last letter in `text.ts` |
-| arc | pending | Letters and five-stage chatter are in; Gerald's change of side and the ending need acts 3 to 5 |
+| arc | present | Gerald changes sides in act 4 and moves house; Constance finds her space; Nils lands; Reg gets off the Knot. Told in `missions_act3-5.ts`, closed in Victory Lap |
 | voice | present | Each has own words and own nonsense voice: `chatter.ts`, `voices.ts` |
 | subtext | present | The Sprungs feud over a sale, then mention supper at seven: `text.ts`, `missions_act2.ts` |
 | microcopy | present | Buttons, errors and loading tips are in the same voice: `text.ts` `LOADING`, `screens.ts` |
@@ -306,10 +306,10 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | score attack | present | Burgers, mattresses, percent mown: `par.k` `score` in `missions_act1.ts` |
 | ghost | present | Your best run on any timed job comes back see-through: `ghost.ts`; switch in Settings, Driving |
 | leaderboard-ready | CUT | Best times stay on this machine (`save.ts` `best`); an online board needs a server, logged in `docs/DECISIONS.md` |
-| escalation | pending | Acts 1 and 2 rise from bins to a boss pair; acts 3 to 5 expected |
-| twist | pending | Small ones exist (the Sprungs heal each other); expected larger ones in acts 3 to 5 |
+| escalation | present | Acts rise bins, bosses, a dredger, a flying gazebo, a walking car park: `missions.ts` |
+| twist | present | The pigeon ticket (a car park under the town), the plug echo, Gerald changing sides, and the space being hers all along: `missions_act3.ts` to `missions_act5.ts` |
 | set piece | present | Combine-sized mower on a football pitch; mattress duel: `missions_act1.ts`, `missions_act2.ts` |
-| set-up and payoff | pending | Manholes, plug and lilac space are set up in text; payoffs expected in acts 3 to 5 |
+| set-up and payoff | present | Manholes, plug, ticket "Level 2, Pink Zone" and the fourteen failed tests all pay off in the finale and `ending.ts` |
 | difficulty curve | pending | Order is by wins and stage; expected proof: bot win rate per job |
 | skill check | present | Gold times and precise parking: `mission.ts` `par`, `kernels.ts` `park()` |
 | build check | present | Five metres tall for lightning, low and grippy for the quarry: `missions_act1.ts`, `missions_act2.ts` |
@@ -322,11 +322,11 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | AI racer | present | Same physics and controls as you: `driver.ts`, `kernels.ts` `race()` |
 | racing line | partial | Rivals follow the road centre and brake for bends; they do not cut to the inside: `driver.ts` |
 | convoy | pending | A scripted follower exists (`kernels.ts` `glide()`); no job uses it yet |
-| escort | pending | Passengers can be carried (`kernels.ts` `passengers()`); protecting another mover is expected in act 4 |
+| escort | present | Ducklings, sofas, geese and trolleys follow or must be herded; no fragile escort, on purpose: `kernels.ts` |
 | delivery | present | Burgers, coffee, bins: `kernels.ts` `haul()` |
 | time trial | present | Quarry climb and derby against the clock: `missions_act1.ts`, `missions_act2.ts` |
 | demolition | present | Toll Revolt: `kernels.ts` `topple()` |
-| siege | pending | `kernels.ts` `shield()` is ready; a defend-the-shops job is expected in act 4 |
+| siege | present | Hostile Takeover defends three lemonade stands, Statue of Limitations the founders: `missions_act4.ts` |
 | king of the hill | present | Sumo Sunday: hold the ring and push others out: `kernels.ts` `sumo()` |
 | scoring rubric | present | Medal lines are shown before and after a job: `mission.ts` `medals`, `storyCore.ts` `results()` |
 
@@ -347,8 +347,8 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | power spike | present | Rockets, rotors and the jet each change what you can do: `parts.ts` |
 | gating | present | By count of wins and stage: `missions.ts` `afterCount` |
 | golden path | present | Yellow main jobs: `markers.ts` `COL.job` |
-| critical path | pending | Acts 1 and 2 are complete; the rest is expected with acts 3 to 5 |
-| side content | pending | Blue side markers are ready (`markers.ts`); the 20 optional jobs are not written |
+| critical path | present | 35 main jobs, 4 bosses and the finale, opening at 24 wins of 40: `missions.ts` |
+| side content | present | 20 optional jobs: `missions_side.ts` |
 | completionist | present | 82 crates, 22 gaps, 40 certificates, gold on all: `screens.ts` `notebook()` |
 | milestone | present | The garage gains sofas, lights, trophies, statue heads: `garageDecor.ts` |
 | reward schedule | present | Known in advance: medals and prizes are stated in the briefing: `storyCore.ts` `brief()` |
@@ -382,8 +382,8 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | debuff | present | Acid, glue, blinding: `vehicle.ts`, `combat.ts` |
 | telegraph | present | The boss arm trembles for 1.1 s before it falls: `variance.ts` `slam()` |
 | wind-up | present | The arm lifts back and shakes first: `variance.ts` `step()` |
-| punish window | pending | The arm stays down for a moment (`variance.ts`); the finale job that opens weak points then is expected |
-| phase transition | pending | The phase sound and stamp exist (`storyCore.ts` `missionEv()`); the five-movement finale is expected |
+| punish window | present | After an arm comes down it stays down for a moment; bosses drop their armour with a stamp, "Now. It is open": `variance.ts`, `kernels.ts` |
+| phase transition | present | Five movements with their own ground, stamp and sound: `missions_act5.ts` `LEGS` |
 | set piece | present | Combine mower and Sprung duel; the finale is expected: `missions_act1.ts`, `missions_act2.ts` |
 | gauntlet | present | Three sumo opponents one after another: `kernels.ts` `sumo()` `queue` |
 | arena | present | The Dirt Cathedral and leashed fight circles: `layout_town2.ts`, `kernels.ts` `fight()` |
@@ -392,11 +392,11 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | counter-building | present | The briefing names the opposition and any build may answer it: `storyCore.ts` `brief()` |
 | scouting | partial | Opposition is described in words; you cannot look at the foe's vehicle first: `mission.ts` `brief.opposition` |
 | checkpoint | present | The finale resumes at the last movement: `storyCore.ts` `from` |
-| spectacle | pending | The rolling car park is modelled and can be broken floor by floor (`boss.ts`, `variance.ts`); its battle is expected |
-| escalation | pending | Carts, trucks, gazebo for pursuit; act bosses 3 to 5 expected |
-| climax | pending | Expected: the finale in act 5 |
-| victory lap | pending | Expected after the finale; only a banner and garage changes exist: `storyCore.ts` `world()` |
-| epilogue | pending | Expected after the finale; only stage-five chatter exists: `chatter.ts` |
+| spectacle | present | The Variance walks down the runway, wades the lake and loses towers, floors and its clubhouse: `variance.ts`, `docs/img/finale.jpg` |
+| escalation | present | Carts, trucks, gazebo for pursuit; four act bosses, then The Variance |
+| climax | present | The Variance: `missions_act5.ts` |
+| victory lap | present | A job of that name after the finale, with every resident at the kerb: `missions_side.ts` |
+| epilogue | present | Six shots over the changed town, then the prize: `ending.ts` |
 | New Game Plus | present | "Go round again" keeps parts, raises pay and difficulty: `storyCore.ts` `again()` |
 
 ## §11 Art
@@ -609,7 +609,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | scalability | present | Four quality levels: `gfx.ts` `setQuality()` |
 | determinism | present | Seeded random numbers and fixed steps, no `Math.random` in `src/sim`: `math.ts` `Rng` |
 | interpolation | present | Between the last two steps: `game.ts` `sync()` |
-| memory leak | pending | Old meshes are disposed (`vehicleView.ts`); expected proof: a long bot run |
+| memory leak | present | Checked: 20 jobs in a row in the real game, heap level at 139 MB, geometries levelling off at 176: `docs/QA.md` |
 | soak test | pending | Expected in `bots/suite.ts` |
 | stress test | pending | Expected: many vehicles and full builds at once in `bots/suite.ts` |
 | thermal throttling | partial | Picture size drops if the machine slows; never tried on a hot laptop: `gfx.ts` `adapt()` |
@@ -627,7 +627,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | genetic algorithm | pending | Expected with the search above |
 | fitness function | pending | Expected: job score from `mission.ts` results |
 | coverage | pending | Expected: which parts and jobs bots have used. 118 of 150 parts are named in `bots/lab.ts` |
-| regression suite | pending | `package.json` names `bots/suite.ts`; the file does not exist yet |
+| regression suite | present | `npm test` and `npm run bots` |
 | sensitivity analysis | pending | Expected: change one number, compare win rates |
 | tuning pass | pending | Expected after the first bot results |
 | knob | present | One table each for parts, materials and pay: `parts.ts`, `economy.ts` `VOLTS` |
@@ -642,12 +642,12 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | Pareto frontier | pending | Expected: cost against result per design |
 | pick rate | pending | Expected: how often winning builds use each part |
 | win rate | pending | Expected per job and medal |
-| fuzzing | pending | Expected: random builds and random keys, looking for crashes |
+| fuzzing | present | Random machines with random inputs: `bots/guard.ts` |
 | seed sweep | pending | Expected: same job over many seeds; today each job has one fixed seed: `mission.ts` |
 | soak | pending | Expected: hours of simulated play |
-| smoke test | pending | `package.json` names `bots/smoke.ts`; the file does not exist yet |
-| golden save | pending | Expected: stored saves loaded by each new version; `save.ts` has a version number |
+| smoke test | present | `npm test`: `bots/smoke.ts` |
+| golden save | present | `bots/saves/v1.txt`, loaded by `bots/guard.ts` on every `npm test` |
 | repro steps | pending | Expected: seed plus share code per failure |
-| severity | MISSING | No bug list exists in the repository |
-| bug bash | MISSING | No session recorded |
-| release candidate | MISSING | `package.json` says 1.0.0, but no release checklist or candidate is named |
+| severity | present | `docs/QA.md` |
+| bug bash | present | Recorded in `docs/QA.md` |
+| release candidate | present | Release checks in `docs/QA.md` |

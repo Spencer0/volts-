@@ -9,7 +9,7 @@
     "dev": "node tools/build.mjs --serve",
     "check": "tsc --noEmit",
     "bots": "node tools/run.mjs bots/suite.ts",
-    "test": "node tools/run.mjs bots/smoke.ts"
+    "test": "node tools/run.mjs bots/smoke.ts && node tools/run.mjs bots/guard.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

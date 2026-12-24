@@ -11,8 +11,8 @@ export interface Save {
 const KEY = 'roadunworthy.save.', VER = 1;
 export const fresh = (): Save => ({ v: VER, when: Date.now(), volts: 60, owned: startParts(), mats: ['ply'], cos: ['horn0', 'plate_plain'], bays: [null, null, null, null, null], cur: 0, bps: [], attic: [], won: {}, best: {}, tries: {}, crates: [], ach: [], fresh: [], seen: {}, hour: 8.4, visit: 0, orders: [], flags: {}, found: [], bills: [], worst: null, maps: {}, ghosts: {}, letters: [], carried: [], runs: {}, st: { time: 0, dist: 0, crashes: 0, lost: 0, built: 0, air: 0, big: 0, wrecks: 0, recover: 0, earned: 0, fastest: 0, highest: 0, deepest: 0, tests: 0, jumps: 0, props: 0 }, set: { ...DEFSET } });
 const sum = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
-const pack = (s: Save) => { const j = JSON.stringify(s); return sum(j) + '|' + j; };
-const unpack = (t: string | null): Save | null => { if (!t) return null; const i = t.indexOf('|'); if (i < 0) return null; const j = t.slice(i + 1); if (sum(j) !== t.slice(0, i)) return null; try { return migrate(JSON.parse(j)); } catch { return null; } };
+export const pack = (s: Save) => { const j = JSON.stringify(s); return sum(j) + '|' + j; };
+export const unpack = (t: string | null): Save | null => { if (!t) return null; const i = t.indexOf('|'); if (i < 0) return null; const j = t.slice(i + 1); if (sum(j) !== t.slice(0, i)) return null; try { return migrate(JSON.parse(j)); } catch { return null; } };
 /** older saves gain whatever they are missing; nothing is ever dropped */
 export function migrate(s: any): Save | null { if (!s || typeof s !== 'object' || !Array.isArray(s.owned)) return null; const f = fresh(); const r = { ...f, ...s, st: { ...f.st, ...s.st }, set: { ...f.set, ...s.set } } as Save; r.v = VER; for (const p of startParts()) if (!r.owned.includes(p)) r.owned.push(p); while (r.bays.length < 5) r.bays.push(null); return r; }
 export class Store {
