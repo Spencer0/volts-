@@ -14,8 +14,8 @@ Made from the game's data by `node tools/run.mjs tools/partsdoc.ts`. Do not edit
 | 1 | 1 | 27 |
 | 2 | 5 | 47 |
 | 3 | 10 | 39 |
-| 4 | 17 | 18 |
-| 5 | 24 | 3 |
+| 4 | 17 | 19 |
+| 5 | 24 | 2 |
 
 The shop can order a part one stage early for 20% more.
 
@@ -49,10 +49,10 @@ The shop can order a part one stage early for 20% more.
 | **Lawn Chair** | A driver's seat that weighs nothing. | You are the crumple zone. | So light that three party balloons will take it to the council. | 0 | yours from the start |
 | **Commuter Seat** | The sensible chair. Holds two litres of fuel under the cushion. | Good at nothing in particular. | Its little tank gets a fuel-less build home. | 0 | yours from the start |
 | **Trolley Child Seat** | Tiny. Steers sharper than any other seat. | One good bump and you are a pedestrian. | Build a decoy vehicle around it and drive out of the wreck. | 1 | shop, ϟ140 |
-| **Back-Seat Bench** | Carries two passengers who have opinions. | Passengers scream, and weigh as much as passengers. | Two residents leaning make a surprisingly good counterweight. | 1 | won on "The School Run" (act 1) |
+| **Back-Seat Bench** | Carries two passengers who have opinions. | Passengers scream, and weigh as much as passengers. | Two residents leaning make a surprisingly good counterweight. | 1 | won on "Meals on Wheels, Loosely" (act 1) |
 | **Gunner's Barstool** | Every weapon aims itself a little better and shoots further. | Tall, wobbly, no fuel, no back. | Swivels: weapons can fire backwards without turning the vehicle. | 2 | shop, ϟ360 |
 | **Stolen Recliner** | So comfortable that rough landings stop hurting and fragile passengers relax. | Wide, heavy and evidence. | The footrest kicks: press its button to nudge things off ledges. | 2 | found in a crate |
-| **Fishbowl Cockpit** | Sealed. Drive underwater for as long as you like. | Heavy, and it wants to float back up. | Being sealed also makes it immune to sprays, smoke and slush. | 3 | won on "Dive Bar" (act 3) |
+| **Fishbowl Cockpit** | Sealed. Drive underwater for as long as you like. | Heavy, and it wants to float back up. | Being sealed also makes it immune to sprays, smoke and slush. | 3 | won on "Pigeon English" (act 3) |
 | **Eject-O-Matic** | Fires you, still seated, out of a bad situation. | Fires you. | Judges measure where YOU end up. Several races end with a well-timed launch. | 3 | found in a crate |
 
 ## Wheels (14)
@@ -95,7 +95,7 @@ The shop can order a part one stage early for 20% more.
 | **Espresso Boiler** | Builds up steam into tremendous power. | Ten seconds to warm up and it forgets if you let go. | Its steam cloud blinds anyone tailgating you. | 3 | won on "The Ribbon" (act 3) |
 | **Hush Motor** | Big electric power that works anywhere, even on the lake bed. | Flattens batteries. Hates jumper cables. | Coast downhill with a dynamo and it pays you back. | 4 | shop, ϟ1,200 |
 | **Stadium Jet** | Sheer thrust, any direction, any altitude. | Drinks a tank in a minute and cooks whatever is behind it. | Its exhaust is the best barbecue-lighter and pursuit deterrent in the shop. | 4 | won on "Escape Velocity" (act 4) |
-| **Microwave Reactor** | More power than anything else in one cell. | Overheats. Then explodes. Dings first. | Works as a bomb. Ding. | 5 | found in a crate |
+| **Microwave Reactor** | More power than anything else in one cell. | Overheats. Then explodes. Dings first. | Works as a bomb. Ding. | 4 | found in a crate |
 
 ## Fuel (8)
 
@@ -118,7 +118,7 @@ The shop can order a part one stage early for 20% more.
 
 | Part | Job | Drawback | Surprising trick | Stage | How you get it |
 | --- | --- | --- | --- | --- | --- |
-| **Party Balloons** | Permanent lift that costs no power. | Popped by anything. Blown about by the wind. | Tie them to cargo and it carries itself. | 1 | won on "Meals on Wheels, Loosely" (act 1) |
+| **Party Balloons** | Permanent lift that costs no power. | Popped by anything. Blown about by the wind. | Tie them to cargo and it carries itself. | 1 | won on "The School Run" (act 1) |
 | **Ironing-Board Wing** | A small wing. Lifts when you are quick. | Snaps off in hedges. | Upside down it presses a racer into the road. | 2 | shop, ϟ140 |
 | **Real-Estate Sign Tail** | Keeps the pointy end forwards. | Does nothing at walking pace. | On a fast car it makes powerslides feel deliberate. | 2 | shop, ϟ120 |
 | **Fly-Swatter Elevator** | Gives you proper pitch control in the air. | Fragile, twitchy. | On a car nose it stops jumps turning into somersaults. | 2 | found in a crate |
@@ -127,7 +127,7 @@ The shop can order a part one stage early for 20% more.
 | **Ego Spoiler** | Presses the car into the road as you go faster. | Drag, and nothing at low speed. | Backwards and upside down, it is a wing that thinks it is better than you. | 2 | found in a crate |
 | **Garage-Door Wing** | Serious lift, serious wingspan. | Too wide for most streets and all drive-throughs. | Parked flat over something, it is a very good roof. | 3 | won on "Refund Pending" (act 3) |
 | **Barn Propeller** | Pulls something the size of a shed into the sky. | Enormous. Needs a big engine and clear ground. | Point it at a pursuing vehicle and they stop pursuing. | 3 | shop, ϟ760 |
-| **Patio-Parasol Rotor** | Lifts straight up and hovers. | Greedy, wobbly, slow going forwards. | Turn it sideways for a propeller, upside down for impressive tyre grip. | 3 | won on "Up, Up and Eviction" (act 3) |
+| **Patio-Parasol Rotor** | Lifts straight up and hovers. | Greedy, wobbly, slow going forwards. | Turn it sideways for a propeller, upside down for impressive tyre grip. | 3 | won on "Till Debt Do Us Part" (act 2) |
 | **Bedsheet Glider** | Turns any fall into a long, slow swoop. | Tears at high speed. | Fold a leaf blower behind it: the cheapest aeroplane there is. | 3 | found in a crate |
 | **Deckchair Wing** | A wing that folds away at the press of a button. | Folding it in mid-air is a decision. | Snap it open under something to flick it. | 4 | found in a crate |
 | **Hot-Tub Blimp** | Lifts half a tonne and never gets tired. | The size of a hot tub, and it steers like one. | Turn it over at the bottom of the lake and you are a cork. | 4 | found in a crate |
@@ -191,7 +191,7 @@ The shop can order a part one stage early for 20% more.
 | **Arcade Claw** | Grabs one thing and does not drop it. | Reach of a claw machine. Temperament of a claw machine. | Grab a lamp-post at speed to swing round a corner. | 2 | found in a crate |
 | **Flypaper Pad** | Whatever touches it stays touching it. | Whatever. Touches. It. | On a wrecking ball it stops being a weapon and becomes a crane. | 2 | found in a crate |
 | **Wedding-Cake Box** | Padded. Fragile things arrive unbroken. | Soft walls. No use to anything heavy. | Sit it on the front: the biggest, softest bumper there is. | 2 | won on "The Great Sofa Migration" (act 2) |
-| **Showroom Vacuum** | Sucks in small loose things from a distance, holds them, spits them out. | Small things only. It chokes on ambition. | Set to blow, it is a light cannon loaded with whatever is lying about. | 3 | won on "Pigeon English" (act 3) |
+| **Showroom Vacuum** | Sucks in small loose things from a distance, holds them, spits them out. | Small things only. It chokes on ambition. | Set to blow, it is a light cannon loaded with whatever is lying about. | 3 | won on "Dive Bar" (act 3) |
 | **Too Much Forklift Forks** | Slide under, lift up, put down exactly there. | Everything lifted is hanging off your nose. | Lift somebody's front wheels off the floor. Reverse politely. | 3 | shop, ϟ520 |
 | **Checkout Conveyor** | Moves whatever rests on it, whichever way you like. | Needs power. Moves things you wanted to keep still. | Underneath your vehicle it is a very shy tank track. | 3 | found in a crate |
 | **Popcorn Hopper** | A wide funnel: catches things falling, thrown or shaken loose. | Pours out of the bottom when you open it, or tip over. | Fill it with bricks and open it on a bend. | 3 | shop, ϟ480 |

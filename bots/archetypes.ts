@@ -1,5 +1,5 @@
 /** Ten kinds of player, as code. Each one looks at a job and at the parts it could own by then, and builds a few vehicles. Nothing here knows which design wins. */
-import { PART, PARTS, MATS, Family } from '../src/sim/parts';
+import { SILENT } from '../src/data/rules'; import { PART, PARTS, MATS, Family } from '../src/sim/parts';
 import { BP, BLUE, BLUEPRINTS, UP, BACK, LEFT, RIGHT } from '../src/sim/blueprints';
 import { Design, Placed, occupancy, fits, facesOf, rsize, graph, advise, mirrorPart, clone, recentre, stats, MID, MAX_PARTS, cellKey, autoGroup } from '../src/sim/design';
 import { ownable } from '../src/sim/economy';
@@ -132,9 +132,15 @@ export function beginner(x: Ctx, seed: number): Design {
 }
 /** bend a design to the job's rule: no engine, few parts, a weight limit. null if it cannot be done without a rethink */
 const POWER = (id: string) => !!(PART[id].engine || PART[id].jet || PART[id].gadget?.kind === 'nitro');
-export function comply(def: MissionDef, d: Design): Design | null {
-  const ok = (e: Design) => !def.rule?.check(e, stats(e)); if (ok(d)) return d; const cut = (f: (q: Placed) => boolean): Design => { const e = clone(d); e.parts = e.parts.filter(q => !f(q)); const L = new Set(graph(e).loose); e.parts = e.parts.filter((_, i) => !L.has(i)); return recentre(e); };
-  for (const f of [(q: Placed) => POWER(q.id), (q: Placed) => POWER(q.id) || ['jerry', 'keg', 'battery'].includes(q.id), (q: Placed) => !!PART[q.id].weapon, (q: Placed) => !PART[q.id].seat && !PART[q.id].wheel && !['cube', 'plate', 'beam', 'pole'].includes(q.id) && !POWER(q.id) && q.id !== 'jerry']) { const e = cut(f); if (graph(e).root >= 0 && ok(e)) return e; } return null;
+export function comply(def: MissionDef, d: Design, x?: Ctx): Design | null {
+  const ok = (e: Design) => !def.rule?.check(e, stats(e)); if (ok(d)) return d; const race = def.id === 'noengine' || def.id === 'fiveparts'; const cut = (f: (q: Placed) => boolean): Design => { const e = clone(d); e.parts = e.parts.filter(q => !f(q)); const L = new Set(graph(e).loose); e.parts = e.parts.filter((_, i) => !L.has(i)); return recentre(e); };
+  if (race) for (const f of [(q: Placed) => POWER(q.id), (q: Placed) => POWER(q.id) || ['jerry', 'keg', 'battery'].includes(q.id), (q: Placed) => !!PART[q.id].weapon, (q: Placed) => !PART[q.id].seat && !PART[q.id].wheel && !['cube', 'plate', 'beam', 'pole'].includes(q.id) && !POWER(q.id) && q.id !== 'jerry']) { const e = cut(f); if (graph(e).root >= 0 && ok(e)) return e; }
+  if (!x) return null; // what a person would do about each house rule: swap the engine, add a seat, add weight, stick something out of each side
+  const go = (f: (R: Rig) => void) => { const R = new Rig(d.name, x, d); f(R); const e = R.end(); return graph(e).root >= 0 && ok(e) ? e : null; }, on = { r: 5, lo: 1 };
+  return go(R => { for (let i = 0; i < 14 && stats(R.d).size[1] < 4; i++) { const top = R.d.parts.reduce((a, q) => q.p[1] > a.p[1] && !PART[q.id].seat ? q : a); if (!R.put('pole', top.p[0] - MID, top.p[1] + 1, top.p[2] - 13, { o: UP }) && !R.put('cube', top.p[0] - MID, top.p[1] + 1, top.p[2] - 13) && !R.near('cube', 0, top.p[1] + 1, 1, { r: 4, lo: 1 })) break; } }) ?? go(R => { R.near('bench', 0, 1, 1, on); }) ?? go(R => { R.near('squish', 0, 1, 1, on); }) ??
+    go(R => { let n = 0; R.d.parts = R.d.parts.filter(q => { if (POWER(q.id) && !SILENT.includes(q.id) || q.id === 'leafblower' || q.id === 'jerry') { n++; return false; } return true; }); const e = x.own.has('hush') && n > 2 ? 'hush' : 'escoot'; for (let i = 0; i < Math.max(2, Math.min(4, n)); i++) R.near(e, 0, 1, 1, { ...on, w: 2 }); for (let i = 0; i < 2; i++) R.near('battery', 0, 1, 1, { ...on, w: 2 }); }) ??
+    go(R => { const m = x.mats.has('steel') ? 'steel' : 'ply'; for (let i = 0; i < 90 && stats(R.d).mass < 965; i++) if (!R.near('cube', 0, 0, 0, { r: 4, lo: 0, m })) break; }) ??
+    go(R => { for (let i = 0; i < 12 && stats(R.d).size[0] < 7; i++) { const X = R.d.parts.map(q => q.p[0] - MID), a = Math.max(...X) + 1, z = (i % 4) - 1; for (const y of [1, 2]) if (R.two('cube', a, y, z)) break; } }) ?? null;
 }
 /** nothing but gravity */
 function coasters(x: Ctx): Design[] {
@@ -186,8 +192,9 @@ export function build(arch: Arch, def: MissionDef, x: Ctx, h: Hint, seed = 0): C
       if (x.own.has('escoot') && x.own.has('battery')) L.push(car(x, 'Free Energy', { w: 1, len: 7, wh: 'commuter', rows: 3, eng: 'escoot', kw: 14, top: ['escoot', 'battery', 'dynamo', 'dynamo', 'solar', 'escoot', 'battery', 'dynamo'], fuel: 0 }));
       if (x.own.has('rocket')) { const b = new Rig('Newton', x, car(x, 'Newton', { w: 1, len: 6, wh: 'commuter', kw: 40, top: ['nitro', 'nitro'] })); for (let i = 0; i < 5; i++) b.near('rocket', i % 3 - 1, i > 2 ? 1 : 0, 4, { r: 3, zmin: 2 }); L.push(b.end()); } break; }
   }
-  if (def.rule && !['hero', 'blueprint', 'horsepower'].includes(arch)) { if (arch === 'minimalist' || arch === 'specialist') L.push(...frugal(x, k)); if (['engineer', 'specialist', 'scientist'].includes(arch)) L.push(...coasters(x).filter((_, i) => (i + ['engineer', 'specialist', 'scientist'].indexOf(arch)) % 3 === 0)); }
-  const seen = new Set<string>(), out: Cand[] = []; for (const d0 of L) { const d = d0 && def.rule && arch !== 'blueprint' && arch !== 'hero' ? comply(def, d0) : d0; if (!d || !legal(d, x)) continue; const key = JSON.stringify(d.parts.map(q => [q.id, q.p, q.o, q.m])); if (seen.has(key)) continue; seen.add(key); out.push({ arch, k: out.length, name: d.name, d, skill: SKILL[arch] }); } return out;
+  if (def.rule && !['hero', 'blueprint', 'horsepower'].includes(arch)) { if (arch === 'minimalist' || arch === 'specialist') L.push(...frugal(x, k)); if (def.id === 'noengine' && ['engineer', 'specialist', 'scientist'].includes(arch)) L.push(...coasters(x).filter((_, i) => (i + ['engineer', 'specialist', 'scientist'].indexOf(arch)) % 3 === 0)); }
+  if (def.rule && ['engineer', 'specialist', 'scientist', 'minimalist'].includes(arch)) { const i = ['engineer', 'specialist', 'scientist', 'minimalist'].indexOf(arch), wh = own(['commuter', 'slick', 'knobbly', 'donut'])[i] ?? 'commuter'; L.push(car(x, ['Slip Road', 'Letterbox', 'Lab Rat', 'Coin Slot'][i], { w: 0, len: 5, wh, kw: 40, nose: i === 1 ? ['plough'] : i === 2 ? ['bumper'] : [], fuel: 1 })); if (x.own.has('track')) L.push(car(x, ['Mouse', 'Mole', 'Vole', 'Stoat'][i], { w: 0, len: 5, wh: 'track', kw: 40, fuel: 1 })); }
+  const seen = new Set<string>(), out: Cand[] = []; for (const d0 of L) { const d = d0 && def.rule && !['blueprint', 'hero', 'horsepower'].includes(arch) ? comply(def, d0, x) : d0; if (!d || !legal(d, x)) continue; const key = JSON.stringify(d.parts.map(q => [q.id, q.p, q.o, q.m])); if (seen.has(key)) continue; seen.add(key); out.push({ arch, k: out.length, name: d.name, d, skill: SKILL[arch] }); } return out;
 }
 // ---------- what is it? ----------
 /** how it moves + what it does with that. Two winners count as different only when this differs. */
