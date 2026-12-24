@@ -8,7 +8,7 @@ export const startParts = () => [...START_PARTS];
 const shopParts = () => PARTS.filter(p => p.src === 'shop');
 /** what is on Mab's shelves right now. Changes after every mission; dearest wanted thing can always be ordered. */
 export function shelves(P: Purse, stage: number, visit: number): { id: string; price: number; tag: 'shelf' | 'bargain' }[] {
-  const r = new Rng(visit * 7919 + 31); const L = shopParts().filter(p => !P.owned.has(p.id) && p.stage <= stage); L.sort((a, b) => a.stage - b.stage || a.price - b.price); const n = Math.min(7, L.length); const pick: typeof L = []; const pool = [...L]; /* always two of the cheapest so nothing is ever out of reach */ for (let i = 0; i < 2 && pool.length; i++) pick.push(pool.shift()!); while (pick.length < n && pool.length) pick.push(pool.splice(Math.floor(r.next() * pool.length), 1)[0]);
+  const r = new Rng(visit * 7919 + 31); const L = shopParts().filter(p => !P.owned.has(p.id) && p.stage <= Math.max(1, stage)); L.sort((a, b) => a.stage - b.stage || a.price - b.price); const n = Math.min(7, L.length); const pick: typeof L = []; const pool = [...L]; /* always two of the cheapest so nothing is ever out of reach */ for (let i = 0; i < 2 && pool.length; i++) pick.push(pool.shift()!); while (pick.length < n && pool.length) pick.push(pool.splice(Math.floor(r.next() * pool.length), 1)[0]);
   const bar = pick.length > 2 ? Math.floor(r.next() * pick.length) : -1; return pick.map((p, i) => ({ id: p.id, price: i === bar ? Math.round(p.price * .6 / 5) * 5 : p.price, tag: i === bar ? 'bargain' as const : 'shelf' as const }));
 }
 /** anything she can get in: one stage ahead, at a premium, arrives after the next job */

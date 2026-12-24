@@ -13,7 +13,7 @@ import type { Gfx } from '../render/gfx';
 
 export interface BuilderHost { gfx: Gfx; input: Input; cam: Cam; fx: () => FX | null; sfx(id: string, o?: any): void; owned: () => Set<string>; changed(d: Design): void; test(): void; leave(): void; setting: { mirror: boolean } }
 export interface Hit { i: number; cell: [number, number, number]; f: number; pt: T.Vector3; t: number }
-export type Tool = 'hand' | 'paint' | 'group';
+export type Tool = 'hand' | 'paint' | 'group' | 'dress';
 const YAW90 = ORI.findIndex(q => { const v = new T.Vector3(0, 0, -1).applyQuaternion(q), u = new T.Vector3(0, 1, 0).applyQuaternion(q); return u.y > .9 && v.x < -.9; });
 const TILT90 = ORI.findIndex(q => { const v = new T.Vector3(0, 0, -1).applyQuaternion(q), u = new T.Vector3(0, 1, 0).applyQuaternion(q); return v.y > .9 && u.z > .9; });
 const ROLL90 = ORI.findIndex(q => { const v = new T.Vector3(0, 0, -1).applyQuaternion(q), u = new T.Vector3(0, 1, 0).applyQuaternion(q); return v.z < -.9 && u.x > .9; });
