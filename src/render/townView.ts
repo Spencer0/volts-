@@ -1,10 +1,10 @@
 /** Draws the Town: traffic (detailed near, two chunky stand-ins far away), people, and every prop the ambient events use. Everything is instanced; meshes nobody needs are not drawn. */
 import { BufferGeometry, Camera, Color, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Scene, Euler, Vector3 } from 'three';
-import { GB, M } from './kit';
+import { M } from './kit';
 import { uber } from './material';
 import { Atlas, TB } from './traffic_kit';
 import { TrafficView, TRAFFIC } from './traffic';
-import { Crowd, OUTFITS } from './crowd';
+import { Crowd } from './crowd';
 import type { Town, TownCar, Ped, Item } from '../sim/town';
 export const ATL = new Atlas({
   learner: { t: 'L', w: 120, h: 120, bg: '#fdfdf6', fg: '#d8332a', border: '#d8332a' }, queue: { t: 'QUEUE|HERE', s: 'for what is not known', w: 260, h: 190, bg: '#f4ead4', fg: '#3a3550', border: '#e5533d' }, band: { t: 'BATTERSEA AVENUE|SILVER BAND', s: 'est. too long ago', w: 380, h: 150, bg: '#4a2f6b', fg: '#ffd45a', border: '#ffd45a' },
@@ -108,4 +108,4 @@ export class TownView {
   /** for the performance panel */ stats() { let c = 0, t = 0; this.group.traverse(o => { const m = o as InstancedMesh; if (m.isInstancedMesh && m.visible && m.count) { c++; t += (m.geometry.index!.count / 3) * m.count; } }); return { calls: c, tris: t }; }
   dispose() { this.traffic.dispose(); this.crowd.dispose(); for (const p of [...this.pools.values(), ...this.far]) { p.mesh.removeFromParent(); p.mesh.geometry.dispose(); p.mesh.dispose(); } this.group.removeFromParent(); }
 }
-const BROLLY = [0xe5533d, 0x3fae9e, 0xf6d04a, 0x4a68b8, 0x35323f, 0xe08ab0]; void OUTFITS; void GB;
+const BROLLY = [0xe5533d, 0x3fae9e, 0xf6d04a, 0x4a68b8, 0x35323f, 0xe08ab0];
