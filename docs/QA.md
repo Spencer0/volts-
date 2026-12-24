@@ -1,0 +1,40 @@
+# QA notes
+
+## How bad is a bug
+
+| Level | Means | Ships? |
+|---|---|---|
+| **S1** | Crash, lost save, lost vehicle, a job nobody can finish | Never |
+| **S2** | A feature does not do what it says, or the player has to work around it | Not knowingly |
+| **S3** | Looks or reads wrong, play unaffected | If listed below |
+
+## What a release must pass
+
+1. `npm run check` (types) is clean.
+2. `npm test` passes: short physics, save, share-code and mission smoke tests.
+3. `npm run bots` has run on this exact code and `BOT_REPORT.md` is from that run.
+4. The built page starts from a file and from the hosted link, with no console errors.
+5. Title to first drive, one job won, one lost, retry, rebuild and return, save export and import, all done in the built page.
+6. The worst-case scene is measured, with the machine named.
+
+The current build number is in `package.json`. A build that passes 1 to 6 is the release candidate; anything changed afterwards starts the list again.
+
+## Bug bash, 24 December 2026
+
+Found by playing the built page in a headless browser, by bots, or by reading the code. All in this table are fixed unless marked.
+
+| Level | What happened | Cause and fix |
+|---|---|---|
+| S1 | The vehicle vanished off the map when a job restarted during the failure stamp | Result card outlived the job. All cards close when a job starts |
+| S2 | Setting "toggle" on button 1 did nothing and changed the wrong button | Stored one place off. Fixed, and "tap" now really taps |
+| S2 | Share codes lost paint, hats and number plates | Codes now carry looks. Old codes still open |
+| S2 | Walking vehicles fell on their faces when turning | Legs now balance. Odile warns if a build is taller than it is long |
+| S2 | "Advanced" flying was the same as "Simple" | It now steers by rate: roll right over, and it stays there |
+| S2 | Fuel stations did nothing | Stop at a pump and it fills, for a few volts |
+| S2 | Pressing "Drive it" within a frame of the workshop opening left the parts panel on screen | The panel now checks it is still wanted |
+| S2 | Boats were advertised with a top speed of 0 km/h | Estimated from thrust and checked against six boats on the lake |
+| S2 | The neighbours' association almost never turned up | Trouble builds half as fast again and fades at half the speed |
+| S2 | First big crash of a session stalled for up to 70 ms | The game breaks two vehicles behind the loading bar |
+| S3 | The lake turned blotchy brown in the distance | Reflections no longer look below the horizon |
+| S3 | Yellow glow filled the screen inside a job zone | The curtain of light hides when you are in it |
+| S3 | One lone blueprint stretched to the full height of the window | Rows keep their own height |
