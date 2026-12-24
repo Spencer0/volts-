@@ -94,8 +94,13 @@ const payload = (def: MissionDef, x: Ctx, h: Hint, v: number): [string, number, 
 function flier(def: MissionDef, x: Ctx, h: Hint, v: number): Design | null {
   const add = payload(def, x, h, v); const L: (() => Design | null)[] = [
     () => frame(x, 'copter', 'Lift & Shift', add, [], { commute4: x.own.has('hush') ? 'commute4' : 'commute4' }), () => frame(x, 'gunship', 'Heavy Weather', add, kindOf(def, h) === 'fight' ? [] : ['firework', 'egger', 'fridge']), () => frame(x, 'airship', 'Slow Boat Up', add), () => frame(x, 'plane', 'Wing It', add.slice(0, 1)), () => frame(x, 'hoverer', 'Carpet Ride', [...add, ['tray', -1, 2, 1]]), () => frame(x, 'glider', 'Falling With Style', add.slice(0, 1)),
-    () => x.own.has('balloon') && x.stage >= 2 ? balloonist(x, add) : null];
+    () => x.own.has('balloon') && x.stage >= 2 ? balloonist(x, add) : null, () => plankplane(x, add.slice(0, 1), v)];
   for (let i = 0; i < L.length; i++) { const d = L[(v + i) % L.length](); if (d) return d; } return null;
+}
+/** an aeroplane from shelving: boards for wings, whatever propeller there is */
+function plankplane(x: Ctx, add: [string, number, number, number, PO?][], v = 0): Design | null {
+  const prop = ['barnprop', 'fanprop'].find(i => x.own.has(i)); if (!x.own.has('board') || !x.own.has('tail') || !prop) return null; const R = new Rig('Shelf Life', x).mt(x.mats.has('carbon') ? 'carbon' : 'ply') as Rig; for (let z = -2; z <= 4; z++) R.d.parts.push({ id: 'cube', p: [MID, 1, 13 + z], o: 0, m: R.mat });
+  R.two('cube', 1, 1, 0); R.two('cube', 1, 1, 1); for (let i = 0; i < 2; i++) { R.two('board', 1 + i * 2, 1, -1); R.two('board', 2 + i * 2, 1, 0); } if (v % 2) R.two('foldwing', 2, 1, 1); R.two('board', 1, 1, 4); R.put('tail', 0, 2, 4); R.put('cube', 0, 0, -1); R.put('cube', 0, 0, 2); R.two('pram', 1, 0, -1); R.two('pram', 1, 0, 2); R.put('seat', 0, 2, -1); R.put('commute4', 0, 2, 0); R.put('jerry', 0, 2, 2); if (prop === 'barnprop') R.put('barnprop', -1, 0, -3) || R.put('barnprop', -1, 1, -3); else { R.put('fanprop', 0, 1, -3); R.put('fanprop', 0, 2, -2); } for (const [id, X, Y, Z] of add) R.near(id, X, Y, Z, { r: 3 }); return R.end();
 }
 function balloonist(x: Ctx, add: [string, number, number, number, PO?][]): Design { const R = new Rig('Up For It', x).mt('foam') as Rig; for (let z = -2; z <= 2; z++) R.d.parts.push({ id: 'cube', p: [MID, 1, 13 + z], o: 0, m: R.mat }); R.two('cube', 1, 1, 0); R.two('cube', 1, 1, -2); R.two('cube', 1, 1, 2); R.put('seat', 0, 2, 0); R.put('mower', 0, 2, 1); R.two('leafblower', 1, 1, 1); for (const [id, X, , Z] of add) R.near(id, X, 0, Z, { r: 3 }); let guard = 0; while (guard++ < 40 && stats(R.d).hoverLift < 1.06) if (!R.near('balloon', 0, 2, 0, { lo: 2, r: 4 })) break; return R.end(); }
 function wetOne(def: MissionDef, x: Ctx, h: Hint, v: number): Design | null {
@@ -112,6 +117,25 @@ export function beginner(x: Ctx, seed: number): Design {
     for (let i = r.int(1, 6); i > 0; i--) { const id = r.pick(fun); R.near(id, r.int(-w - 1, w + 1), r.int(0, 2), r.int(z0 - 1, z1 + 1), { r: 3, lo: PART[id].size[2] > 1 || r.chance(.8) ? 1 : 0, o: PART[id].fam === 'body' && r.chance(.3) ? r.pick([1, 2, 3]) : 0 }); }
     D = R.end(); const a = advise(D); if (!a.some(q => q.sev === 2) && a.filter(q => q.sev === 1).length <= (r.chance(.5) ? 1 : 0)) return D;
   } return D!;
+}
+/** bend a design to the job's rule: no engine, few parts, a weight limit. null if it cannot be done without a rethink */
+const POWER = (id: string) => !!(PART[id].engine || PART[id].jet || PART[id].gadget?.kind === 'nitro');
+export function comply(def: MissionDef, d: Design): Design | null {
+  const ok = (e: Design) => !def.rule?.check(e, stats(e)); if (ok(d)) return d; const cut = (f: (q: Placed) => boolean): Design => { const e = clone(d); e.parts = e.parts.filter(q => !f(q)); const L = new Set(graph(e).loose); e.parts = e.parts.filter((_, i) => !L.has(i)); return recentre(e); };
+  for (const f of [(q: Placed) => POWER(q.id), (q: Placed) => POWER(q.id) || ['jerry', 'keg', 'battery'].includes(q.id), (q: Placed) => !!PART[q.id].weapon, (q: Placed) => !PART[q.id].seat && !PART[q.id].wheel && !['cube', 'plate', 'beam', 'pole'].includes(q.id) && !POWER(q.id) && q.id !== 'jerry']) { const e = cut(f); if (graph(e).root >= 0 && ok(e)) return e; } return null;
+}
+/** nothing but gravity */
+function coasters(x: Ctx): Design[] {
+  const own = (L: string[]) => L.filter(i => x.own.has(i)), L: Design[] = []; const free = (n: string, s: Spec, f?: (R: Rig) => void) => { const d = car(x, n, { ...s, kw: 0, fuel: 0 }); const R = new Rig(n, x, d); f?.(R); L.push(R.end()); };
+  free('Bath of Sand', { w: 1, len: 7, wh: own(['slick', 'commuter'])[0], rows: 2, mat: 'steel' }); free('Soapbox', { w: 0, len: 6, wh: own(['donut', 'commuter'])[0], rows: 2, mat: 'steel', nose: ['cone'] }); free('Runaway Trolley', { w: 1, len: 5, wh: 'caster', rows: 2, mat: 'steel' });
+  free('Big Roller', { w: 1, len: 7, wh: own(['monster', 'knobbly', 'commuter'])[0], rows: 3, mat: 'steel' }); if (x.own.has('skis')) { const R = new Rig('Tray Bake', x); for (let z = -2; z <= 2; z++) for (let i = -1; i <= 1; i++) R.d.parts.push({ id: 'cube', p: [MID + i, 1, 13 + z], o: 0, m: x.mats.has('steel') ? 'steel' : 'ply' }); R.two('skis', 1, 0, -1); R.put('seat', 0, 2, 0); L.push(R.end()); }
+  if (x.own.has('sail')) free('Downwind', { w: 1, len: 6, wh: 'commuter', rows: 2 }, R => { R.near('sail', 0, 1, 0, { r: 4, lo: 1 }); }); free('Tracked Slide', { w: 1, len: 6, wh: own(['studded', 'knobbly', 'commuter'])[0], rows: 3 }); free('Second Bath', { w: 2, len: 8, wh: 'commuter', rows: 4, mat: 'steel', nose: ['plough'] }); return L;
+}
+/** five parts or fewer, or near it */
+function frugal(x: Ctx, k: Kind): Design[] {
+  const L: Design[] = [], base = (n: string, f: (R: Rig) => void) => { const R = new Rig(n, x); f(R); const d = R.end(); L.push(d); }; const tool = k === 'pull' ? 'towbar' : k === 'fight' ? 'gnome' : k === 'carry' ? 'basket' : '';
+  if (x.own.has('plate')) for (const wh of ['commuter', 'slick', 'knobbly', 'donut'].filter(i => x.own.has(i))) { base('Four Corners', R => { R.d.parts.push({ id: 'plate', p: [MID - 1, 0, 12], o: 0, m: 'ply' }); R.put('leafblower', 0, 1, 1); R.put('seat', 0, 1, 0); R.two(wh, 2, 0, 0); if (tool) R.near(tool, 0, 0, -2, { r: 2 }); }); base('Motor Only', R => { R.d.parts.push({ id: 'commute4', p: [MID, 1, 12], o: 0 }); R.two(wh, 1, 1, 0) || R.two(wh, 1, 0, 0); R.near('seat', 0, 2, 0, { r: 1 }); if (tool) R.near(tool, 0, 1, -2, { r: 2 }); }); }
+  if (x.own.has('track')) base('Two Tracks', R => { R.d.parts.push({ id: 'seat', p: [MID, 0, 13], o: 0 }); R.two('track', 1, 0, -1); R.near('commute4', 0, 0, 1, { r: 1, w: 0 }); }); if (x.own.has('parasol')) base('Chair Lift', R => { R.d.parts.push({ id: 'seat', p: [MID, 1, 13], o: 0 }); R.near('commute4', 0, 0, 0, { r: 1, w: 0 }); R.put('pole', 0, 2, 0, { o: UP }); R.put('parasol', -1, 3, -1); }); if (x.own.has('balloon')) base('Balloon Seat', R => { R.d.parts.push({ id: 'seat', p: [MID, 1, 13], o: 0 }); R.put('balloon', 0, 2, 0); R.put('leafblower', 0, 1, 1); }); return L;
 }
 const powerUp = (x: Ctx, n: number, e: string): Design => { const b = clone(BLUE.first.d); const R = new Rig('More', x, b); for (let i = 0; i < n; i++) R.near(e, 0, 1, 1, { r: 6, lo: 1, w: 1 }); R.near('jerry', 0, 2, 0, { r: 6, lo: 1, w: 1 }); R.near('jerry', 0, 2, 1, { r: 6, lo: 1, w: 1 }); return R.end(); };
 /** the same vehicle for every job in the game */
@@ -150,7 +174,8 @@ export function build(arch: Arch, def: MissionDef, x: Ctx, h: Hint, seed = 0): C
       if (x.own.has('escoot') && x.own.has('battery')) L.push(car(x, 'Free Energy', { w: 1, len: 7, wh: 'commuter', rows: 3, eng: 'escoot', kw: 14, top: ['escoot', 'battery', 'dynamo', 'dynamo', 'solar', 'escoot', 'battery', 'dynamo'], fuel: 0 }));
       if (x.own.has('rocket')) { const b = new Rig('Newton', x, car(x, 'Newton', { w: 1, len: 6, wh: 'commuter', kw: 40, top: ['nitro', 'nitro'] })); for (let i = 0; i < 5; i++) b.near('rocket', i % 3 - 1, i > 2 ? 1 : 0, 4, { r: 3, zmin: 2 }); L.push(b.end()); } break; }
   }
-  const seen = new Set<string>(), out: Cand[] = []; for (const d of L) { if (!d || !legal(d, x)) continue; const key = JSON.stringify(d.parts.map(q => [q.id, q.p, q.o, q.m])); if (seen.has(key)) continue; seen.add(key); out.push({ arch, k: out.length, name: d.name, d, skill: SKILL[arch] }); } return out;
+  if (def.rule && !['hero', 'blueprint', 'horsepower'].includes(arch)) { if (arch === 'minimalist' || arch === 'specialist') L.push(...frugal(x, k)); if (['engineer', 'specialist', 'scientist'].includes(arch)) L.push(...coasters(x).filter((_, i) => (i + ['engineer', 'specialist', 'scientist'].indexOf(arch)) % 3 === 0)); }
+  const seen = new Set<string>(), out: Cand[] = []; for (const d0 of L) { const d = d0 && def.rule && arch !== 'blueprint' && arch !== 'hero' ? comply(def, d0) : d0; if (!d || !legal(d, x)) continue; const key = JSON.stringify(d.parts.map(q => [q.id, q.p, q.o, q.m])); if (seen.has(key)) continue; seen.add(key); out.push({ arch, k: out.length, name: d.name, d, skill: SKILL[arch] }); } return out;
 }
 // ---------- what is it? ----------
 /** how it moves + what it does with that. Two winners count as different only when this differs. */
