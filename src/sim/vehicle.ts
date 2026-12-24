@@ -18,7 +18,7 @@ export class PartRt {
 }
 const t1 = new Vector3(), t2 = new Vector3(), t3 = new Vector3(), t4 = new Vector3(), t5 = new Vector3(), qq = new Quaternion(), qi = new Quaternion(), up0 = new Vector3(0, 1, 0), fA = new Vector3(), uA = new Vector3(), rA = new Vector3(), PV = new Vector3(), PP = new Vector3();
 const GRIP: Record<number, number> = { [Surf.Asphalt]: 1, [Surf.Concrete]: .97, [Surf.Grass]: .72, [Surf.Mud]: .5, [Surf.Sand]: .55, [Surf.Ice]: .16, [Surf.Wax]: .3, [Surf.Gravel]: .72, [Surf.Steel]: .85 }; const SKEY: Record<number, string> = { [Surf.Grass]: 'grass', [Surf.Mud]: 'mud', [Surf.Sand]: 'sand', [Surf.Ice]: 'ice', [Surf.Wax]: 'wax', [Surf.Gravel]: 'gravel' }; const ROLL: Record<number, number> = { [Surf.Grass]: .02, [Surf.Mud]: .09, [Surf.Sand]: .08, [Surf.Gravel]: .02 };
-let VID = 1; /** the driver AI seeds itself from vehicle numbers: start again for repeatable runs */ export const resetIds = () => { VID = 1; };
+let VID = 1; /** the driver AI seeds itself from vehicle numbers: start again for repeatable runs */ export const resetIds = (from = 1) => { VID = from; };
 /** wheels hang this far below the middle of their cell, so chassis blocks clear the road */
 export const RIDE = .16;
 export class Vehicle {

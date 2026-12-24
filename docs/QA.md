@@ -53,3 +53,5 @@ Found by playing the built page in a headless browser, by bots, or by reading th
 | All 60 jobs start | 8 to 94 ms each, no console errors | the real game, pictures in `docs/img/jobs_1.jpg` to `jobs_3.jpg` |
 | New player to moving car | wheels on 18 s after the title, moving at 24 s. Loading before that took 6.5 s | fresh save, real mouse and keys, scripted, software drawing at 960 x 540 |
 | Story order | 300 random orders of play: never fewer than 3 main jobs open before the last few, finale opens after 24 wins, no dead ends | the real job list |
+| On foot | out of the vehicle, walk, jump, pick up a crate, carry it, put it down, get back in | the real game, real keys |
+| Hedge disguise | parked under a hedge the pursuit gives up in 5 s; parked in the open it fines you after 16 to 27 s | the real game, 3 tries each |
