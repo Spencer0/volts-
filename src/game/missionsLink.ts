@@ -1,5 +1,5 @@
-/** temporary until the missions land */
-export type { MissionRun } from './missionTypes'; export type { MissionDef, Marker, Medal } from './missionTypes';
-import type { MissionDef, Medal, MissionRun } from './missionTypes';
-export const MISSIONS: MissionDef[] = []; export const MISSION: Record<string, MissionDef> = {}; export const unlocked = (w: Record<string, Medal>): MissionDef[] => { void w; return []; };
-export const makeRun = (..._a: any[]): MissionRun => { throw new Error('none'); };
+/** One door between the game shell and the missions. */
+export { MissionRun } from '../sim/mission'; export type { MissionDef, Marker, Medal, Line } from '../sim/mission';
+export { MISSIONS, MISSION, unlocked } from '../data/missions';
+import { MissionRun, MissionDef, Carry } from '../sim/mission'; import type { Phys } from '../sim/phys'; import type { Design } from '../sim/design';
+export const makeRun = (ph: Phys, m: MissionDef, d: Design, o: { assist?: number; carry?: Carry | null }) => new MissionRun(ph, m, d, o);
