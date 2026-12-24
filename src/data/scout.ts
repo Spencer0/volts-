@@ -1,0 +1,2 @@
+/** Written by tools/scout.ts: whose vehicles a job brings, for the briefing. */
+export const SCOUT: Record<string, string[]> = {"speedlimit":["gerald"],"trolleys":["trolley"],"boss_mower":["mowerboss","gerald"],"regatta":["skiff","cruiser"],"toll":["tollcart"],"sumo":["sumoA","sumoB","sumoC"],"boss_sprungs":["sprungA","sprungB"],"airlift":["gerald"],"boss_dredger":["dredger"],"movinghouse":["gerald"],"takeover":["blower","dozer"],"undercover":["cart","gerald"],"chain":["lorry"],"statue":["cart"],"boss_gazebo":["gazebo","gerald"]};
