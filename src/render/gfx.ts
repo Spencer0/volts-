@@ -7,16 +7,16 @@ interface Key { h: number; sun: C3; si: number; sky: C3; hor: C3; hemi: C3; gnd:
 const c = (h: number): C3 => { const k = new T.Color(h); return [k.r, k.g, k.b]; };
 /** Colour script of a Standstill day. */
 const KEYS: Key[] = [
-  { h: 0, sun: c(0x7d9bff), si: .55, sky: c(0x0c1440), hor: c(0x2a3270), hemi: c(0x5a68c8), gnd: c(0x2b2350), hi: 1.0, fog: 1.25, exp: 1.12, night: 1, grade: [.96, .98, 1.1], sat: 1.05 },
-  { h: 4.6, sun: c(0x7d9bff), si: .5, sky: c(0x101a4c), hor: c(0x3c3f80), hemi: c(0x5f6cc4), gnd: c(0x32284f), hi: .95, fog: 1.35, exp: 1.12, night: 1, grade: [.97, .98, 1.08], sat: 1.05 },
-  { h: 6, sun: c(0xff9a5c), si: 1.7, sky: c(0x4a6cc4), hor: c(0xffb08a), hemi: c(0x9a9be0), gnd: c(0x7a5044), hi: 1.1, fog: 1.8, exp: 1.05, night: .45, grade: [1.05, 1, .96], sat: 1.05 },
-  { h: 7.6, sun: c(0xffc476), si: 2.9, sky: c(0x4f92e6), hor: c(0xffe0ae), hemi: c(0xb4c4f0), gnd: c(0x9a7448), hi: 1.35, fog: 1.5, exp: 1, night: 0, grade: [1.05, 1.01, .94], sat: 1.06 },
-  { h: 10.5, sun: c(0xfff0cc), si: 3.4, sky: c(0x2f86ee), hor: c(0xbfe4ff), hemi: c(0xb8d8ff), gnd: c(0x9a8a5a), hi: 1.5, fog: .9, exp: .96, night: 0, grade: [1.01, 1.01, .99], sat: 1.08 },
-  { h: 13.5, sun: c(0xfff8e6), si: 3.7, sky: c(0x3f94f0), hor: c(0xd8eefc), hemi: c(0xc6dcf8), gnd: c(0xb09c6c), hi: 1.55, fog: 1.0, exp: .97, night: 0, grade: [1.03, 1.02, .97], sat: 1.0 },
-  { h: 16.8, sun: c(0xffd890), si: 3.4, sky: c(0x4488e0), hor: c(0xffe4b4), hemi: c(0xb8c8f4), gnd: c(0xa47c48), hi: 1.35, fog: 1.1, exp: .98, night: 0, grade: [1.05, 1.0, .94], sat: 1.08 },
-  { h: 18.7, sun: c(0xff8a3c), si: 3.0, sky: c(0x4866c0), hor: c(0xffac66), hemi: c(0xa89ae8), gnd: c(0x8c4c40), hi: 1.1, fog: 1.4, exp: 1.02, night: .25, grade: [1.08, .98, .95], sat: 1.12 },
-  { h: 20, sun: c(0xc070c8), si: .9, sky: c(0x24307c), hor: c(0xc0628c), hemi: c(0x7a72d8), gnd: c(0x4c2c5c), hi: 1.05, fog: 1.4, exp: 1.08, night: .85, grade: [1.02, .96, 1.07], sat: 1.12 },
-  { h: 21.5, sun: c(0x7d9bff), si: .55, sky: c(0x0f184a), hor: c(0x343a80), hemi: c(0x5a68c8), gnd: c(0x2e2554), hi: 1.0, fog: 1.25, exp: 1.12, night: 1, grade: [.97, .98, 1.1], sat: 1.08 },
+  { h: 0, sun: c(0x7d9bff), si: .9, sky: c(0x0c1440), hor: c(0x2a3270), hemi: c(0x7080e0), gnd: c(0x3a3068), hi: 1.6, fog: 1.25, exp: 1.12, night: 1, grade: [.96, .98, 1.1], sat: .97 },
+  { h: 4.6, sun: c(0x7d9bff), si: .5, sky: c(0x101a4c), hor: c(0x3c3f80), hemi: c(0x7080dc), gnd: c(0x40346a), hi: 1.5, fog: 1.35, exp: 1.12, night: 1, grade: [.97, .98, 1.08], sat: .97 },
+  { h: 6, sun: c(0xff9a5c), si: 1.7, sky: c(0x4a6cc4), hor: c(0xffb08a), hemi: c(0x9a9be0), gnd: c(0x7a5044), hi: 1.1, fog: 1.8, exp: 1.05, night: .45, grade: [1.05, 1, .96], sat: .97 },
+  { h: 7.6, sun: c(0xffc476), si: 2.9, sky: c(0x4f92e6), hor: c(0xffe0ae), hemi: c(0xb4c4f0), gnd: c(0x9a7448), hi: 1.35, fog: 1.5, exp: 1, night: 0, grade: [1.05, 1.01, .94], sat: .97 },
+  { h: 10.5, sun: c(0xfff0cc), si: 3.4, sky: c(0x2f86ee), hor: c(0xbfe4ff), hemi: c(0xb8d8ff), gnd: c(0x9a8a5a), hi: 1.5, fog: .9, exp: .96, night: 0, grade: [1.01, 1.01, .99], sat: .97 },
+  { h: 13.5, sun: c(0xfff8e6), si: 3.7, sky: c(0x3f94f0), hor: c(0xd8eefc), hemi: c(0xc6dcf8), gnd: c(0xb09c6c), hi: 1.55, fog: 1.0, exp: .97, night: 0, grade: [1.03, 1.02, .97], sat: .95 },
+  { h: 16.8, sun: c(0xffd890), si: 3.4, sky: c(0x4488e0), hor: c(0xffe4b4), hemi: c(0xb8c8f4), gnd: c(0xa47c48), hi: 1.35, fog: 1.1, exp: .98, night: 0, grade: [1.05, 1.0, .94], sat: .97 },
+  { h: 18.7, sun: c(0xff8a3c), si: 3.0, sky: c(0x4866c0), hor: c(0xffac66), hemi: c(0xa89ae8), gnd: c(0x8c4c40), hi: 1.1, fog: 1.4, exp: 1.02, night: .25, grade: [1.08, .98, .95], sat: 1.03 },
+  { h: 20, sun: c(0xc070c8), si: .9, sky: c(0x24307c), hor: c(0xc0628c), hemi: c(0x7a72d8), gnd: c(0x4c2c5c), hi: 1.05, fog: 1.4, exp: 1.08, night: .85, grade: [1.02, .96, 1.07], sat: 1.03 },
+  { h: 21.5, sun: c(0x7d9bff), si: .9, sky: c(0x0f184a), hor: c(0x343a80), hemi: c(0x7080e0), gnd: c(0x3c3068), hi: 1.55, fog: 1.25, exp: 1.12, night: 1, grade: [.97, .98, 1.1], sat: .97 },
 ];
 const mix3 = (a: C3, b: C3, t: number): C3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 export type Quality = 0 | 1 | 2 | 3;
@@ -45,7 +45,7 @@ void main(){vec2 u=vUv;if(uUw>0.)u+=vec2(sin(u.y*22.+uTime*2.),cos(u.x*19.+uTime
 vec3 c;if(uAA>.5){vec3 m=S(u),nw=S(u+px*vec2(-1.,-1.)),ne=S(u+px*vec2(1.,-1.)),sw=S(u+px*vec2(-1.,1.)),se=S(u+px*vec2(1.,1.));float lm=L(m),a=L(nw),d=L(ne),e=L(sw),f=L(se);float mn=min(lm,min(min(a,d),min(e,f))),mx=max(lm,max(max(a,d),max(e,f)));vec2 dir=vec2(-((a+d)-(e+f)),((a+e)-(d+f)));float r=1./(min(abs(dir.x),abs(dir.y))+max((a+d+e+f)*.03125,.0078));dir=clamp(dir*r,-8.,8.)*px;vec3 A=.5*(S(u+dir*(1./3.-.5))+S(u+dir*(2./3.-.5)));vec3 B=A*.5+.25*(S(u-dir*.5)+S(u+dir*.5));float lb=L(B);c=(lb<mn||lb>mx)?A:B;c=c/(1.-min(.98,max(c.r,max(c.g,c.b))));}else c=texture2D(t,u).rgb;
 vec2 q=vUv-.5;float rr=dot(q,q);
 c+=texture2D(b,u).rgb*uBloom;c*=uExp*uGrade;if(uUw>0.)c=mix(c,c*vec3(.35,.85,1.05),uUw);
-c=tm(c*.82);float l=L(c);c=max(mix(vec3(l),c,uSat),0.);c=mix(c,c*c*(3.-2.*c),.22);
+c=tm(c*.82);float l=L(c);c=max(mix(vec3(l),c,uSat),0.);c=mix(c,c*c*(3.-2.*c),.1);
 c*=1.-uVig*smoothstep(.12,.75,rr*1.6);
 if(uSpeed>0.){float an=atan(q.y,q.x);float s=fract(sin(floor(an*46.)*91.7+floor(uTime*18.)*13.1)*437.5);float ln=smoothstep(.93,1.,s)*smoothstep(.13,.32,rr);c+=ln*uSpeed*.22;}
 c=mix(c,vec3(c.r*1.1+.12,c.g*.7,c.b*.6),uHurt*smoothstep(.1,.5,rr));
@@ -62,7 +62,7 @@ c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl
   }
   private makeDome() {
     const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { ...G, uCloud: { value: 0 }, uFlash: { value: 0 } }, vertexShader: `varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`, fragmentShader: `varying vec3 vD;uniform float uCloud,uFlash;${ENV_GLSL}
-void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=mix(uHor,uSky,pow(smoothstep(-.02,.62,y),.72));float s=max(dot(d,uSunDir),0.);
+void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=mix(uHor,uSky,pow(smoothstep(-.02,.42,y),.6));float s=max(dot(d,uSunDir),0.);
 c+=uSunCol*(pow(s,6.)*.16+pow(s,90.)*.4)*uSunVis;c=mix(c,uSunCol*3.2,smoothstep(.9986,.9992,s)*(uSunVis*.9+.1)*(1.-uCloud*.8));
 if(uNight>0.){vec2 g=d.xz/(abs(y)+.35)*34.;vec2 i=floor(g);float h=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5);vec2 f=fract(g)-.5-(vec2(h,fract(h*17.))-.5)*.7;c+=smoothstep(.09,.0,length(f))*step(.86,h)*uNight*(.6+.4*sin(uTime*2.+h*90.))*smoothstep(.02,.25,y)*(1.-uCloud);
  vec3 md=normalize(vec3(-uSunDir.x,uSunDir.y,uSunDir.z));}

@@ -11,7 +11,7 @@ export const G = {
   uLampP: { value: Array.from({ length: LAMPS }, () => new Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new Color(0, 0, 0)) }, uLampN: { value: 0 }, uTint: { value: new Color(1, 1, 1) }, uCloudShade: { value: .35 }, uSunVis: { value: 1 },
 };
 export const ENV_GLSL = /* glsl */`
-uniform float uTime,uFog,uFogH,uNight,uWet,uHeadI,uLampN,uCloudShade,uSunVis,uBrakeI;uniform sampler2D uNoise;uniform vec3 uSunDir,uSunCol,uSky,uHor,uGnd,uFogCol,uHeadP,uHeadD,uHeadC,uTint;uniform vec4 uLampP[${LAMPS}];uniform vec3 uLampC[${LAMPS}];
+uniform float uTime,uFog,uFogH,uNight,uWet,uHeadI,uLampN,uCloudShade,uSunVis,uBrakeI;uniform sampler2D uNoise;uniform vec3 uWind,uSunDir,uSunCol,uSky,uHor,uGnd,uFogCol,uHeadP,uHeadD,uHeadC,uTint;uniform vec4 uLampP[${LAMPS}];uniform vec3 uLampC[${LAMPS}];
 vec3 skyEnv(vec3 r){vec3 c=r.y>0.?mix(uHor,uSky,smoothstep(0.,.55,r.y)):mix(uHor,uGnd,smoothstep(0.,-.25,r.y));return c+uSunCol*pow(max(dot(r,uSunDir),0.),24.)*.35*uSunVis;}
 vec3 applyFog(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);d/=L;float h=max(0.,exp(-max(wp.y-6.,0.)*uFogH));float f=1.-exp(-pow(L*uFog*(.45+.55*h),1.35));float s=pow(max(dot(d,uSunDir),0.),6.);return mix(c,uFogCol+uSunCol*s*.35*uSunVis,clamp(f,0.,.96));}
 vec3 lampLight(vec3 p,vec3 n){vec3 o=vec3(0.);

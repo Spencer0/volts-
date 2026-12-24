@@ -1,0 +1,4 @@
+/** Small flat world for the physics lab. */
+import { Layout, Surf, HALF } from '../world/types';
+import type { WorldFns } from './phys';
+export const flat = (): { L: Layout; fn: WorldFns } => { const n = 201; const heights = new Float32Array(n * n); const step = HALF * 2 / (n - 1); const h = (x: number, z: number) => x > 300 ? -Math.min(12, (x - 300) * .2) : z < -300 ? Math.min(60, (-300 - z) * .25) : 4 * 0; for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) heights[z * n + x] = h(-HALF + x * step, -HALF + z * step); return { L: { n, heights, m: 1, surf: new Uint8Array(1), boxes: [{ x: 0, y: 3, z: -900, hx: 20, hy: 6, hz: 2 }], meshes: [], cyls: [], propTypes: [], props: [], spots: [], pools: [], nodes: [], edges: [], lamps: [], ramps: [], crates: [], districts: [] }, fn: { heightAt: (L, x, z) => h(x, z), surfAt: () => Surf.Asphalt, waterLevel: (L, x, z) => x > 300 ? -.4 : -Infinity } }; };
