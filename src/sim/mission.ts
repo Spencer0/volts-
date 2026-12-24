@@ -61,6 +61,8 @@ export class MissionRun {
   mark(kind: Marker['kind'], x: number, z: number, r: number, o: Partial<Marker> & { near?: number } = {}): Marker { const { near, ...q } = o; const m: Marker = { id: this.mid++, kind, x, z, r, y: q.y ?? this.gy(x, z, near), active: true, col: 'go', ...q }; this.markers.push(m); return m; }
   unmark(m: Marker) { const i = this.markers.indexOf(m); if (i >= 0) this.markers.splice(i, 1); }
   tick(f: () => void) { this.ticks.push(f); } atEnd(f: () => void) { this.endFns.push(f); }
+  /** the advice in force, so a mission can wrap a kernel's */
+  get advice() { return this.aimFn; }
   /** what the player should do next */
   aim(f: () => Target | null) { this.aimFn = f; }
   /** time limit in seconds (already adjusted for difficulty); when it runs out `f` decides, or the mission is lost */

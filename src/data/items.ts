@@ -39,5 +39,7 @@ export const ITEMS: Record<string, ItemDef> = {
   skittle: I('Bollard', .3, .95, .3, 11, 'Bowling pin crossed with a street bollard: white with two red stripes, a reflective band and a worried face drawn on by a child.', { round: 'cyl', sound: 'plastic' }),
   balloondog: I('Balloon animal', .8, .8, 1.1, 2, 'Glossy balloon dog (then giraffe, swan, accountant by index) in hot pink, lime or cobalt, squeaky twists, trailing string with a torn label: LOST.', { float: 4, bounce: .7, sound: 'plastic' }),
   cabinet: I('Filing domino', .85, 1.35, .22, 60, 'Tall narrow filing cabinet front and back in grey-green, painted with big cream domino dots, drawer labels: FINES A to FINES Z.', { fric: .5, bounce: .02, sound: 'metal' }),
+  bump: I('Sleeping policeman', 5, .11, .45, 900, 'Low rounded speed bump ten metres long with yellow chevrons, wearing a painted-on police helmet at one end and snoring (little Z on the paint).', { fric: .8, sound: 'stone' }),
+  buoy: I('Regatta buoy', .6, .8, .6, 30, 'Fat orange cone buoy with a chequered flag, a smug painted face and a rubber ring. Same family as the street prop "buoy".', { round: 'cyl', float: 1.6, sound: 'plastic' }),
   newspaper: I('Stack of Standstills', .4, .3, .3, 12, 'String-tied bundle of The Daily Standstill. Visible headline: TRAFFIC.', { fric: .8, sound: 'soft' }),
 };
