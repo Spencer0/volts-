@@ -39,7 +39,7 @@ The settings screen always shows the real current bindings.
 | `src/audio` | All music and sound effects, synthesised live. |
 | `src/game` | Workshop, garage, shop, map, story, saves, input, HUD. |
 | `bots` | Ten kinds of automated player, used to balance the game. |
-| `docs` | The brief, the tone bible, decisions, parts list, vocabulary audit, bot report, playtest notes. |
+| `docs` | The brief, the tone bible, decisions, parts list, vocabulary audit, bot report, tuning log, three winners for every job, playtest notes. |
 
 ## Checks
 

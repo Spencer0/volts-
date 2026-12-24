@@ -26,13 +26,13 @@ In `bots/handbuilt.ts`. Each was put on flat ground, or dry land in the case of 
 | Merry-Go-Wrong | Spinner with arms | 91 km/h. Three parts were never attached, and the mechanic said so | Left as a warning |
 | Eventually | Solar, no fuel | 77 km/h | Kept |
 | Neighbourhood Watt | Gunner seat and jumper cables | 83 km/h. Took a parked sofa-car from full health to 7% in three seconds | Kept, very short range |
-| Return to Sender | Catapult on a hinge | 84 km/h. The throw was not tried, and one pole is loose | To do |
+| Return to Sender | Catapult on a hinge | 84 km/h. The throw was not tried, and one pole is loose | Not followed up |
 | Open Plan Living | Sofa, bench, donut tyres | 81 km/h | Kept |
 
 ## Harsh notes, and what was done
 
 1. **The town was empty.** Fixed: cars, people, birds, events and an association that chases you.
-2. **Everything passes too easily with firepower.** The first boss died in 6.6 seconds to a ready-made tank. The mission notes ask for bosses that open up at fixed moments; see `BOT_REPORT.md` for how long they last now.
+2. **Everything passes too easily with firepower.** The first boss died in 6.6 seconds to a ready-made tank. Bosses now open up only at certain moments: the four of them last 58 to 97 seconds in the middle case, and the quickest win on any is 43 seconds.
 3. **The first lawn job showed no difference between cut and uncut grass.** Uncut is dark and tall, cut is a pale stripe.
 4. **You could not see out of a job zone.** The glowing wall goes away when you are inside it.
 5. **Road signs got in front of the camera.** They step aside.
@@ -45,6 +45,6 @@ In `bots/handbuilt.ts`. Each was put on flat ground, or dry land in the case of 
 ## Still not good enough
 
 - Noon light is less flat than it was (the sun now stays low enough to throw shadows), but morning and evening are still prettier.
-- Some jobs lean on one kind of vehicle more than they should. `BOT_REPORT.md` says which.
+- Three jobs are only proven for one or two kinds of vehicle: The School Run, Dropping Off, and Trolley 500, which lends you the vehicle. The test driver is a poor pilot, so aeroplanes may do better in human hands.
 - Nobody has checked whether the jokes land.
 - Sound has been checked for presence and level by measurement. Nobody has listened to it.

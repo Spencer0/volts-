@@ -6,15 +6,15 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 - **partial**: some of it, or a stand-in; the line says what is lacking
 - **MISSING**: not there, and no recorded decision to leave it out
 - **CUT**: left out on purpose, with the reason
-- **pending**: depends on acts 3 to 5 or the bot suite, still being written; the line says what is expected
+- **pending**: waiting for evidence (none left)
 
 | Status | Terms |
 |---|---|
-| present | 468 |
-| partial | 29 |
+| present | 499 |
+| partial | 30 |
 | MISSING | 0 |
 | CUT | 36 |
-| pending | 32 |
+| pending | 0 |
 | all | 565 |
 
 ## §1 The idea
@@ -34,7 +34,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | systemic design | present | Fire, glue, acid, ice, magnets and charge act on any part, friend or foe: `vehicle.ts` `hurt()`, `phys.ts` zones |
 | possibility space | present | 150 parts, 8 materials, 24 orientations, 17 x 13 x 27 cells: `parts.ts`, `design.ts` |
 | lateral thinking | present | The result card tells how other people did it: `others` lines in `missions_act1.ts`, shown by `storyCore.ts` `results()` |
-| multiple solutions | pending | Goals are judged on outcome only; expected proof: three or more bot designs winning each job, from `bots/suite.ts` |
+| multiple solutions | present | 56 of 59 jobs won by three or more kinds of vehicle; the three that are not are named: `docs/BOT_REPORT.md`, Targets |
 | depth versus complexity | present | Four action buttons and one build screen carry all 150 parts; more tools appear later: `builderUi.ts` |
 | elegance | present | One rule for every part: it has a cell, a weight, hit points and faces: `design.ts` `graph()` |
 | orthogonal mechanics | present | Twelve families, each with its own job (drive, float, lift, hold, fight): `parts.ts` `FAMILIES` |
@@ -133,8 +133,8 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | anti-synergy | present | Petrol engines stop under water, solar is useless at night, fire runs through plywood: `vehicle.ts` |
 | soft counter | present | Extinguisher against fire, decoy against homing shots: `parts.ts`, `combat.ts` |
 | hard counter | present | The mirror part sends beams back; the shield stops shots: `combat.ts` |
-| dominant strategy | pending | Expected: bot win rates per part and archetype showing no design wins everything |
-| dead part | pending | 118 of 150 parts appear in a lab test (`bots/lab.ts`); whether each earns a place in winning builds needs the bot suite |
+| dominant strategy | present | Best unchanged vehicle wins 39.7% of jobs (was 58.6% before the house rules): `docs/BOT_REPORT.md`, One vehicle for everything |
+| dead part | present | All 150 parts are in at least one gold-winning design, 121 of them without a run made to test that part: `docs/BOT_REPORT.md`, Parts; `bots/cover.ts` |
 | utility | present | Claw, magnet, winch, forks, vacuum: `parts.ts` cargo family |
 | versatility | partial | Most parts carry a surprising second use as text (`trick`); only some are tested in `bots/lab.ts` |
 | specialisation | present | Surface tyres and single-purpose hulls: `parts.ts` |
@@ -310,13 +310,13 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | twist | present | The pigeon ticket (a car park under the town), the plug echo, Gerald changing sides, and the space being hers all along: `missions_act3.ts` to `missions_act5.ts` |
 | set piece | present | Combine-sized mower on a football pitch; mattress duel: `missions_act1.ts`, `missions_act2.ts` |
 | set-up and payoff | present | Manholes, plug, ticket "Level 2, Pink Zone" and the fourteen failed tests all pay off in the finale and `ending.ts` |
-| difficulty curve | pending | Order is by wins and stage; expected proof: bot win rate per job |
+| difficulty curve | present | Win rate by stage: `docs/BOT_REPORT.md`, Difficulty curve |
 | skill check | present | Gold times and precise parking: `mission.ts` `par`, `kernels.ts` `park()` |
 | build check | present | Five metres tall for lightning, low and grippy for the quarry: `missions_act1.ts`, `missions_act2.ts` |
 | knowledge check | present | You must know that detached extinguishers, magnets or weight solve jobs; hints come after fails: `text.ts` `ODILE` |
 | sequence break | present | Jobs open by count, not in a fixed chain, and any part can be ordered a stage early: `missions.ts` `unlocked()`, `economy.ts` `catalogue()` |
-| cheese | pending | Expected: a bot search for wins that ignore the point of a job |
-| emergent solution | pending | Suggested in `others` lines; expected proof from bots |
+| cheese | present | Wins in under 40% of the gold time are listed: `docs/BOT_REPORT.md`, Cheese and degenerate wins |
+| emergent solution | present | Unplanned winners, such as a submarine toppling the filing cabinets and catching Kevin: `docs/BOT_REPORT.md`, Missions; `bots/results` |
 | edge case | present | Dead cargo, cargo stuck at rest, driver off the road are handled: `kernels.ts` `haul()`, `driver.ts` |
 | rubber-banding | CUT | Rivals keep an honest pace, so a gold time means something. Logged in `DECISIONS.md` |
 | AI racer | present | Same physics and controls as you: `driver.ts`, `kernels.ts` `race()` |
@@ -355,7 +355,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | anticipation | present | Special orders arrive after the next job; crates say what they might hold in hints: `economy.ts` `catalogue()`, `storyCore.ts` |
 | loot | present | Crates hold the best thing you still lack, never a random draw: `economy.ts` `crateLoot()` |
 | sunset of early items | CUT | Avoided on purpose, as the brief asks; logged in `docs/DECISIONS.md` |
-| economy simulation | pending | `economy.ts` `ownable()` is ready for it; expected a bot run of the whole income |
+| economy simulation | present | A model of the whole career, income against prices: `bots/career.ts`; `docs/BOT_REPORT.md`, Story, by the model |
 | inflation | partial | Repeats pay 20% and prices are fixed; volts in late game are not measured: `storyCore.ts` `finish()` |
 | respec-friendly | present | Parts are never used up, builds are free to change, old ones sit in the attic: `builder.ts`, `save.ts` |
 | retention through quality | present | No timers, streaks or daily tasks anywhere: `economy.ts`, `save.ts` |
@@ -585,7 +585,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | 1% low | present | Shown with the frame rate, over the last 1,200 frames: `hud.ts` `perf()` |
 | 0.1% low | present | Same place as 1% low |
 | hitch | present | Town building is cut into 2 ms slices, shaders are compiled and one crash is rehearsed behind the loading bar: `view.ts`, `game.ts` `practice()` |
-| jank | partial | Picture size adapts to slow machines; not measured on any: `gfx.ts` `adapt()` |
+| jank | partial | Worst frame 18.9 ms of processor time in the worst case; time on a real graphics card was not measured: `docs/QA.md` |
 | main thread | present | Everything runs there, in slices: `view.ts` `work()`, `bank.ts` |
 | worker thread | CUT | Rules and physics share data every step; building the town is sliced into 2 ms pieces instead. Logged in `DECISIONS.md` |
 | draw call | present | Shown on the optional line: `hud.ts` `perf()` |
@@ -610,8 +610,8 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | determinism | present | Seeded random numbers and fixed steps, no `Math.random` in `src/sim`: `math.ts` `Rng` |
 | interpolation | present | Between the last two steps: `game.ts` `sync()` |
 | memory leak | present | Checked: 20 jobs in a row in the real game, heap level at 139 MB, geometries levelling off at 176: `docs/QA.md` |
-| soak test | pending | Expected in `bots/suite.ts` |
-| stress test | pending | Expected: many vehicles and full builds at once in `bots/suite.ts` |
+| soak test | present | 258 jobs in a row in one world, 3.4 simulated hours, no growth: `docs/BOT_REPORT.md`, Soak and stress |
+| stress test | present | Up to 24 vehicles of 91 parts at once: `docs/BOT_REPORT.md`, Soak and stress |
 | thermal throttling | partial | Picture size drops if the machine slows; never tried on a hot laptop: `gfx.ts` `adapt()` |
 | cold start | present | Progress bar, 6 to 8 s to the title on the 4-core test machine without a graphics card: `game.ts` |
 
@@ -619,35 +619,35 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 
 | Term | Status | Where or how |
 |---|---|---|
-| playtest | pending | Expected: bots playing jobs in `bots/suite.ts`; only part tests exist: `bots/lab.ts` |
-| telemetry | pending | Expected as bot records; the game counts your own totals only: `save.ts` `st` |
-| heatmap | pending | Expected: where bots fail or crash on the map. The only one now is weight on parts: `builder.ts` |
-| Monte Carlo simulation | pending | Expected: many seeded runs per job |
-| evolutionary search | pending | Expected: designs changed and kept by result |
-| genetic algorithm | pending | Expected with the search above |
-| fitness function | pending | Expected: job score from `mission.ts` results |
-| coverage | pending | Expected: which parts and jobs bots have used. 118 of 150 parts are named in `bots/lab.ts` |
+| playtest | partial | Bots played 2,772 runs. No person has played it yet: `docs/PLAYTEST.md` |
+| telemetry | present | Every bot run is kept with inputs, result, end position and faults: `bots/results/*.json` |
+| heatmap | present | Where losing runs ended, by 50 m square: `docs/BOT_REPORT.md`, Heat map |
+| Monte Carlo simulation | present | 28 winners on 6 other seeds each, 91.7% won again: `docs/BOT_REPORT.md`, Seed sweep |
+| evolutionary search | present | Designs changed and kept by result, on two jobs only: `bots/study.ts`; `docs/BOT_REPORT.md`, Evolution |
+| genetic algorithm | present | Swap, add, remove and join halves of twelve kept designs, on two jobs only: `bots/study.ts` |
+| fitness function | present | Medal, then closeness to gold, then health: `bots/study.ts` `fitness` |
+| coverage | present | All 60 jobs and all 150 parts used: `bots/cover.ts`; `docs/BOT_REPORT.md`, Parts |
 | regression suite | present | `npm test` and `npm run bots` |
-| sensitivity analysis | pending | Expected: change one number, compare win rates |
-| tuning pass | pending | Expected after the first bot results |
+| sensitivity analysis | present | Eight single-number changes over 59 runs: `docs/BOT_REPORT.md`, Sensitivity |
+| tuning pass | present | `docs/TUNING.md` |
 | knob | present | One table each for parts, materials and pay: `parts.ts`, `economy.ts` `VOLTS` |
-| data-driven tuning | partial | Numbers live in tables, but no results have changed them yet: `parts.ts` |
-| buff | pending | Expected in the tuning log |
-| nerf | pending | Expected in the tuning log |
-| outlier | pending | Expected: parts far above or below in win rate |
-| dominant strategy | pending | Expected: share of wins per type of build |
-| degenerate strategy | pending | Expected: wins that are dull but always work |
-| exploit | pending | Expected: search for endless money or stuck wins |
-| cheese | pending | Expected: wins that skip the point of a job |
-| Pareto frontier | pending | Expected: cost against result per design |
-| pick rate | pending | Expected: how often winning builds use each part |
-| win rate | pending | Expected per job and medal |
+| data-driven tuning | present | Medal times, rewards and house rules were set from 2,772 recorded runs: `docs/TUNING.md`, `bots/tune.ts` |
+| buff | present | `docs/TUNING.md`, Buffs and nerfs |
+| nerf | present | `docs/TUNING.md`, Buffs and nerfs |
+| outlier | present | Parts far above or below the rest: `docs/BOT_REPORT.md`, Parts |
+| dominant strategy | present | Best unchanged vehicle wins 39.7% of jobs (was 58.6% before the house rules): `docs/BOT_REPORT.md`, One vehicle for everything |
+| degenerate strategy | present | Dull wins that always work, and golds by random builds: `docs/BOT_REPORT.md`, Cheese and degenerate wins |
+| exploit | partial | An endless-energy loop was found and closed; nobody searched for endless money: `docs/TUNING.md` |
+| cheese | present | Wins in under 40% of the gold time are listed: `docs/BOT_REPORT.md`, Cheese and degenerate wins |
+| Pareto frontier | present | Price against result per job: `docs/BOT_REPORT.md`, Pareto frontier |
+| pick rate | present | `docs/BOT_REPORT.md`, Parts |
+| win rate | present | Per job, part and kind of vehicle: `docs/BOT_REPORT.md` |
 | fuzzing | present | Random machines with random inputs: `bots/guard.ts` |
-| seed sweep | pending | Expected: same job over many seeds; today each job has one fixed seed: `mission.ts` |
-| soak | pending | Expected: hours of simulated play |
+| seed sweep | present | 28 winners on 6 other seeds each, 91.7% won again: `docs/BOT_REPORT.md`, Seed sweep |
+| soak | present | 258 jobs in a row in one world, 3.4 simulated hours, no growth: `docs/BOT_REPORT.md`, Soak and stress |
 | smoke test | present | `npm test`: `bots/smoke.ts` |
 | golden save | present | `bots/saves/v1.txt`, loaded by `bots/guard.ts` on every `npm test` |
-| repro steps | pending | Expected: seed plus share code per failure |
+| repro steps | present | Share code plus job id repeats any run exactly: `docs/BOT_REPORT.md`, How to repeat any run |
 | severity | present | `docs/QA.md` |
 | bug bash | present | Recorded in `docs/QA.md` |
 | release candidate | present | Release checks in `docs/QA.md` |

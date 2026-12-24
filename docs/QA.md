@@ -51,6 +51,8 @@ Found by playing the built page in a headless browser, by bots, or by reading th
 
 | What | Result | How |
 |---|---|---|
+| Worst case: five vehicles of 146 parts colliding in the Civic Quarter, night, rain, explosions, 420 frames | processor time per frame: middle 5.1 ms, 99th percentile 12.8 ms, worst 18.9 ms. No frame over 33.3 ms, one over 16.7 ms. The drawing sent to the graphics card: 118 calls, 752,000 triangles | 4 cores of an Intel Xeon at 2.1 GHz, no graphics card, machine otherwise idle. **The time a real graphics card needs is not in this number and has not been measured** |
+| Whole game under test drivers | 2,772 runs of 60 jobs: no crash, tunnelling, lost vehicle or leak | `docs/BOT_REPORT.md` |
 | Random machines, random inputs | 2,400 vehicles, 5 seconds each: no crash, nothing through the floor, fastest 60 m/s | `bots/guard.ts`, seeds 1, 2, 11, 12 |
 | Damaged saves | about 1,000 single-character errors and cut-offs: none believed | `bots/guard.ts` |
 | Same inputs, same result | 60 s with 5 vehicles, identical to the last digit | `bots/repeat.ts` |
