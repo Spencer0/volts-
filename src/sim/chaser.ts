@@ -26,7 +26,7 @@ export class Nav {
 }
 const TOP: Record<RideKind, number> = { cart: 22, blower: 21, gazebo: 20 }; const f0 = new Vector3();
 export class Chaser {
-  v: Vehicle; kind: RideKind; t = 0; id: number; /** 0..1 how hard the blowers are blowing right now */ blow = 0; beside = 0; cite = 4; drop = 2; drops = 0; lost = 0; dead = 0; leaving = false; paid = false; lx = 0; lz = 0; private route: number[][] | null = null; private ri = 0; private rt = 0; private los = false; private stuck = 0; private rev = 0; private flip = 0; private tries = 0; private side: number;
+  v: Vehicle; kind: RideKind; t = 0; id: number; /** 0..1 how hard the blowers are blowing right now */ blow = 0; beside = 0; cite = 4; drop = 2; drops = 0; lost = 0; dead = 0; leaving = false; paid = false; lx = 0; lz = 0; hops = 0; private route: number[][] | null = null; private ri = 0; private rt = 0; private los = false; private stuck = 0; private rev = 0; private flip = 0; private tries = 0; private side: number;
   constructor(public ph: Phys, public nav: Nav, kind: RideKind, x: number, y: number, z: number, yaw: number, slot: number) { this.kind = kind; this.id = slot; this.side = slot % 2 ? 1 : -1; this.v = new Vehicle(ph, HOA_RIDES[kind], x, y, z, yaw, { bot: true, team: 1, tough: kind === 'gazebo' ? 1.5 : .8 }); this.v.driver = 'goon'; this.v.ai = this; if (kind === 'gazebo') { const g = this.v; for (const q of g.grp) if (!q.dead) q.body.setLinvel({ x: 0, y: 2, z: 0 }, true); } }
   get wrecked() { return this.v.wrecked || this.v.dead; }
   /** horizontal distance to the mark, bumper to bumper-ish */

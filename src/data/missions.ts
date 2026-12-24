@@ -1,0 +1,12 @@
+/** The whole job list, in story order. */
+import { MissionDef, MissionRun, Medal } from '../sim/mission';
+import { Phys } from '../sim/phys';
+import { Design } from '../sim/design';
+import { ACT1 } from './missions_act1';
+export const MISSIONS: MissionDef[] = [...ACT1].map((m, i) => (m.n = i + 1, m));
+export const MISSION: Record<string, MissionDef> = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
+export const mainWins = (won: Record<string, Medal>) => MISSIONS.reduce((n, m) => n + (m.kind !== 'side' && won[m.id] > 0 ? 1 : 0), 0);
+/** everything that can be started now, finished ones included */
+export function unlocked(won: Record<string, Medal>): MissionDef[] { const n = mainWins(won), ok = (id: string) => (won[id] ?? 0) > 0; return MISSIONS.filter(m => m.after.every(ok) && (!m.afterAny?.length || m.afterAny.some(ok)) && n >= (m.afterCount ?? 0)); }
+export const makeRun = (ph: Phys, def: MissionDef, design: Design, opt?: ConstructorParameters<typeof MissionRun>[3]) => new MissionRun(ph, def, design, opt);
+export { MissionRun }; export type { MissionDef, Medal };

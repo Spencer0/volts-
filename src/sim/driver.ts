@@ -119,8 +119,8 @@ export class Driver {
   /** get behind it and shove it towards (x,z); tow it if there is something to tow with */
   private doPush(t: Thing | Vehicle, x: number, z: number, sp: number, dt: number) {
     const v = this.v; posOf(t, a); const ox = a.x, oy = a.y, oz = a.z, dx = x - ox, dz = z - oz, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, or = isV(t) ? t.radius * .8 : Math.max(t.hx, t.hz), hold = this.holding; if (hold) { this.nav(x + ux * (or + v.radius), undefined, z + uz * (or + v.radius), { stop: false, r: 2, sp: sp * 1.2, road: d > 60 }, dt); return; } if (this.flies || this.loco === 'sub') { this.doGrab(t, dt); return; }
-    const rx = v.pos.x - ox, rz = v.pos.z - oz, along = rx * ux + rz * uz, lat = rx * -uz + rz * ux, half = v.design.parts.length > 60 ? v.radius : v.radius * .8, gap = half + or; const D = Math.hypot(rx, rz); if (D > 45) { this.nav(ox - ux * (gap + 5), oy, oz - uz * (gap + 5), { stop: false, r: 3, sp: 99, road: D > 60 }, dt); return; }
-    if (along < -gap * .5 && Math.abs(lat) < 1 + or * .35 + (-along - gap) * .3) { const e = clamp(lat * .9, -or * .8, or * .8); this.steerTo(ox + ux * 1.5 + uz * e * .6, oz + uz * 1.5 - ux * e * .6, D < gap + 2 ? sp : Math.min(sp + 3, 11), dt, 1); return; }
+    const rx = v.pos.x - ox, rz = v.pos.z - oz, along = rx * ux + rz * uz, lat = rx * -uz + rz * ux, half = v.extent.z, gap = half + or; const D = Math.hypot(rx, rz); if (D > 45) { this.nav(ox - ux * (gap + 5), oy, oz - uz * (gap + 5), { stop: false, r: 3, sp: 99, road: D > 60 }, dt); return; }
+    if (along < -gap * .7 && Math.abs(lat) < v.extent.x * .8 + or * .3 + Math.max(0, -along - gap) * .35) { const e = clamp(lat * .9, -or * .8, or * .8); this.steerTo(ox + ux * 1.5 + uz * e * .6, oz + uz * 1.5 - ux * e * .6, D < gap + 2 ? sp : Math.min(sp + 3, 11), dt, 1); return; }
     const s = lat > 0 ? 1 : -1; if (along > -gap * .9) { const w = gap + 3; this.steerTo(ox - ux * (along > 0 ? 0 : gap) - uz * s * w, oz - uz * (along > 0 ? 0 : gap) + ux * s * w, 9, dt); return; } this.steerTo(ox - ux * (gap + 4), oz - uz * (gap + 4), 8, dt);
   }
   private doGrab(t: Thing | Vehicle, dt: number) {

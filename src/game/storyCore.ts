@@ -24,6 +24,7 @@ export class Story {
   constructor(public g: Game) { this.mv = new MarkerView(); g.gfx.scene.add(this.mv.group); this.roads = new Roads(g.L); }
   get s() { return this.g.s; }
   mainWins() { let n = 0; for (const id in this.s.won) if (this.s.won[id] > 0 && MISSION[id] && MISSION[id].kind !== 'side') n++; return n; }
+  trophies() { return MISSIONS.filter(m => this.s.won[m.id]).map(m => ({ id: m.id, m: this.s.won[m.id], boss: m.kind === 'boss' || m.kind === 'finale' })); }
   open(): MissionDef[] { const n = Object.keys(this.s.won).length; if (n !== this.openN) { this.openN = n; this.openCache = unlocked(this.s.won as any).filter(m => !this.s.won[m.id]); } return this.openCache; }
   first() { return this.open().filter(m => m.kind !== 'side').sort((a, b) => a.n - b.n)[0] ?? null; }
   active() { return this.run; } busy() { return !!this.run && this.run.state !== 'won' && this.run.state !== 'lost'; } locked() { return this.run?.state === 'count'; } noFoot() { return !!this.run; } owns(v: Vehicle) { return !!this.run && (this.run.player === v || this.run.actors.some(a => a.v === v)); }
