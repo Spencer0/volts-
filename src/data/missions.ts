@@ -6,7 +6,8 @@ import { ACT1 } from './missions_act1';
 import { ACT2 } from './missions_act2';
 import { ACT3 } from './missions_act3';
 import { ACT4 } from './missions_act4';
-export const MISSIONS: MissionDef[] = [...ACT1, ...ACT2, ...ACT3, ...ACT4].map((m, i) => (m.n = i + 1, m));
+import { ACT5 } from './missions_act5';
+export const MISSIONS: MissionDef[] = [...ACT1, ...ACT2, ...ACT3, ...ACT4, ...ACT5].map((m, i) => (m.n = i + 1, m));
 export const MISSION: Record<string, MissionDef> = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
 export const mainWins = (won: Record<string, Medal>) => MISSIONS.reduce((n, m) => n + (m.kind !== 'side' && won[m.id] > 0 ? 1 : 0), 0);
 /** everything that can be started now, finished ones included */

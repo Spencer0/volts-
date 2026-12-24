@@ -97,7 +97,8 @@ export class MissionRun {
     const ph = this.ph, dt = DT; this.hits.length = 0; for (const e of ph.ev) if (!(e as any)._m) { (e as any)._m = 1; if (e.t !== 'foam' && e.t !== 'crash' && e.t !== 'trail') this.hits.push(e); }
     if (this.state === 'count') { const w0 = Math.ceil(this.wait); this.wait -= dt; for (const v of [this.player, ...this.actors.map(a => a.v)]) { for (const g of v.grp) if (!g.dead) { const u = g.body.linvel(); g.body.setLinvel({ x: 0, y: this.wait > 1.7 ? u.y : Math.min(u.y, .2), z: 0 }, true); g.body.setAngvel({ x: 0, y: 0, z: 0 }, true); } v.ctl.thr = 0; v.ctl.act.fill(false); } const w1 = Math.ceil(this.wait); if (w1 !== w0) this.ev.push({ t: 'count', v: w1 }); if (this.wait <= 0) { this.state = 'run'; for (const f of this.startFns) f(); } this.touch.length = 0; return; }
     if (this.state === 'run') {
-      this.t += dt; if (this.limitT) this.hud.timer = { t: this.left, down: true }; else this.hud.timer = { t: this.t, par: this.def.par.k === 'time' ? this.def.par.g : undefined }; for (const a of this.actors) if (a.driver && !a.out) a.driver.update(dt); for (const f of this.ticks) { f(); if (this.state !== 'run') break; }
+      this.t += dt; if (this.limitT) this.hud.timer = { t: this.left, down: true }; else this.hud.timer = { t: this.t, par: this.def.par.k === 'time' ? this.def.par.g : undefined }; for (const a of this.actors) if (a.driver && !a.out) a.driver.update(dt); for (const f of this.ticks) { f(); if (this.state !== 'run' || this.go) break; }
+      if (this.go) { const g = this.go; this.go = null; this.sweepUp(); this.begin(); this.attempts--; this.push('phase', this.player.pos.x, this.player.pos.y, this.player.pos.z, this.leg, g); return; }
       const v = this.player; if (this.state === 'run' && !v.root.d.seat?.sealed) { const air = 14 - v.uwT; if (v.uwT > 3) this.hud.note = `Breath: ${Math.max(0, Math.ceil(air))}`; else if (this.hud.note?.startsWith('Breath')) this.hud.note = undefined; if (air < 0) this.lose('You ran out of breath. A sealed cockpit has some.'); }
       if (this.state === 'run' && v.wrecked && !this.wreckOk) { if (this.wreckT < 0) this.wreckT = 1.6; else if ((this.wreckT -= dt) < 0) this.lose(this.rng.pick(this.def.fail)); } if (this.state === 'run' && this.limitT && this.t >= this.limitT) { if (this.onLimit) this.onLimit(); if (this.state === 'run') this.lose('Out of time. ' + this.rng.pick(this.def.fail)); }
     } else for (const a of this.actors) if (a.driver && !a.out) a.driver.update(dt); this.touch.length = 0;
@@ -108,7 +109,10 @@ export class MissionRun {
   private sweepUp() {
     const ph = this.ph; for (const f of this.endFns) f(); this.endFns = []; for (const a of this.actors) a.v.remove(); if (this.player && !this.player.dead) this.player.remove(); this.player = null as any; for (const t of [...ph.things]) if (t.prop < 0 && !this.keepT.has(t)) ph.kill(t); const S = (ph as any).shots; if (S) S.length = 0; for (const z of [...ph.zones]) if (!this.keepZ.has(z)) ph.dropZone(z); this.actors = []; this.items = []; this.markers = []; this.decals = []; this.ticks = []; this.startFns = []; this.aimFn = null; this.variance = null; this.touch.length = 0; this.hidden = []; ph.resetProps();
   }
-  restart(design?: Design) { this.sweepUp(); if (design && !this.def.lend) this.design = design; this.ev = []; this.begin(); }
+  private go: string | null = null;
+  /** finale: clear the stage and set up the next movement at the end of this step. The attempt goes on; `save` and `leg` stay. */
+  next(text: string) { this.go = text; }
+  restart(design?: Design) { this.go = null; this.sweepUp(); if (design && !this.def.lend) this.design = design; this.ev = []; this.begin(); }
   dispose() { this.sweepUp(); const ph = this.ph; ph.onHit = this.oldHit; ph.rain = this.old.rain; ph.wind.set(this.old.wx, this.old.wy, this.old.wz); this.state = this.state === 'run' || this.state === 'count' ? 'lost' : this.state; }
   /** may this design take part? null = yes, otherwise the reason */
   static refuse(def: MissionDef, d: Design): string | null { return def.lend ? null : def.rule?.check(d, stats(d)) ?? null; }

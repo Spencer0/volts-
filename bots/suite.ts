@@ -18,7 +18,7 @@ const save = (id: string, b: Book) => { const f = path.join(DIR, id + '.json'); 
 if (process.send && A.includes('--worker')) {
   process.on('message', async (j: Job | { hint: string }) => {
     const ph = await world(); if ('hint' in j) { process.send!({ hint: j.hint, h: hint(ph, MISSION[j.hint]) }); return; }
-    const def = MISSION[j.m]; const d = j.team ? decode(j.team.codes[0])! : decode(j.code)!; const r = play(ph, def, d, { skill: j.skill, cap: def.kind === 'finale' ? 900 : 260, wall: def.kind === 'finale' ? 170000 : 50000, carry: j.team ? { designs: j.team.codes.map(c => decode(c)!), order: j.team.order } : null, trace: j.trace });
+    const def = MISSION[j.m]; const d = j.team ? decode(j.team.codes[0])! : decode(j.code)!; const r = play(ph, def, d, { skill: j.skill, cap: def.kind === 'finale' ? 900 : Math.min(400, Math.max(260, (def.par.k === 'time' ? def.par.b ?? 330 : 0) + 8)), wall: def.kind === 'finale' ? 170000 : 50000, carry: j.team ? { designs: j.team.codes.map(c => decode(c)!), order: j.team.order } : null, trace: j.trace });
     const s = describe(def.lend ?? d); const out: Result = { ...r, ...s, m: j.m, arch: j.arch, k: j.k, rev: j.rev, ...(j.team ? { name: j.team.name, team: j.team.codes, parts: [...new Set(j.team.codes.flatMap(c => decode(c)!.parts.map(q => q.id)))] } : {}) }; process.send!({ key: j.key, r: out });
   }); process.on('disconnect', () => process.exit(0));
 } else await main();
