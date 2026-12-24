@@ -26,11 +26,11 @@ export function lampPost(b: Builder, x: number, z: number, yaw: number, col = 0x
 
 export function garage(b: Builder) {
   const Y = 5; b.pad(-250, 116, 0, 176, 152, Y, 12, .99); b.area(-250, 87, 0, 124, 88, Surf.Concrete, 0xb5b0a6); b.area(-250, 148, 0, 60, 36, Surf.Concrete, 0x9a938a); b.reserve(-250, 100, 0, 128, 150);
-  const g = b.item('garage', -250, 148, 0, 60, 9, 36, { abs: Y, c: 0, s: 14 }); const f = { x: -250, y: Y, z: 148, yaw: 0 }; const W = (x: number, y: number, z: number, hx: number, hy: number, hz: number) => b.lbox(f, x, y, z, hx, hy, hz);
+  b.item('garage', -250, 148, 0, 60, 9, 36, { abs: Y, c: 0, s: 14 }); const f = { x: -250, y: Y, z: 148, yaw: 0 }; const W = (x: number, y: number, z: number, hx: number, hy: number, hz: number) => b.lbox(f, x, y, z, hx, hy, hz);
   W(0, 4.5, 18.4, 30.8, 4.7, .4); W(-30.4, 4.5, 0, .4, 4.7, 18.4); W(30.4, 4.5, 0, .4, 4.7, 18.4); W(-24.2, 4.5, -18.2, 6.6, 4.7, .4); W(24.2, 4.5, -18.2, 6.6, 4.7, .4); W(0, 8.6, -18.2, 17.6, .8, .4); W(0, 9.7, 0, 31.4, .5, 19);
   // furniture along the side walls only
   W(-28.4, .6, 2, 1.2, .6, 5); W(-28.8, 1.6, -10.5, .9, 1.6, 4); W(28.8, 1.6, 4, .9, 1.6, 6); W(-22.4, .5, -15.8, 3.4, .5, 1); W(25, .35, -9.5, 3, .35, 3); W(28.9, 1.4, -14.6, .8, 1.4, 2.4);
-  b.spot('buildpad', -250, 140, 0, { r: 7, y: Y }); for (let i = 0; i < 5; i++) b.spot('bay' + i, -250 + (i - 2) * 9.6, 157.6, 0, { r: 4.5, y: Y }); b.spot('garage_door', -240.5, 128.5, 0, { y: Y }); b.spot('mechanic', -272.5, 142, -H, { y: Y }); b.spot('npc_odile', -274.5, 139, -H, { y: Y }); b.spot('wreck', -225, 138.5, 0, { r: 3, y: Y + .7 }); b.spot('trophies', -221.4, 152, H, { y: Y }); b.spot('garage', -250, 122, 0, { y: Y });
+  b.spot('buildpad', -250, 140, 0, { r: 7, y: Y }); for (let i = 0; i < 5; i++) b.spot('bay' + i, -250 + (i - 2) * 9.6, 157.6, 0, { r: 4.5, y: Y }); b.spot('garage_door', -240.5, 128.5, 0, { y: Y }); b.spot('mechanic', -272.5, 142, -H, { y: Y }); b.spot('npc_odile', -274.5, 139, -H, { y: Y }); b.spot('wreck', -225, 138.5, 0, { r: 3, y: Y + .7 }); b.spot('trophies', -223.6, 152, H, { y: Y }); b.spot('garage', -250, 122, 0, { y: Y });
   for (const x of [-268, -250, -232]) for (const z of [138, 156]) b.lamps.push({ x, y: Y + 8, z, col: 0xffd9a0, r: 17 });
   for (let i = 0; i < 6; i++) b.paints.push({ x: -250 + (i - 2.5) * 9.6, z: 157.6, w: .22, d: 13.4, yaw: 0, col: 0xffd23a, y: Y }); b.paints.push({ x: -250, z: 164.3, w: 48, d: .22, yaw: 0, col: 0xffd23a, y: Y });
   // ---- test yard, 124 x 84
@@ -46,8 +46,8 @@ export function garage(b: Builder) {
   pole(b, 'yardrules', -186, 48, 0, 5, 3.4, 2.2); pole(b, 'learner', -312.5, 47.5, 0, 4.4, 5, 3.2, { style: 1 }); for (let i = 0; i < 9; i++) b.prop('cone', -290 + i * 5.2, 80 - (i % 2) * 5, 0); for (let i = 0; i < 6; i++) b.prop('tyre', -314 + (i % 3) * .1, 128, 0, (i % 6) * .34); for (let i = 0; i < 8; i++) b.prop('tyre', -271 - i * .95, 51.6, 0, 0); for (let i = 0; i < 4; i++) b.prop('barrel', -189 + (i % 2) * 1, 126 + (i >> 1), 0);
   b.prop('oldcar', -286, 172, .4, 0, 3); b.prop('oldcar', -231, 171, 1.9, 0, 5); b.prop('oldcar', -214, 142, .1, 0, 1); b.reserve(-250, 174, 0, 70, 14);
   // shop next door
-  bld(b, 'shop', -148, 67, 0, 24, 6.5, 16, { t: 'dubious', c: 2 }); b.area(-148, 50, 0, 34, 14, Surf.Concrete, 0xa8a090); b.spot('shop', -150, 50, 0, { r: 6 }); npc(b, 'mab', -138, 56, .25); b.prop('newsstand', -159, 57, 0); b.prop('vending', -134.6, 57.6, 0); b.prop('box', -156, 57.5, .3); b.prop('box', -155, 57.8, .8); b.prop('boat' in b ? 'crate' : 'crate', -157.6, 56, .5); pole(b, 'baitpole', -167, 49, H * .2, 4.6, 4.2, 6, { style: 2 });
-  void g;
+  bld(b, 'shop', -148, 67, 0, 24, 6.5, 16, { t: 'dubious', c: 2 }); b.area(-148, 50, 0, 34, 14, Surf.Concrete, 0xa8a090); b.spot('shop', -150, 50, 0, { r: 6 }); npc(b, 'mab', -138, 56, .25); b.prop('newsstand', -159, 57, 0); b.prop('vending', -134.6, 57.6, 0); b.prop('box', -156, 57.5, .3); b.prop('box', -155, 57.8, .8); b.prop('crate', -157.6, 56, .5); pole(b, 'baitpole', -167, 49, H * .2, 4.6, 4.2, 6, { style: 2 });
+
 }
 export function mile(b: Builder) {
   const N0 = PI; // north side fronts face south
@@ -73,7 +73,7 @@ export function mile(b: Builder) {
   { const y = b.hAt(200, -222); b.pad(200, -222, 0, 170, 32, y, 10); b.area(200, -222, 0, 166, 26, Surf.Wax, 0xd9a35c); b.reserve(200, -222, 0, 172, 40); b.spot('bowling', 268, -222, H, { r: 8 }); b.item('bowling', 200, -222, 0, 166, 1, 26, { abs: y, t: 'gutter' }); for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) b.prop('pin', 138 - r * 2.2, -222 + (i - r / 2) * 2.4, 0); b.spot('bowling_pins', 134, -222, H); }
   { const y = b.hAt(110, -290); b.pad(110, -300, 0, 90, 66, y, 10); b.area(110, -300, 0, 88, 64, Surf.Concrete, 0xa39c92); for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) { if (r === 2 && c === 1) continue; const x = 110 - 31.5 + c * 21, z = -300 - 24 + r * 12 + (c % 2) * 0; const w = c === 3 ? 17 : 19.4; bld(b, 'storage', x, z, r % 2 ? 0 : PI, w, 4, 7.6 + (r === 3 ? 2.8 : 0), { y, c: c + r, t: r === 0 && c === 1 ? 'storage' : undefined }); } b.spot('storage', 110 - 31.5 + 21, -300, 0); b.reserve(110, -300, 0, 92, 68); }
   // yard behind the Mile: living room number one, church of traffic
-  throughHouse(b, 96, 206, 0, 3); throughHouse(b, -688, -186, -.35, 1); b.spot('through0', 96, 206); b.spot('through1', -688, -186);
+  throughHouse(b, 96, 206, 0, 3); throughHouse(b, -712, -184, -H, 1); b.spot('through0', 96, 206); b.spot('through1', -712, -184); depot(b, 'strip', 258, 60, 0);
   bld(b, 'church', -152, 372, 0, 16, 9, 26, { t: 'church' }); billboard(b, 'bb_volts', -352, 52, H * .9, 1.4); billboard(b, 'bb_yields', 232, -8, N0 + .5, 1.6); billboard(b, 'bb_lost', 60, 118, -H + .2, 1.6);
 }
 export function estates(b: Builder) {
@@ -90,7 +90,7 @@ export function estates(b: Builder) {
   { const x = -958, z = -20, y = b.hAt(x, z); b.pad(x, z, 0, 66, 46, y, 10); b.area(x, z, 0, 60, 40, Surf.Grass, 0x86a83a); b.spot('lawn', x, z, 0, { r: 20 }); b.reserve(x, z, 0, 68, 48); b.item('tallgrass', x, z, 0, 60, 1, 40, { abs: y }); pole(b, 'lawnsign', x + 34, z + 19, .5, 4, 2.6, 1.2, { style: 1 }); b.reserve(-958, 25, 0, 10, 60); }
   station(b, -628, -14, -H, 'fuel2'); depot(b, 'estates', -620, 82, -H); throughHouse(b, -846, 206, PI, 5); b.spot('through2', -846, 206);
   billboard(b, 'bb_welcome', -606, 62, -H + .3, 2); pole(b, 'estgate', -622, 24, -H, 9, 4.6, 5.4, { style: 4, posts: 2 }); billboard(b, 'bb_phase2', -640, -300, -.3, 1.6);
-  for (let i = 0; i < 5; i++) { const x = -760 - i * 48 - (i > 2 ? 12 : 0), z = -330 + (i % 2) * -48 + (i === 0 ? -6 : 0); if (Math.abs(x + 842) < 14) continue; bld(b, 'frame', x, z - 0, i % 2 ? 0 : PI, 14, 7, 11, { c: i, t: i === 1 ? 'showhome' : undefined }); }
+  for (const [x, z, i] of [[-768, -310, 0], [-800, -368, 1], [-900, -322, 2], [-945, -369, 3], [-968, -313, 4]]) { if (b.busy(x, z, 0, 15, 12, 7)) continue; bld(b, 'frame', x, z, i % 2 ? 0 : PI, 14, 7, 11, { c: i, t: i === 1 ? 'showhome' : undefined }); }
   for (let i = 0; i < 18; i++) b.prop(['pallet', 'pole', 'barrel', 'cone', 'barrier', 'box'][i % 6], -786 - (i * 41 % 200), -372 - (i * 17 % 30), i, 0);
   b.item('sandpile', -900, -384, 0, 16, 5, 14, { c: 0 }); b.late.push(() => b.cyl(-900, b.hAt(-900, -384) - .5, -384, 4.5, 3));
   b.ramp(-960, -368, H, 7, 12, 3, 'Phase Two Launch', { look: 'plank' });

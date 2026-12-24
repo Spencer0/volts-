@@ -51,9 +51,9 @@ export function buildRoads(b: Builder) {
   // ---- Too Much
   b.path({ ...AV, w: 14, lanes: 1, name: 'Browse Boulevard' }, ['R9', [612, 4, 5], n('T2', 730, -8, 5), n('T3', 862, -10, 5)]);
   b.path({ ...ST, name: 'Delivery Way' }, ['T3', n('T4', 864, -98, 5), [900, -118, 5], n('T5', 1040, -118, 5), [1066, -90, 5], n('T7', 1066, -10, 5), 'T6', [1040, 108, 5], [900, 108, 5], [866, 84, 5], 'T3']);
-  b.path({ ...ST, name: 'Exit-ish' }, ['T5', [1086, -200], [1010, -330], n('H2', 760, -455, 14), 'R7']);
+  b.path({ ...ST, name: 'Gravel Pit Lane' }, ['R7', n('H1', 632, -478, 13), n('H2', 760, -470, 14), n('H3', 772, -640, 14), n('I4', 756, -728, 13)]); b.path({ ...ST, name: 'Exit-ish' }, ['T5', [1086, -200], [1010, -330], 'H2']);
   // ---- Interstate 0
-  b.path({ ...HW, name: 'Interstate 0' }, [n('IW', -1112, -470, 7), [-950, -470], n('I1', -650, -486), [-520, -540, 5], n('I2', -400, -626, 6), n('IA', -292, -692, 10.4), 'deck', n('K1W', -190, -722, 13), n('K1E', 190, -722, 13), n('IB', 292, -728, 10.4), 'ground', n('I3', 402, -734, 7.4), [560, -745], n('I4', 756, -728, 13), [900, -706], n('IE', 1112, -700, 15)]);
+  b.path({ ...HW, name: 'Interstate 0' }, [n('IW', -1112, -470, 7), [-950, -470], n('I1', -650, -486), [-520, -540, 5], n('I2', -400, -626, 6), n('IA', -292, -692, 10.4), 'deck', n('K1W', -190, -722, 13), n('K1E', 190, -722, 13), n('IB', 292, -728, 10.4), 'ground', n('I3', 402, -734, 7.4), [560, -745], 'I4', [900, -706], n('IE', 1112, -700, 15)]);
   b.path({ kind: 'highway', w: 14, lanes: 1, speed: 24, name: 'Interstate Nought-and-a-Half' }, ['KR', [104, -520, 6], n('KF0', 90, -556, 8.6), 'deck', [68, -640, 17], n('KF1', 60, -700, 22), n('KF2', 60, -780, 22), [28, -872, 16.5], n('KF3', -50, -950, 9.4), 'ground', n('KN2', -128, -990, 6)]);
   { const r = 85, c = (a: number, y = 31): Pt => [Math.cos(a) * r, -720 + Math.sin(a) * r, y], P = Math.PI; b.path({ kind: 'highway', w: 13, lanes: 1, speed: 18, oneway: true, closed: true, name: 'The Loop Nobody Leaves' }, [n('KT', 0, -635, 31), 'deck', c(P / 4), n('KT2', 85, -720, 31), c(-P / 4), n('KT3', 0, -805, 31), c(-P * .75), n('KT4', -85, -720, 31), c(P * .75)]);
     b.path({ ...RP, name: 'Up, Probably' }, ['KF2', 'deck', [58, -812, 22.6], [30, -850, 24], [-24, -862, 25.5], [-86, -838, 27], [-122, -780, 28.5], [-126, -710, 30], [-100, -652, 31], [-52, -628, 31], 'KT']);
@@ -64,17 +64,17 @@ export function buildRoads(b: Builder) {
   b.path({ ...RP, name: 'Merge in Turn' }, ['KN', n('KNE', 140, -950, 7), [252, -900, 7], [318, -800, 7], 'I3']);
   b.path({ ...ST, name: 'Lay-by Lane' }, ['KN', 'KN2']);
   // ---- Layover
-  b.path({ ...ST, w: 12, name: 'Departures' }, ['R3', [-506, -444, 9], n('LO1', -512, -480, 13), 'deck', n('LO2', -530, -588, 14.6), 'ground', n('L1', -596, -656, 22)]); b.path({ ...RP, name: 'Arrivals' }, ['I1', [-598, -506, 6.4], [-560, -548, 11], 'LO2']);
+  b.path({ ...ST, w: 12, name: 'Departures' }, ['R3', [-506, -444, 7.4], n('LO1', -512, -482, 11.6), 'deck', n('LO2', -527, -578, 14.6), 'ground', n('L1', -596, -656, 22)]); b.path({ ...RP, name: 'Arrivals' }, ['I1', [-598, -506, 6.4], [-560, -548, 11], 'LO2']);
   b.path({ ...ST, w: 12, name: 'Taxiway to Nowhere' }, ['L1', n('L2', -690, -696, 22), n('L3', -830, -708, 22), [-960, -716, 22], n('L5', -1006, -780, 22), n('LA', -990, -850, 22)]); b.path({ ...ST, w: 12, name: 'Holding Pattern' }, ['L1', [-556, -750, 22], n('LB', -570, -850, 22)]);
   b.path({ kind: 'highway', w: 30, lanes: 1, speed: 40, name: 'Runway 09/Never' }, ['LA', 'LB']);
   // ---- forest and hills
   b.path({ ...DT, name: 'Lost Trail' }, ['KN2', [-260, -1024], [-400, -978], n('FO', -482, -900), 'LB']); b.path({ ...DT, name: 'Wrong Turn' }, ['KNE', [300, -1010], [450, -960], n('DH1', 590, -790, 12)]);
-  b.path({ ...DT, w: 9, name: 'Tip Road' }, ['DH1', n('H4', 740, -802, 13), 'I4']); b.path({ ...ST, name: 'Gravel Pit Lane' }, ['R7', n('H1', 632, -478, 13), 'H2', n('H3', 772, -640, 14), 'I4']); b.path({ ...DT, w: 10, name: 'Cathedral Way' }, ['H1', n('A0', 655, -540, 13), n('A1', 655, -575, 13)]);
+  b.path({ ...DT, w: 9, name: 'Tip Road' }, ['DH1', n('H4', 740, -802, 13), 'I4']); b.path({ ...DT, w: 10, name: 'Cathedral Way' }, ['H1', n('A0', 655, -540, 13), n('A1', 655, -575, 13)]);
   // spiral up the landfill (clockwise from the south-west foot), constant grade
   const spiral = (c: { x: number; z: number }, a0: number, turns: number, y0: number, y1: number, rOf: (y: number) => number, m: number) => { const o: Pt[] = []; for (let i = 1; i < m; i++) { const t = i / m, y = lerp(y0, y1, t), a = a0 + turns * Math.PI * 2 * t, r = rOf(y); o.push([c.x + Math.cos(a) * r, c.z + Math.sin(a) * r, y]); } return o; };
-  b.path({ ...DT, w: 9, lin: true, name: 'Mount Regret Road' }, ['H4', ...spiral(MOUNT, 2.25, -.86, 13, 93, y => Math.max(30, mountR(y) + 1), 15), n('HT', MOUNT.x + 6, MOUNT.z + 4, 95)]);
+  b.path({ ...DT, w: 9, lin: true, name: 'Mount Regret Road' }, ['H4', ...spiral(MOUNT, 2.25, -.72, 13, 93, y => Math.max(39, mountR(y) + 1), 15), n('HT', MOUNT.x + 6, MOUNT.z + 4, 95)]);
   // downhill: long sweeps down the west face
-  { const o: Pt[] = [n('DH0', MOUNT.x - 14, MOUNT.z - 2, 95)]; const m = 22; for (let i = 1; i < m; i++) { const t = i / m, y = lerp(93.5, 16, t), a = Math.PI * 1.0 + .16 + Math.sin(t * Math.PI * 5) * lerp(.95, .5, t); const r = Math.max(26, mountR(y) + 1); o.push([MOUNT.x + Math.cos(a) * r, MOUNT.z + Math.sin(a) * r, y]); } b.path({ ...DT, w: 10, lin: true, name: 'The Downhill' }, [...o, [668, -850, 14], 'DH1']); } b.path({ ...DT, name: 'Summit' }, ['HT', 'DH0']);
+  { const o: Pt[] = [n('DH0', MOUNT.x - 14, MOUNT.z - 2, 95)]; const m = 22; for (let i = 1; i < m; i++) { const t = i / m, y = lerp(93.5, 16, t), a = Math.PI * 1.0 + .16 + Math.sin(t * Math.PI * 5) * lerp(.55, .75, Math.min(1, t * 2.4)); const r = Math.max(39, mountR(y) + 1); o.push([MOUNT.x + Math.cos(a) * r, MOUNT.z + Math.sin(a) * r, y]); } b.path({ ...DT, w: 10, lin: true, name: 'The Downhill' }, [...o, [668, -850, 14], 'DH1']); } b.path({ ...DT, name: 'Summit' }, ['HT', 'DH0']);
   // quarry spiral
   b.path({ ...DT, w: 10, lin: true, name: 'Switchback' }, ['H3', ...spiral(QUARRY, 3.72, 1.42, 13.5, QUARRY.f + .4, y => QUARRY.rb - 6 + (QUARRY.r - QUARRY.rb + 2) * clamp((y - QUARRY.f) / (QUARRY.y - QUARRY.f)), 20), n('QB', QUARRY.x, QUARRY.z, QUARRY.f)]);
   // Mount Liability

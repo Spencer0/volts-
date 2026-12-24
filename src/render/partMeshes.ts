@@ -5,8 +5,12 @@ import body, { matLook } from './partMeshes_body';
 import seat from './partMeshes_seat';
 import wheel from './partMeshes_wheel';
 import engine from './partMeshes_engine';
+import air from './partMeshes_air';
+import motion from './partMeshes_motion';
+import cargo from './partMeshes_cargo';
+import weapon from './partMeshes_weapon';
 export type { PartMesh, AnimNode, AnimKind };
-const MAKERS: Record<string, Maker> = { ...body, ...seat, ...wheel, ...engine };
+const MAKERS: Record<string, Maker> = { ...body, ...seat, ...wheel, ...engine, ...air, ...motion, ...cargo, ...weapon };
 const cache = new Map<string, PartMesh>();
 /** Cached per id + material. Never mutate the result. Material `x+p` is the same skin with its main faces flagged M.PAINT. */
 export function partMesh(id: string, mat = 'ply'): PartMesh {

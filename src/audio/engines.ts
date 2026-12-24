@@ -3,20 +3,21 @@ import { Rng, lerp } from '../core/math';
 import { Pad, loopPad, level, ringLoop, sn } from './dsp';
 export interface Loop { d: Float32Array; sr: number }
 /** engine families: cycle rate (Hz) at the three recorded speeds, and how rpm 0..1 maps on to them */
-export interface EngDef { hz: [number, number, number]; sm: number; gain: number; up: number; dn: number }
+export interface EngDef { hz: [number, number, number]; gain: number; up: number; dn: number }
 export const ENG: Record<string, EngDef> = {
-  mower: { hz: [8.5, 17, 31], sm: .07, gain: .9, up: 7, dn: 4 }, four: { hz: [7, 21, 47], sm: .02, gain: .85, up: 6, dn: 3.5 }, v8: { hz: [5.6, 16, 42], sm: .03, gain: 1.1, up: 8, dn: 3.5 }, diesel: { hz: [5, 11, 22], sm: .02, gain: 1.05, up: 2.6, dn: 2.2 },
-  elec: { hz: [90, 330, 900], sm: 0, gain: .55, up: 12, dn: 9 }, pedal: { hz: [.7, 1.4, 2.6], sm: 0, gain: .8, up: 5, dn: 3 }, wind: { hz: [3, 7, 15], sm: 0, gain: .75, up: 6, dn: 3 }, reactor: { hz: [100, 125, 170], sm: 0, gain: .8, up: 3, dn: 2 }, steam: { hz: [1.6, 4.2, 9.5], sm: 0, gain: .95, up: 2, dn: 1.5 },
+  mower: { hz: [8.5, 17, 31], gain: .95, up: 7, dn: 4 }, four: { hz: [7, 21, 47], gain: .85, up: 6, dn: 3.5 }, v8: { hz: [5.6, 16, 42], gain: 1.1, up: 8, dn: 3.5 }, diesel: { hz: [5, 11, 22], gain: 1.05, up: 2.6, dn: 2.2 },
+  elec: { hz: [90, 330, 900], gain: .95, up: 12, dn: 9 }, pedal: { hz: [.7, 1.4, 2.6], gain: 1.1, up: 5, dn: 3 }, wind: { hz: [3, 7, 15], gain: 1.1, up: 6, dn: 3 }, reactor: { hz: [100, 125, 170], gain: .8, up: 3, dn: 2 }, steam: { hz: [1.6, 4.2, 9.5], gain: .95, up: 2, dn: 1.5 },
 };
 /** Piston engines: draw one pressure pulse per firing on to a loop, then ring the exhaust pipe with it. */
-function pistons(sr: number, hz: number, sec: number, r: Rng, fires: [ph: number, amp: number, bank: number][], o: { w: number; tm: number; am: number; miss?: number; noise: number; res: [number, number, number][]; knock?: number; tap?: number; drive: number; hum?: number; lp?: number }) {
+function pistons(sr: number, hz: number, sec: number, r: Rng, fires: [ph: number, amp: number, bank: number][], o: { w: number; tm: number; am: number; miss?: number; noise: number; res: [number, number, number][]; knock?: number; tap?: number; drive: number; hum?: number; lp?: number; mid?: number }) {
   const cyc = Math.max(4, Math.round(hz * sec)), n = Math.round(cyc / hz * sr), L = n / cyc, ex = new Float32Array(n), kn = new Float32Array(n);
   const pulse = (at: number, a: number) => { const w = Math.max(6, o.w * sr), s = Math.round(at); let e = 1; const k = Math.exp(-1 / (w * 1.3)); for (let i = 0; i < w * 6; i++) { const j = ((s + i) % n + n) % n, u = i / w; ex[j] += a * (u < 1 ? Math.sin(Math.PI * u) : u < 2.6 ? -.42 * Math.sin(Math.PI * (u - 1) / 1.6) : 0) + a * o.noise * e * (r.next() * 2 - 1); e *= k; } };
   for (let c = 0; c < cyc; c++) for (const [ph, amp, bank] of fires) { const ms = o.miss && r.chance(o.miss) ? .25 : 1, at = (c + ph + (r.next() - .5) * o.tm) * L + bank * .0021 * sr, a = amp * ms * (1 + (r.next() - .5) * o.am); pulse(at, a);
     if (o.knock) { const s = Math.round(at), f1 = 2 * Math.PI * r.range(1500, 2100) / sr, f2 = 2 * Math.PI * r.range(2600, 3400) / sr, k = Math.exp(-1 / (.0022 * sr)); let e = o.knock * r.range(.5, 1); for (let i = 0; i < sr * .014; i++) { const j = ((s + i) % n + n) % n; kn[j] += e * (Math.sin(f1 * i) + .6 * Math.sin(f2 * i)); e *= k; } }
     if (o.tap) { const s = Math.round(at + L * .37 / fires.length), k = Math.exp(-1 / (.0011 * sr)); let e = o.tap * r.range(.5, 1); for (let i = 0; i < sr * .006; i++) { kn[((s + i) % n + n) % n] += e * (r.next() * 2 - 1); e *= k; } } }
   const out = ringLoop(ex, sr, o.res, .55); if (o.hum) for (let i = 0; i < n; i++) out[i] += o.hum * sn(i / n * Math.round(hz * fires.length * sec)); let pk = 1e-6; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(out[i])); for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i] / pk * o.drive) + kn[i];
-  return { d: level(ringLoop(out, sr, [[o.lp ?? 2600, .5, .35]], .75), sr, -20), sr };
+  // lean on the mids, or it only exists on expensive speakers
+  const k = 1 - Math.exp(-2 * Math.PI * 420 / sr), T = o.mid ?? 2; let l = 0; for (let ps = 0; ps < 2; ps++) for (let i = 0; i < n; i++) { l += k * (out[i] - l); if (ps) ex[i] = out[i] * .6 + T * (out[i] - l); } return { d: level(ringLoop(ex, sr, [[o.lp ?? 2600, .5, .4]], .7), sr, -20), sr };
 }
 const even = (n: number, u: number, r: Rng): [number, number, number][] => Array.from({ length: n }, (_, i) => [i / n, 1 + (r.next() - .5) * u, 0]);
 /** whole-number partials over the loop so that it closes */
@@ -26,8 +27,8 @@ export function engineLoop(kind: string, z: number): Loop {
   switch (kind) {
     case 'mower': return pistons(sr, hz, 1.9, r, [[0, 1, 0]], { w: .0036 - z * .0006, tm: .1 - z * .025, am: .5 - z * .1, miss: .05, noise: .5, res: [[92, 2.5, .8], [215, 4, .9], [510, 5, .7], [1180, 5, .4]], tap: .3, drive: 1.8, lp: 2300 });
     case 'four': return pistons(sr, hz, 1.6, r, even(4, .16, r), { w: .0034 - z * .0009, tm: .02, am: .14, noise: .22, res: [[118, 2, .8], [265, 3, .8], [640, 4, .45], [1450, 4, .2]], tap: .07, drive: 1.4, lp: 2200 });
-    case 'v8': return pistons(sr, hz, 1.7, r, [[0, 1, 0], [1 / 8, .42, 1], [2 / 8, .5, 1], [3 / 8, .95, 0], [4 / 8, .46, 1], [5 / 8, 1, 0], [6 / 8, .9, 0], [7 / 8, .4, 1]], { w: .005 - z * .0016, tm: .016 - z * .004, am: .22 - z * .05, noise: .26, res: [[64, 2, 1], [132, 2.5, 1], [290, 3, .6], [720, 3, .35], [1500, 3, .16]], drive: 2.3, lp: 1700 });
-    case 'diesel': return pistons(sr, hz, 1.6, r, even(6, .3, r), { w: .0042 - z * .0008, tm: .012, am: .24, noise: .3, res: [[56, 2, 1], [112, 2.5, .9], [245, 3, .6], [560, 3, .3]], knock: .2 - z * .035, tap: .12, drive: 1.9, lp: 1900 });
+    case 'v8': return pistons(sr, hz, 1.7, r, [[0, 1, 0], [1 / 8, .42, 1], [2 / 8, .5, 1], [3 / 8, .95, 0], [4 / 8, .46, 1], [5 / 8, 1, 0], [6 / 8, .9, 0], [7 / 8, .4, 1]], { w: .005 - z * .0016, tm: .016 - z * .004, am: .22 - z * .05, noise: .26, res: [[64, 2, 1], [132, 2.5, 1], [290, 3, .6], [720, 3, .35], [1500, 3, .16]], drive: 2.6, lp: 1500, mid: 2.6 });
+    case 'diesel': return pistons(sr, hz, 1.6, r, even(6, .3, r), { w: .0042 - z * .0008, tm: .012, am: .24, noise: .3, res: [[56, 2, 1], [112, 2.5, .9], [245, 3, .6], [560, 3, .3]], knock: .2 - z * .035, tap: .12, drive: 2.2, lp: 1700, mid: 2.2 });
     case 'elec': { const h = hz; return { d: level(partials(sr, 1, [[h, .6], [h * 2, .4], [h * 3, .16], [h * 6, .11], [h * 6 + 9, .07], [h * .5, .3], [h * 8, .05]], u => 1 + .1 * sn(u * 9) + .06 * sn(u * 23)), sr, -23), sr }; }
     case 'pedal': { // chain, crank, one bearing nobody has oiled
       const T = 1 / hz; return { d: loopPad(sr, 3 * T, .3, r, q => { for (let c = 0; c < 4; c++) { for (let i = 0; i < 16; i++) { const t = (c + i / 16) * T; q.noise(t, .02, .32 * r.range(.6, 1), { f: 3000 + 500 * (i % 2), q: 2, d: .0024 }); q.modes(t, .05, [[2100 + 130 * (i % 3), 1, .007]]); } const u = c * T; q.osc(u + .1 * T, .24 * T, 820 + z * 60, 1010 + z * 60, .1, { a: .05 * T, r: .1 * T, w: 'tri', vib: [31, .5] }); q.osc(u + .6 * T, .2 * T, 640 + z * 60, 560 + z * 50, .08, { a: .05 * T, r: .08 * T, w: 'tri', vib: [27, .5] }); q.osc(u + .02 * T, .08, 130, 85, .3, { d: .025 }); q.osc(u + .52 * T, .08, 120, 80, .24, { d: .025 }); } q.noise(0, 3.4 * T, .03, { f: 900, a: .02, r: .02 }); }, -24), sr }; }

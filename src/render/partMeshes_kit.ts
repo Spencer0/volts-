@@ -2,7 +2,7 @@
 import { GB, M } from './kit';
 export { M };
 export type AnimKind = 'wheel' | 'steer' | 'spin' | 'shake' | 'piston' | 'joint' | 'fold' | 'open' | 'bob' | 'leg' | 'flag' | 'needle' | 'swing';
-export interface AnimNode { name: string; anim: AnimKind; g: GB; pivot: [number, number, number]; axis: [number, number, number]; amp?: number; rate?: number }
+export interface AnimNode { name: string; anim: AnimKind; g: GB; pivot: [number, number, number]; axis: [number, number, number]; amp?: number; rate?: number; /** rest length along the axis: scale the node by (stretch + travel) / stretch instead of sliding it */ stretch?: number }
 export interface FxPoint { kind: 'exhaust' | 'muzzle' | 'jet' | 'steam' | 'spark' | 'light' | 'brake'; p: [number, number, number]; d: [number, number, number] }
 export interface PartMesh { base: GB; nodes: AnimNode[]; fx?: FxPoint[] }
 /** The toy palette. Every part: one main, one second, one small accent. */
@@ -20,6 +20,12 @@ const FONT: Record<string, string> = {
   0: '0006464000', 1: '162620', 2: '064643030040', 3: '06464000 0343', 4: '060343 4640', 5: '460603434000', 6: '460600404303', 7: '064610', 8: '0006464000 0343', 9: '4303064640', '!': '2622 2021', '?': '064643 2322 2021', '-': '0343', '+': '0343 2125', '.': '2021', '%': '0046 0506 4041', '\'': '2624',
 };
 export class PB extends GB {
+  // Detail follows size: bits too small to read lose their roundness, never their silhouette.
+  box(w: number, h: number, d: number, x = 0, y = 0, z = 0, bev = .03, taper: [number, number] = [1, 1]) { return super.box(w, h, d, x, y, z, bev < .0125 ? 0 : bev, taper); }
+  cyl(r: number, h: number, x = 0, y = 0, z = 0, axis: 'x' | 'y' | 'z' = 'y', seg = 14, bev = .025, r2 = r) { return Math.max(r, r2) < .068 ? this.cy(r, h, x, y, z, axis, Math.min(seg, 7), r2) : super.cyl(r, h, x, y, z, axis, seg, bev, r2); }
+  sphere(r: number, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, seg = 12, rings = 8, from = -PI / 2, to = PI / 2) { const R = r * Math.max(sx, sy, sz); if (R < .03) { seg = Math.min(seg, 5); rings = Math.min(rings, 3); } else if (R < .07) { seg = Math.min(seg, 6); rings = Math.min(rings, 4); } return super.sphere(r, x, y, z, sx, sy, sz, seg, rings, from, to); }
+  torus(R: number, r: number, x = 0, y = 0, z = 0, axis: 'x' | 'y' | 'z' = 'y', seg = 16, s2 = 8, arc = PI * 2) { if (r < .032) s2 = Math.min(s2, r < .02 ? 3 : 4); if (R < .14) seg = Math.min(seg, 8); return super.torus(R, r, x, y, z, axis, seg, s2, arc); }
+  tube(pts: number[][], r: number, seg = 7, closed = false) { return super.tube(pts, r, r < .016 ? Math.min(seg, 3) : r < .032 ? Math.min(seg, 4) : r < .046 ? Math.min(seg, 5) : seg, closed); }
   /** paintable main colour */
   paint(h: number) { return this.col(h, M.PAINT); }
   /** paintable accent colour */
@@ -59,6 +65,8 @@ export class PB extends GB {
     for (const ch of s.toUpperCase()) { for (const pl of (FONT[ch] ?? '').split(' ')) for (let i = 0; i + 3 < pl.length; i += 2) { const ax = ox + +pl[i] * kx, ay = oy + +pl[i + 1] * k, bx = ox + +pl[i + 2] * kx, by = oy + +pl[i + 3] * k, L = Math.hypot(bx - ax, by - ay) || 1, dx = (bx - ax) / L * T, dy = (by - ay) / L * T; this.quad([ax - dx + dy, ay - dy - dx, z], [bx + dx + dy, by + dy - dx, z], [bx + dx - dy, by + dy + dx, z], [ax - dx - dy, ay - dy + dx, z]); } ox += 5.6 * kx; }
     return this;
   }
+  /** lightning-bolt sticker of height h */
+  zap(x: number, y: number, h: number, z = .012) { const k = h / 2; return this.pg([[x + .3 * k, y + k], [x - .55 * k, y - .12 * k], [x + .1 * k, y - .12 * k]], z).pg([[x - .3 * k, y - k], [x + .55 * k, y + .12 * k], [x - .1 * k, y + .12 * k]], z); }
   /** hazard stripes across a w x h rectangle */
   hazard(w: number, h: number, n = 4, a = C.mustard, c = C.dark, z = .008) { this.col(a, M.PLASTIC).q(0, 0, w, h, z).col(c); const s = w / n; for (let i = 0; i < n; i++) { const x = -w / 2 + i * s; this.quad([x, -h / 2, z + .004], [x + s * .5, -h / 2, z + .004], [Math.min(w / 2, x + s), h / 2, z + .004], [x + s * .5, h / 2, z + .004]); } return this; }
   /** convex solid from vertices and faces, every edge chamfered and lit like box() */
@@ -83,6 +91,8 @@ export class PB extends GB {
 export class PM implements PartMesh {
   base = new PB(); nodes: AnimNode[] = []; fx: FxPoint[] = [];
   node(name: string, anim: AnimKind, pivot: [number, number, number], axis: [number, number, number], fn: (g: PB) => void, amp?: number, rate?: number) { const g = new PB(); fn(g); this.nodes.push({ name, anim, g, pivot, axis, amp, rate }); return this; }
+  /** the last node stretches along its axis as the moving side travels */
+  stretch(rest: number) { this.nodes[this.nodes.length - 1].stretch = rest; return this; }
   at(kind: FxPoint['kind'], p: [number, number, number], d: [number, number, number]) { this.fx.push({ kind, p, d }); return this; }
 }
 export type Maker = (p: PM, b: PB, mat: string) => void;

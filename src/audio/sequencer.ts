@@ -17,15 +17,15 @@ function voicing(c: Chord, n: number, ctr: number, prev: number[]) {
 }
 const near = (pc: number, lo: number) => { let m = lo + ((pc - lo) % 12 + 12) % 12; return m; };
 /** compile a theme to a list of bars */
-export function compile(th: Theme, seed = 1): { bars: Bar[]; keys: Set<string>; lanes: [string, Lane][] } {
-  const lanes = Object.entries(th.lanes), bars: Bar[] = [], keys = new Set<string>(), r = new Rng(seed), spb = 60 / th.bpm / th.u, steps = th.u * th.n; const rr: Record<string, number> = {};
+export function compile(th: Theme, seed = 1): { bars: Bar[]; keys: Set<string>; lanes: [string, Lane][]; /** first bar of each section */ starts: number[] } {
+  const lanes = Object.entries(th.lanes), bars: Bar[] = [], keys = new Set<string>(), r = new Rng(seed), spb = 60 / th.bpm / th.u, steps = th.u * th.n; const rr: Record<string, number> = {}, starts: number[] = [];
   const note = (ev: Ev[], li: number, ln: Lane, m: number, s: number, st: number, v: number) => {
     const q = INST[ln.i!], z = zone(q, m), k = q.rr ? (rr[ln.i!] = ((rr[ln.i!] ?? 0) + 1) % q.rr) : 0, key = `n:${ln.i}:${z}:${k}`; keys.add(key); const g = ln.gate ?? .95;
     ev.push({ s, key, rate: Math.pow(2, (m - q.lo - z * q.st) / 12) * (1 + (r.next() - .5) * .0035), dur: st * spb * g, v: v * (1 + (r.next() - .5) * .12), lane: li, hold: !!q.ring && !ln.gate, m });
   };
   let absBar = 0;
   for (const f of th.form) {
-    const [name, trs] = f.split('@'), [sn, sw] = name.split(':'), sec = th.sec[sn], tr = trs ? +trs : 0, swap = sw?.split('='), chs = sec.ch.split('|').map(b => b.trim().split(/\s+/).map(chord)), N = chs.length, prev: number[][] = lanes.map(() => []);
+    starts.push(bars.length); const [name, trs] = f.split('@'), [sn, sw] = name.split(':'), sec = th.sec[sn], tr = trs ? +trs : 0, swap = sw?.split('='), chs = sec.ch.split('|').map(b => b.trim().split(/\s+/).map(chord)), N = chs.length, prev: number[][] = lanes.map(() => []);
     const cell = (li: number) => { const nm = lanes[li][0]; if (swap && nm === swap[1]) return sec[swap[0]]; if (swap && nm === swap[0]) return undefined; return sec[nm]; };
     const mel = lanes.map(([, l], i) => (l.k ?? 'mel') === 'mel' && cell(i) ? cell(i)!.split('|').map(x => x.trim().split(/\s+/)) : null);
     for (let b = 0; b < N; b++, absBar++) {
@@ -44,14 +44,14 @@ export function compile(th: Theme, seed = 1): { bars: Bar[]; keys: Set<string>; 
       ev.sort((a, c) => a.s - c.s); bars.push({ ev, len: steps, ch: cs.map(c => c.name).join(' ') });
     }
   }
-  return { bars, keys, lanes };
+  return { bars, keys, lanes, starts };
 }
 const cache = new Map<Theme, ReturnType<typeof compile>>();
 export const compiled = (t: Theme) => { let c = cache.get(t); if (!c) cache.set(t, c = compile(t)); return c; };
 
 export class Player {
-  out: GainNode; stems: { g: GainNode; tgt: number }[] = []; bar = 0; i = 0; barT: number; step: number; intensity: number; stopAt = Infinity; done = false; r = new Rng(9); lfo?: OscillatorNode; det?: ConstantSourceNode; endT = Infinity; private c; private live: { s: AudioBufferSourceNode; e: number }[] = [];
-  constructor(public ctx: BaseAudioContext, public th: Theme, dest: AudioNode, rev: AudioNode | null, public get: (k: string) => AudioBuffer | null, start: number, intensity: number, fade: number, public detune?: AudioNode, startBar = 0) {
+  out: GainNode; stems: { g: GainNode; tgt: number }[] = []; bar = 0; i = 0; barT: number; step: number; intensity: number; stopAt = Infinity; done = false; r = new Rng(9); lfo?: OscillatorNode; endT = Infinity; private c; private live: { s: AudioBufferSourceNode; e: number }[] = [];
+  constructor(public ctx: BaseAudioContext, public th: Theme, dest: AudioNode, rev: AudioNode | null, public get: (k: string) => AudioBuffer | null, start: number, intensity: number, fade: number, private cents = 0, startBar = 0) {
     this.c = compiled(th); this.out = ctx.createGain(); this.out.gain.setValueAtTime(fade ? 0 : db(th.gain), start); if (fade) this.out.gain.linearRampToValueAtTime(db(th.gain), start + fade); this.out.connect(dest); this.barT = start; this.step = 60 / th.bpm / th.u; this.intensity = intensity; this.bar = startBar % this.c.bars.length;
     for (const [, l] of this.c.lanes) { const g = ctx.createGain(), t = this.lvl(l); g.gain.value = t; let n: AudioNode = g; if (l.pan) { const p = ctx.createStereoPanner(); p.pan.value = l.pan; g.connect(p); n = p; } n.connect(this.out); if (rev && (l.rv ?? .1)) { const s = ctx.createGain(); s.gain.value = (l.rv ?? .1) * .8; n.connect(s); const rg = this.rvg ??= (() => { const x = ctx.createGain(); x.gain.setValueAtTime(fade ? 0 : db(th.gain), start); if (fade) x.gain.linearRampToValueAtTime(db(th.gain), start + fade); x.connect(rev); return x; })(); s.connect(rg); } this.stems.push({ g, tgt: t }); }
     if (th.wow) { this.lfo = ctx.createOscillator(); this.lfo.frequency.value = th.wow[0]; this.lg = ctx.createGain(); this.lg.gain.value = th.wow[1]; this.lfo.connect(this.lg); this.lfo.start(); }
@@ -64,7 +64,7 @@ export class Player {
   tick(now: number, ahead: number) {
     if (this.done) return; if (now > this.endT + .2) { this.kill(); return; }
     while (this.live.length && this.live[0].e < now) this.live.shift();
-    if (this.barT < now - 2) { this.barT = now + .05; } // came back from a long sleep: do not machine-gun the backlog
+    { const B = this.c.bars[this.bar], e = B.ev[this.i], due = this.barT + (e ? e.s : B.len) * this.step; if (due < now - 1) this.barT += now + .05 - due; } // came back from a long sleep: do not machine-gun the backlog
     for (;;) {
       const B = this.c.bars[this.bar]; if (this.i === 0) { if (this.barT > now + ahead || this.barT > this.endT) return; this.c.lanes.forEach(([, l], k) => { const s = this.stems[k], v = this.lvl(l); if (Math.abs(v - s.tgt) > .002) { s.tgt = v; s.g.gain.setTargetAtTime(v, Math.max(now, this.barT), .18); } }); }
       while (this.i < B.ev.length) { const e = B.ev[this.i]; let s = e.s; const w = this.th.sw; if (w && Math.floor(s) % 2 === 1) s += w; const t = this.barT + s * this.step; if (t > now + ahead) return; this.i++; if (t < this.stopAt + .8 && this.stems[e.lane].tgt > .003 && t > now - .1) this.play(e, Math.max(now, t + (e.key[0] === 'd' ? 0 : (this.r.next() - .5) * .008))); }
@@ -72,10 +72,12 @@ export class Player {
     }
   }
   private play(e: Ev, t: number) {
-    const b = this.get(e.key); if (!b) return; const ctx = this.ctx, s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = e.rate; if (this.detune) this.detune.connect(s.detune); if (this.lg && e.m) this.lg.connect(s.detune);
-    const full = b.duration / e.rate; let end = t + full; g.gain.setValueAtTime(e.v, t); if (e.dur) { const rel = e.key[0] === 'n' ? INST[e.key.split(':')[1]].rel : .05, off = t + e.dur * (e.hold ? 1.6 : 1); if (off < end - .02) { g.gain.setValueAtTime(e.v, off); g.gain.setTargetAtTime(0, off, rel * .5); end = Math.min(end, off + rel * 3); } }
-    s.connect(g); g.connect(this.stems[e.lane].g); s.start(t); s.stop(end + .01); s.onended = () => { g.disconnect(); if (this.detune) try { this.detune.disconnect(s.detune); } catch { /* gone */ } if (this.lg && e.m) try { this.lg.disconnect(s.detune); } catch { /* gone */ } }; this.live.push({ s, e: end });
+    const b = this.get(e.key); if (!b) return; const ctx = this.ctx, s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = e.rate; if (this.cents) s.detune.value = this.cents; if (this.lg && e.m) this.lg.connect(s.detune);
+    const full = b.duration / e.rate; let end = t + full; g.gain.setValueAtTime(e.v, t); if (e.dur) { const rel = e.key[0] === 'n' ? INST[e.key.split(':')[1]].rel : .05, off = t + e.dur * (e.hold ? 1.6 : 1); if (off < end - .02) { g.gain.setValueAtTime(e.v, off); g.gain.setTargetAtTime(0, off, rel * .5); end = Math.min(end, off + rel * 2.3); } }
+    s.connect(g); g.connect(this.stems[e.lane].g); s.start(t); s.stop(end + .01); s.onended = () => { g.disconnect(); if (this.lg && e.m) try { this.lg.disconnect(s.detune); } catch { /* gone */ } }; this.live.push({ s, e: end });
   }
+  /** bend everything that is sounding, and everything to come */
+  bend(cents: number) { this.cents = cents; const t = this.ctx.currentTime; for (const l of this.live) l.s.detune.setTargetAtTime(cents, t, .08); }
   get voices() { return this.live.length; }
   kill() { if (this.done) return; this.done = true; for (const l of this.live) try { l.s.stop(); } catch { /* finished */ } this.live = []; this.out.disconnect(); this.rvg?.disconnect(); try { this.lfo?.stop(); } catch { /* fine */ } }
 }

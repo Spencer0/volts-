@@ -20,7 +20,7 @@ vec3 lampLight(vec3 p,vec3 n){vec3 o=vec3(0.);
   float b=max(0.,1.-length(d+uHeadD*3.5)/9.)*max(-dot(normalize(d+uHeadD*2.),uHeadD),0.);o+=vec3(1.,.08,.03)*b*uBrakeI;}
  return o;}
 `;
-export interface MatOpts { double?: boolean; transparent?: boolean; map?: Texture; sway?: boolean; detail?: number; depthWrite?: boolean; polygonOffset?: number; opacity?: number; vertexHead?: string; vertexBody?: string; fragBody?: string; uniforms?: Record<string, any>; key?: string; mapNight?: number; }
+export interface MatOpts { double?: boolean; transparent?: boolean; map?: Texture; sway?: boolean; detail?: number; depthWrite?: boolean; polygonOffset?: number; opacity?: number; vertexHead?: string; vertexBody?: string; normalBody?: string; fragBody?: string; uniforms?: Record<string, any>; key?: string; mapNight?: number; }
 /** Make a material. Geometry must have GB-style `color` (rgb + surface code in alpha). */
 export function uber(o: MatOpts = {}) {
   const m = new MeshLambertMaterial({ vertexColors: true, side: o.double ? DoubleSide : FrontSide, transparent: !!o.transparent, map: o.map ?? null, depthWrite: o.depthWrite ?? !o.transparent, opacity: o.opacity ?? 1 });
@@ -29,7 +29,7 @@ export function uber(o: MatOpts = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, G, o.uniforms ?? {});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uGust;uniform vec3 uWind;varying vec3 vW,vL,vWN;varying float vCode;\n${o.vertexHead ?? ''}`)
-      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvCode=floor(color.a*255./16.+.5);`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvCode=floor(color.a*255./16.+.5);${o.normalBody ?? ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvL=position;${o.vertexBody ?? ''}`)
       .replace('#include <project_vertex>', `vec4 wP=vec4(transformed,1.);vec3 wN=objectNormal;
 #ifdef USE_INSTANCING

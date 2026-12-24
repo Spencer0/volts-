@@ -33,8 +33,8 @@ const CLS: Record<string, string> = { m: 'm', n: 'm', l: 'l', r: 'l', w: 'l', y:
 /** Render syllables. About 35 ns a sample. */
 export function speak(v: Voice, sy: Syl[], sec: number, r: Rng, sr = VSR): Float32Array {
   const n = Math.round(sec * sr), out = new Float32Array(n), B = 40; let si = 0, ph = 0, sub = 0, tl = 0, jit = 1, amp = 0, asp = 0, fr = 0, frf = 3000, s = (r.next() * 4294967296) | 1, x1 = 0, nz1 = 0;
-  const Y = new Float32Array(8), A = new Float32Array(4), Bc = new Float32Array(4), C = new Float32Array(4), cf = [500, 1500, 2500, 3500 * v.sc], bw = [75, 100, 140, 240]; const tk = .16 + .75 * v.ti, oq = lerp(.72, .5, v.ti); let na = 0, nb = 0, ng = 0, n1 = 0, n2 = 0, nas = 0;
-  let f0 = v.f, tamp = 0;
+  const Y = new Float32Array(8), A = new Float32Array(4), Bc = new Float32Array(4), C = new Float32Array(4), cf = [500, 1500, 2500, 3500 * v.sc], bw = [75, 100, 140, 240]; const tk = .34 + .6 * v.ti, oq = lerp(.72, .5, v.ti); let na = 0, nb = 0, ng = 0, n1 = 0, n2 = 0, nas = 0;
+  let f0 = v.f, tamp = 0, px = 0; const em = .55 + .3 * v.ti;
   for (let i = 0; i < n; i++) {
     if (i % B === 0) {
       const t = i / sr; while (si < sy.length - 1 && t >= sy[si + 1].t) si++; const y = sy[si], u = (t - y.t) / y.d, ms = (t - y.t) * 1000; tamp = 0; asp = 0; fr = 0; nas = (v.nas ?? 0) * .35;
@@ -43,7 +43,7 @@ export function speak(v: Voice, sy: Syl[], sec: number, r: Rng, sr = VSR): Float
         for (let k = 0; k < 3; k++) { let q = lerp(a[k], b[k], g); if (cl === 'l') q = lerp([330, 900, 2300][k], q, on); else if (cl === 'b') q = lerp([260, 1500, 2500][k], q, on); else if (cl === 'm' && ms < cd) q = [260, 1050, 2250][k]; cf[k] += (q * v.sc - cf[k]) * .3; }
         const end = clamp((1 - u) * y.d / .05); tamp = y.a * end;
         if (ms < cd) { if (cl === 't') { tamp = 0; if (ms > 34) { fr = .5 * y.a * Math.exp(-(ms - 34) / 7); frf = 2600; asp = .25 * y.a; } } else if (cl === 's') { tamp = 0; fr = .2 * y.a * Math.sin(Math.PI * clamp(ms / cd)); frf = 4300; } else if (cl === 'b') { tamp *= .16; if (ms > 34) fr = .1 * y.a; frf = 1800; } else if (cl === 'm') { tamp *= .55; nas = 1; } else if (cl === 'h') asp = .4 * y.a; else tamp *= .5; }
-        f0 = y.f0 * Math.pow(y.f1 / y.f0, clamp(u)); const vb = v.vib && y.d > .16 ? v.vib : null; if (vb) f0 *= Math.pow(2, vb[1] / 12 * clamp(u * 2) * sn(t * vb[0])); if (y.vib) f0 *= Math.pow(2, y.vib / 12 * clamp((ms - 150) / 150) * sn(t * 5.6)); asp += tamp * ((y.br ?? 0) + v.br) * .9; if (y.br) tamp *= 1 - y.br * .7;
+        f0 = y.f0 * Math.pow(y.f1 / y.f0, clamp(u)); const vb = v.vib && y.d > .16 ? v.vib : null; if (vb) f0 *= Math.pow(2, vb[1] / 12 * clamp(u * 2) * sn(t * vb[0])); if (y.vib) f0 *= Math.pow(2, y.vib / 12 * clamp((ms - 150) / 150) * sn(t * 5.6)); asp += tamp * Math.min(.85, (y.br ?? 0) * (1 - v.br) + v.br) * (.9 - .35 * v.br); if (y.br) tamp *= 1 - y.br * .7;
       }
       for (let k = 0; k < 4; k++) { const w = Math.exp(-Math.PI * bw[k] * (1 + v.br) / sr); C[k] = -w * w; Bc[k] = 2 * w * Math.cos(2 * Math.PI * Math.min(cf[k], sr * .45) / sr); A[k] = 1 - Bc[k] - C[k]; }
       const G = Math.tan(Math.PI * frf / sr), kq = .9; na = 1 / (1 + G * (G + kq)); nb = G * na; ng = G * nb; tamp *= 1 - .75 * v.br;
@@ -55,7 +55,7 @@ export function speak(v: Voice, sy: Syl[], sec: number, r: Rng, sr = VSR): Float
     for (let k = 0, j = 0; k < 4; k++, j += 2) { const y = A[k] * x + Bc[k] * Y[j] + C[k] * Y[j + 1]; Y[j + 1] = Y[j]; Y[j] = y; x = y; }
     if (nas) x = x * (1 - nas * .45) + g * nas * .5;
     if (fr > .001) { const v3 = w - n2, v1 = na * n1 + nb * v3, v2 = n2 + nb * n1 + ng * v3; n1 = 2 * v1 - n1; n2 = 2 * v2 - n2; x += v1 * fr * .8; }
-    out[i] = x;
+    out[i] = x - em * px; px = x; // lips
   }
   return out;
 }
@@ -83,7 +83,7 @@ export function say(id: string, text: string, mood = '', max = 2.15, seed = 0): 
     const left = ws.length - 1 - i, u = i / Math.max(1, ws.length - 1); let d = (1 / rate) * (w.first ? 1.12 : .9) * r.range(.85, 1.15) * (w.v2 ? 1.15 : 1); if (q === 'smallprint') d *= lerp(1.25, .8, u); if (q === 'dart') d *= r.chance(.25) ? 1.5 : .85; const fin = left === 0 || '.!?~'.includes(w.end) && w.end !== '';
     if (fin) d *= q === 'swell' || q === 'fanfare' ? 1.9 : 1.35; if (w.end === '~') d *= 1.4;
     // tune: declining line + accent on word starts + ending gesture
-    let p = up + rgS * (.32 - .55 * ph) + (w.first ? rgS * .28 * r.range(.4, 1) : -rgS * .12) + (w.loud ? rgS * .5 : 0) + r.range(-.6, .6), e = p - rgS * .14, a = (w.first ? 1 : .8) * (w.loud ? 1.25 : 1) * ga; ph += 1 / Math.min(12, ws.length);
+    let p = up + rgS * (.32 - .55 * ph) + (w.first ? rgS * .28 * r.range(.4, 1) : -rgS * .12) + (w.loud ? rgS * .5 : 0) + r.range(-.6, .6), e = p + rgS * (w.first ? r.range(-.45, .25) : r.range(-.4, .05)), a = (w.first ? 1 : .8) * (w.loud ? 1.25 : 1) * ga; ph += 1 / Math.min(12, ws.length);
     const end = left === 0 ? last : w.end; if (fin) { if (end === '?') { p += rgS * .1; e = p + Math.max(4, rgS * .75); } else if (end === '!') { p += rgS * .5; e = p - rgS * .6; } else if (end === '~') { e = p - 1; a *= .7; } else { p -= rgS * .2; e = p - Math.max(2.5, rgS * .5); } if (q === 'smile' || q === 'fanfare') e = p + rgS * .35; if (q === 'gulp' && end !== '!') e = p + 3; if (q === 'threat') e = p - 4; ph = 0; } else if (w.end === ',') { e = p + rgS * .25; }
     if (q === 'dart' && r.chance(.22)) { a *= .55; } let br = 0; if (q === 'dart' && a < .6) br = .6; if ((q === 'sigh') && left === 0) { br = .55; d *= 1.3; }
     sy.push({ t, d: d * (v.leg ?? .97), f0: v.f * st(p), f1: v.f * st(e), v: w.v, v2: w.v2, c: w.c, a, br }); t += d; if (fin && left) t += .13; else if (w.end === ',') t += .07;
@@ -93,7 +93,7 @@ export function say(id: string, text: string, mood = '', max = 2.15, seed = 0): 
   const sec = t + .06, d = speak(v, sy, sec, r), p = new Pad(VSR, .01, r); p.d = d; p.n = d.length;
   if (q === 'click') p.noise(sec - .035, .012, 1.2, { f: 2600, q: 2, d: .003 }); if (q === 'gulp' && r.chance(.5)) p.osc(sec - .06, .05, 180, 420, .12, { a: .01 });
   if (q === 'radio') { p.filt('hp', 420, .8).filt('lp', 3000, .9).drive(1.6); p.noise(0, sec, .012, { f: 1900, q: .7 }); p.noise(.0, .012, .4, { f: 1500, d: .003 }); p.noise(sec - .05, .04, .25, { f: 1700, d: .02 }); } if (q === 'smile') p.peak(2300, 1.4, .5);
-  p.filt('lp', 7000, .6); return p.done(-17, .85, .02).d;
+  p.filt('lp', 7000, .6); return p.done(-14, .85, .02).d;
 }
 /** Sung nonsense: notes are [midi, start s, length s, consonant+vowel] */
 export function sing(id: string, notes: [number, number, number, string][], lv = -17): Float32Array {

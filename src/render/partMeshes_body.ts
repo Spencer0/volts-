@@ -109,8 +109,8 @@ R.dome = (p, b, m) => {
   b.col(C.leaf, M.CLOTH); for (const [t, l] of [[.3, .17], [2.5, .2], [2.9, .14]]) b.in(0, -.245, 0, 0, t, 0, () => { b.quad([-.09, 0, .64], [.09, 0, .64], [.07, -.05, .66 + l * .5], [-.1, -.03, .66 + l * .5]).quad([.09, 0, .64], [-.09, 0, .64], [-.1, -.03, .66 + l * .5], [.07, -.05, .66 + l * .5]); });
 };
 R.cone = (p, b, m) => {
-  const s = skinOf(m), z0 = .7; b.col(s.ink, s.code === M.PAINT ? M.PLASTIC : s.code).rb(.7, .7, .1, 0, 0, z0 - .05, .03); const rr = (t: number) => .31 - .235 * t, seg = 12; const band = (t0: number, t1: number, col: number, code: number, o = 0) => b.col(col, code).to('-z', 0, 0, z0 - .1, () => b.lathe([[rr(t0) + o, t0 * 1.24], [rr(t1) + o, t1 * 1.24]], seg));
-  b.col(s.edge, s.code === M.PAINT ? M.PLASTIC : s.code).cy(.35, .05, 0, 0, z0 - .12, 'z', 12, .35, 1); band(0, .28, s.col, s.code); band(.28, .48, C.white, M.PLASTIC, .004); band(.48, .66, s.col, s.code); band(.66, .8, C.white, M.PLASTIC, .004); b.col(s.col, s.code).to('-z', 0, 0, z0 - .1, () => b.lathe([[rr(.8), .992], [rr(1), 1.21], [.05, 1.26], [0, 1.27]], seg));
+  const s = skinOf(m), z0 = .7, stripe = /^(vinyl|porc)/.test(m) ? C.orange : C.white; b.col(s.ink, s.code === M.PAINT ? M.PLASTIC : s.code).rb(.7, .7, .1, 0, 0, z0 - .05, .03); const rr = (t: number) => .31 - .235 * t, seg = 12; const band = (t0: number, t1: number, col: number, code: number, o = 0) => b.col(col, code).to('-z', 0, 0, z0 - .1, () => b.lathe([[rr(t0) + o, t0 * 1.24], [rr(t1) + o, t1 * 1.24]], seg));
+  b.col(s.edge, s.code === M.PAINT ? M.PLASTIC : s.code).cy(.35, .05, 0, 0, z0 - .12, 'z', 12, .35, 1); band(0, .28, s.col, s.code); band(.28, .48, stripe, M.PLASTIC, .004); band(.48, .66, s.col, s.code); band(.66, .8, stripe, M.PLASTIC, .004); b.col(s.col, s.code).to('-z', 0, 0, z0 - .1, () => b.lathe([[rr(.8), .992], [rr(1), 1.21], [.05, 1.26], [0, 1.27]], seg));
   b.bolts([[.28, .28, z0 - .1], [-.28, -.28, z0 - .1]], '-z');
 };
 R.brace = (p, b, m) => {

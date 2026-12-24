@@ -10,8 +10,8 @@ R.lawnchair = (p, b) => {
   const g1 = C.leaf, al = 0xd7dee4; b.col(al, M.METAL);
   for (const s of [-1, 1]) { const x = s * .3; b.tube([[x, -.35, -.27], [x, -.06, -.24], [x, -.035, -.2], [x, -.035, .2], [x, -.35, .27]], .026, 5); b.rod([x * .98, -.24, -.29], [x * .98, -.24, .2], .024, 5); b.rod([x * .96, -.24, .18], [x * .96, .36, .33], .026, 5); b.col(C.white, M.PLASTIC).rb(.085, .035, .42, x, .0, -.02, .015).col(al, M.METAL); }
   b.rod([-.3, -.33, -.27], [.3, -.33, -.27], .022, 5).rod([-.3, .35, .33], [.3, .35, .33], .026, 6).rod([-.3, -.33, .27], [.3, -.33, .27], .022, 5);
-  for (let i = 0; i < 4; i++) b.col(i % 2 ? C.white : g1, M.CLOTH).bx(.6, .02, .1, 0, -.215, -.23 + i * .118); for (let i = 0; i < 3; i++) b.col(i % 2 ? g1 : C.white, M.CLOTH).bx(.09, .02, .48, -.17 + i * .17, -.202, -.05);
-  b.in(0, .08, .25, .245, 0, 0, () => { for (let i = 0; i < 4; i++) b.col(i % 2 ? C.white : g1, M.CLOTH).bx(.58, .105, .02, 0, -.19 + i * .128, 0); for (let i = 0; i < 3; i++) b.col(i % 2 ? g1 : C.white, M.CLOTH).bx(.09, .53, .02, -.17 + i * .17, 0, -.013); });
+  for (let i = 0; i < 4; i++) (i % 2 ? b.paint2(C.white) : b.paint(g1)).bx(.6, .02, .1, 0, -.215, -.23 + i * .118); for (let i = 0; i < 3; i++) (i % 2 ? b.paint(g1) : b.paint2(C.white)).bx(.09, .02, .48, -.17 + i * .17, -.202, -.05);
+  b.in(0, .08, .25, .245, 0, 0, () => { for (let i = 0; i < 4; i++) (i % 2 ? b.paint2(C.white) : b.paint(g1)).bx(.58, .105, .02, 0, -.19 + i * .128, 0); for (let i = 0; i < 3; i++) (i % 2 ? b.paint(g1) : b.paint2(C.white)).bx(.09, .53, .02, -.17 + i * .17, 0, -.013); });
   b.col(al, M.METAL).torus(.055, .014, .36, .0, -.16, 'y', 8, 4).col(C.red, M.PLASTIC).cyl(.046, .14, .36, .02, -.16, 'y', 8, .012).col(C.white).cy(.047, .03, .36, .03, -.16, 'y', 8, .047, 0);
   b.col(C.slate, M.PLASTIC).rod([0, -.33, -.27], [0, .0, -.3], .026, 5); helm(p, 0, .03, -.3, .13, C.red, C.cream);
 };
@@ -64,7 +64,7 @@ R.bench = (p, b) => {
 R.recliner = (p, b) => {
   const lth = 0x9c5a3c, d = 0x7c4430; b.col(C.dark, M.PLASTIC).bx(1.1, .06, 1.0, 0, -.32, .12); b.paint(lth).rb(1.2, .2, 1.0, 0, -.2, .14, .06);
   for (const s of [-1, 1]) { b.paint(lth).rb(.26, .42, 1.02, s * .56, -.12, .06, .06); b.paint(lth).cyl(.15, 1.06, s * .56, .1, .06, 'z', 12, .05); b.col(C.brass, M.METAL).knob(.045, .03, s * .56, .1, -.47, '-z', 7); }
-  b.paint(lth).rb(.82, .16, .74, 0, -.12, -.06, .07); b.in(0, .16, .5, .34, 0, 0, () => { for (let i = 0; i < 3; i++) b.paint(lth).rb(.9 - i * .05, .24, .26, 0, -.16 + i * .21, .02, .09); b.col(d, M.CLOTH); for (const x of [-.2, .2]) for (const y of [-.05, .16]) b.bolt(x, y, -.105, '-z', .03, .02); b.col(C.white, M.CLOTH).rb(.42, .22, .02, 0, .27, -.115, .008); });
+  b.paint(lth).rb(.82, .16, .74, 0, -.12, -.06, .07); b.in(0, .1, .48, .34, 0, 0, () => { b.push().at(0, 0, 0, 0, 0, 0, [1, .8, 1]); for (let i = 0; i < 3; i++) b.paint(lth).rb(.9 - i * .05, .24, .26, 0, -.16 + i * .21, .02, .09); b.col(d, M.CLOTH); for (const x of [-.2, .2]) for (const y of [-.05, .16]) b.bolt(x, y, -.105, '-z', .03, .02); b.col(C.white, M.CLOTH).rb(.42, .22, .02, 0, .27, -.115, .008); b.pop(); });
   p.node('footrest', 'open', [0, -.17, -.42], [1, 0, 0], g => { g.paint(lth).rb(.8, .13, .3, 0, .02, -.16, .055); g.col(C.dark, M.METAL).bx(.05, .03, .26, -.3, -.07, -.1).bx(.05, .03, .26, .3, -.07, -.1); }, -.55);
   b.col(C.wood, M.WOOD).rod([.7, -.12, -.12], [.72, .02, -.22], .028, 6).sphere(.045, .72, .04, -.235, 1, 1, 1, 6, 4); b.col(C.dark, M.PLASTIC).in(-.56, .265, -.18, 0, .2, 0, () => b.rb(.1, .045, .26, 0, 0, 0, .015).col(C.red).knob(.02, .012, 0, .022, -.08, '+y', 5).col(C.grey1).bx(.05, .012, .1, 0, .024, .04));
   b.in(.56, .04, -.475, 0, 0, 0, () => b.on('-z', 0, -.1, 0, g => g.col(C.mustard, M.PLASTIC).q(0, -.03, .2, .15, .022, .1).col(C.ink).text('EXHIBIT', 0, .01, .036, .028, 1.1).text('7', 0, -.055, .055, .028, 1)));

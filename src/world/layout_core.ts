@@ -3,7 +3,7 @@ import { Vector3, Quaternion, Euler } from 'three';
 import { HALF, Surf, Layout, District, ColBox, ColMesh, ColCyl, Prop, PropType, Spot, Pool, RoadNode, RoadEdge, Lamp, Ramp, CrateSpot } from './types';
 import { Rng, clamp, lerp, smooth, noise2, fbm } from '../core/math';
 /** height grid: 4 m cells, surface grid: 2 m cells */
-export const N = 601, CS = 2 * HALF / (N - 1), MS = 1200, SS = 2 * HALF / MS;
+export const HALF_ = HALF; export const N = 601, CS = 2 * HALF / (N - 1), MS = 1200, SS = 2 * HALF / MS;
 /** One static thing for the view. Colliders for it are already in boxes/meshes/cyls. w,h,d = footprint; c = colour/variant; s = seed; t = sign id. rx/rz = lean about the base centre. */
 export interface Item { k: string; x: number; y: number; z: number; yaw: number; w: number; h: number; d: number; c: number; s: number; t?: string; rx?: number; rz?: number; o?: any }
 /** Flat sign panel (texture atlas id). Front faces -Z before yaw. */
@@ -26,8 +26,8 @@ export const LAKE = { x: 380, z: 800, r: 340 };
 export const MOUNT = { x: 920, z: -940, r: 186, y: 95, b: 12 }, QUARRY = { x: 880, z: -560, r: 100, y: 14, f: -12, rb: 44 }, FALLS = { x: -35, z: 850, r: 76, y: 42, b: 5 };
 /** Shore distance (metres, positive = land) */
 export function shore(x: number, z: number) { const dx = x - LAKE.x, dz = z - LAKE.z, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx); let R = LAKE.r * (1 + .045 * Math.sin(3 * a + 1) + .03 * Math.sin(5 * a - .5)); R -= 34 * Math.pow(Math.max(0, Math.sin(a)), 3); return d - R; }
-export const mountY = (d: number) => MOUNT.b + (MOUNT.y - MOUNT.b) * Math.pow(clamp(1 - (d - 24) / (MOUNT.r - 24)), 1.12);
-export const mountR = (y: number) => 24 + (MOUNT.r - 24) * (1 - Math.pow(clamp((y - MOUNT.b) / (MOUNT.y - MOUNT.b)), 1 / 1.12));
+export const mountY = (d: number) => MOUNT.b + (MOUNT.y - MOUNT.b) * Math.pow(clamp(1 - (d - 38) / (MOUNT.r - 38)), 1.12);
+export const mountR = (y: number) => 38 + (MOUNT.r - 38) * (1 - Math.pow(clamp((y - MOUNT.b) / (MOUNT.y - MOUNT.b)), 1 / 1.12));
 /** Natural ground before roads and buildings. */
 export function baseHeight(x: number, z: number) {
   const n = fbm(x * .0042 + 31, z * .0042 + 12, 3), fine = noise2(x * .03, z * .03);
@@ -46,8 +46,8 @@ export function baseHeight(x: number, z: number) {
   { const d = Math.hypot(x - FALLS.x, z - FALLS.z); if (d < FALLS.r) { const t = 1 - clamp((d - 13) / (FALLS.r - 13)); y = Math.max(y, FALLS.b + (FALLS.y - FALLS.b) * Math.pow(t, 1.05)); } }
   // Lake
   { const s = shore(x, z); if (s < 60) { if (s >= 0) y = Math.min(y, Math.max(s * .115 + smooth(0, 4, s) * .15, lerp(s * .115, y, smooth(30, 60, s)))); else { const q = -s; y = -26 * Math.pow(clamp(q / 235), 1.12) - Math.min(1, q * .05) * (fine) * 1.6; y -= 3.5 * Math.exp(-((x - 440) ** 2 + (z - 770) ** 2) / 1800); }
-      const I = Math.hypot(x - 520, z - 905); if (I < 80) y = Math.max(y, 5.2 - Math.pow(I / 30, 1.7) * 4.4);
-      const B = Math.hypot((x - 285) * .45 + (z - 655) * .12, (z - 655) * .9 - (x - 285) * .2); if (B < 60) y = Math.max(y, .32 - Math.pow(B / 20, 2) * 1.6 + fine * .2); } }
+      const I = Math.hypot(x - 520, z - 905); if (I < 130) y = Math.max(y, 5.2 - Math.pow(I / 30, 1.7) * 4.4);
+      const B = Math.hypot((x - 285) * .45 + (z - 655) * .12, (z - 655) * .9 - (x - 285) * .2); y = Math.max(y, .32 - Math.pow(B / 20, 1.7) * 1.7 + fine * .2); } }
   // World edge: hills nobody bothers to climb
   const e = HALF - Math.max(Math.abs(x), Math.abs(z)); if (e < 95) { const k = smooth(92, 12, e); y += k * (30 + 26 * fbm(x * .012 + 5, z * .012 + 9, 2)); }
   return y;
@@ -124,7 +124,7 @@ export class Builder {
   }
   /** Paint road surfaces + occupancy, build deck collision, barriers, columns */
   finishRoads() {
-    const E = this.edges; E.forEach(e => { if (e.kind === 'drain' || e.kind === 'roof') return; const s = e.kind === 'dirt' ? Surf.Mud : Surf.Asphalt, hw = e.width / 2, pave = e.kind === 'street' || e.kind === 'avenue' ? 3 : 1.4; for (let i = 1; i < e.pts.length; i++) { const a = e.pts[i - 1], b = e.pts[i]; this.stroke(a[0], a[2], b[0], b[2], hw + pave, (k, d) => { if (!e.deck) { if (d < hw) this.surf[k] = s; else if (pave > 2 && this.surf[k] !== Surf.Asphalt) this.surf[k] = Surf.Concrete; } this.occ[k] |= e.deck ? 4 : 1; }); } });
+    const E = this.edges; E.forEach(e => { if (e.kind === 'drain' || this.noMesh.has(E.indexOf(e))) return; const s = e.kind === 'dirt' ? Surf.Mud : Surf.Asphalt, hw = e.width / 2, pave = e.kind === 'street' || e.kind === 'avenue' ? 3 : 1.4; for (let i = 1; i < e.pts.length; i++) { const a = e.pts[i - 1], b = e.pts[i]; this.stroke(a[0], a[2], b[0], b[2], hw + pave, (k, d) => { if (!e.deck) { if (d < hw) this.surf[k] = s; else if (pave > 2 && this.surf[k] !== Surf.Asphalt) this.surf[k] = Surf.Concrete; } this.occ[k] |= e.deck ? 4 : 1; }); } });
     for (const b of this.bulbs) { const n = this.nodes[b.n]; this.stroke(n.x, n.z, n.x, n.z, b.r + 2.5, (k, d) => { if (d < b.r) this.surf[k] = Surf.Asphalt; this.occ[k] |= 1; }); }
     for (let i = 1; i < this.drain.length; i++) { const a = this.drain[i - 1], b = this.drain[i], w = Math.max(a.l, a.rr) + 4; this.stroke(a.x, a.z, b.x, b.z, w, (k, d) => { this.occ[k] |= 1; if (d < 17) this.surf[k] = Surf.Concrete; }); }
     E.forEach((e, ei) => { if (e.deck && e.kind !== 'drain' && !this.noMesh.has(ei)) this.deckMesh(e, ei); });
