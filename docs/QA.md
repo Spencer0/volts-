@@ -30,6 +30,7 @@ Found by playing the built page in a headless browser, by bots, or by reading th
 | S3 | A beaten Variance sank 50 metres and missed its own farewell shot | It stops when its top deck is level with the street, and the camera looks for a clear view of it |
 | S2 | 67 support pillars stuck up to 15 cm through the elevated roads of the Knot and took wheels off | They stop inside the deck |
 | S2 | An airship with an empty tray could never come down | Its gas now has a valve: rise, sink, or hold the height |
+| S2 | With a mouse there was no way to put a part under a vehicle standing on the workshop floor, and E and Q did nothing there although Settings listed them. Found by the first person to play | E and Q, or the Raise and Lower buttons, move the vehicle up and down; pointing at the floor below it then builds underneath |
 | S1 | The last movement of the finale could kill the physics engine outright | A shot that had just vanished was still being asked where it was. Vanished things now leave a harmless stand-in |
 | S2 | The story ended on the same small card as a wheelie-bin job, with its last line cut off | A proper ending: `ending.ts` |
 | S2 | Beaten opponents never gave anything up | They now drop a part you do not own, about every other time |

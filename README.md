@@ -26,6 +26,8 @@ Then open `dist/index.html`. A mouse and keyboard, or any standard gamepad. Ever
 | Horn, look behind, camera | H, V, C | D-pad left |
 | Workshop, map, radio, photo | B, M, N, P | View opens the map, Menu has the rest |
 
+In the workshop, E raises the vehicle and Q lowers it, so that you can build underneath: point at the floor below it.
+
 The settings screen always shows the real current bindings.
 
 ## What is in here
