@@ -25,6 +25,11 @@ Found by playing the built page in a headless browser, by bots, or by reading th
 
 | Level | What happened | Cause and fix |
 |---|---|---|
+| S2 | After a lost job with the vehicle upside down, the prompt offered "Back on your wheels" instead of "Again, Workshop, Leave it" | The lost-job prompt now comes first |
+| S2 | The finale's clock jumped between movement time and total time | Always the total now |
+| S3 | A beaten Variance sank 50 metres and missed its own farewell shot | It stops when its top deck is level with the street, and the camera looks for a clear view of it |
+| S2 | 67 support pillars stuck up to 15 cm through the elevated roads of the Knot and took wheels off | They stop inside the deck |
+| S2 | An airship with an empty tray could never come down | Its gas now has a valve: rise, sink, or hold the height |
 | S1 | The last movement of the finale could kill the physics engine outright | A shot that had just vanished was still being asked where it was. Vanished things now leave a harmless stand-in |
 | S2 | The story ended on the same small card as a wheelie-bin job, with its last line cut off | A proper ending: `ending.ts` |
 | S2 | Beaten opponents never gave anything up | They now drop a part you do not own, about every other time |

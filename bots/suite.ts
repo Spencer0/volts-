@@ -18,7 +18,7 @@ const save = (id: string, b: Book) => { const f = path.join(DIR, id + '.json'); 
 if (process.send && A.includes('--worker')) {
   process.on('message', async (j: Job | { hint: string }) => {
     const ph = await world(); if ('hint' in j) { process.send!({ hint: j.hint, h: hint(ph, MISSION[j.hint]) }); return; }
-    const def = MISSION[j.m]; const d = j.team ? decode(j.team.codes[0])! : decode(j.code)!; const r = play(ph, def, d, { skill: j.skill, cap: def.kind === 'finale' ? 900 : Math.min(400, Math.max(260, (def.par.k === 'time' ? def.par.b ?? 330 : 0) + 8)), wall: def.kind === 'finale' ? 170000 : 50000, carry: j.team ? { designs: j.team.codes.map(c => decode(c)!), order: j.team.order } : null, trace: j.trace });
+    const def = MISSION[j.m]; const d = j.team ? decode(j.team.codes[0])! : decode(j.code)!; const r = play(ph, def, d, { skill: j.skill, cap: def.kind === 'finale' ? 900 : Math.min(400, Math.max(260, (def.par.k === 'time' ? def.par.b ?? 330 : 0) + 8)), wall: def.kind === 'finale' ? 170000 : 50000, carry: j.team ? { designs: j.team.codes.map(c => decode(c)!), order: j.team.order } : null, trace: j.trace, seed: j.team ? j.k + 1 : undefined });
     const s = describe(def.lend ?? d); const out: Result = { ...r, ...s, m: j.m, arch: j.arch, k: j.k, rev: j.rev, ...(j.team ? { name: j.team.name, team: j.team.codes, parts: [...new Set(j.team.codes.flatMap(c => decode(c)!.parts.map(q => q.id)))] } : {}) }; process.send!({ key: j.key, r: out });
   }); process.on('disconnect', () => process.exit(0));
 } else await main();
@@ -34,7 +34,7 @@ async function main() {
   // ---- jobs
   const jobs: Job[] = []; let have = 0; const dead = new Map<string, Set<string>>();
   for (const id of Object.keys(books)) {
-    const def = MISSION[id], b = books[id], live = new Set<string>(); if (!b.hint && def.kind !== 'finale') continue; const push = (arch: string, k: number, skill: number, d: Design | null, team?: Team) => { const code = team ? team.codes.join() : encode(d!); const key = arch + '/' + k + '/' + hash(code + skill + (team?.order.join() ?? '')); live.add(key); if (ks && !ks.includes(k)) return; if (b.runs[key] && !ks) { have++; return; } jobs.push({ m: id, arch, k, skill, code: team ? '' : code, key, rev: b.rev!, team, trace: opt('trace') ? Number(opt('trace')) : undefined }); };
+    const def = MISSION[id], b = books[id], live = new Set<string>(); if (!b.hint && def.kind !== 'finale') continue; const push = (arch: string, k: number, skill: number, d: Design | null, team?: Team) => { const code = team ? team.codes.join() : encode(d!); const key = arch + '/' + k + '/' + hash(code + skill + (team?.order.join() ?? '') + (team ? k : '')); live.add(key); if (ks && !ks.includes(k)) return; if (b.runs[key] && !ks) { have++; return; } jobs.push({ m: id, arch, k, skill, code: team ? '' : code, key, rev: b.rev!, team, trace: opt('trace') ? Number(opt('trace')) : undefined }); };
     if (def.kind === 'finale') { for (const t of teams(ctxFor(def, MISSIONS))) if (archs.includes(t.arch as Arch)) push(t.arch, t.k, t.skill, null, t); }
     else { const x = ctxFor(def, MISSIONS); for (const a of archs) { let L: Cand[] = build(a, def, x, b.hint!); if (def.lend) L = L.slice(0, a === 'beginner' ? 1 : a === 'engineer' ? 1 : a === 'specialist' ? 1 : 0); if (a === 'blueprint') L = L.slice(0, bpMax); for (const c of L) push(a, c.k, c.skill, c.d); } }
     dead.set(id, live);
