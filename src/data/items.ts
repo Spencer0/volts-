@@ -41,5 +41,6 @@ export const ITEMS: Record<string, ItemDef> = {
   cabinet: I('Filing domino', .85, 1.35, .22, 60, 'Tall narrow filing cabinet front and back in grey-green, painted with big cream domino dots, drawer labels: FINES A to FINES Z.', { fric: .5, bounce: .02, sound: 'metal' }),
   bump: I('Sleeping policeman', 5, .08, .5, 900, 'Low rounded speed bump ten metres long with yellow chevrons, wearing a painted-on police helmet at one end and snoring (little Z on the paint).', { fric: .8, sound: 'stone' }),
   buoy: I('Regatta buoy', .6, .8, .6, 30, 'Fat orange cone buoy with a chequered flag, a smug painted face and a rubber ring. Same family as the street prop "buoy".', { round: 'cyl', float: 1.6, sound: 'plastic' }),
+  kicker: I('Take-off ramp', 3.2, .3, 5, 1500, 'Wide plywood stunt ramp slab with a checkerboard lip, lightbulbs up both edges and a hand-painted sign on the underside: REGRET BEGINS HERE. The slab is thin; the artist may add trestle legs below it.', { fric: .9, sound: 'wood' }),
   newspaper: I('Stack of Standstills', .4, .3, .3, 12, 'String-tied bundle of The Daily Standstill. Visible headline: TRAFFIC.', { fric: .8, sound: 'soft' }),
 };

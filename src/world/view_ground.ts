@@ -127,11 +127,11 @@ export function buildWater(L: World) {
   const mat = worldMat({ key: 'water', transparent: true, double: true, sway: false, detail: 0, uniforms: { uHt: { value: ht }, uDrain: { value: 0 } }, vhead: 'attribute float wd;varying float vD;', vbody: 'vD=wd;{float q=wd<0.?1.:.25;transformed.y+=q*(sin(position.x*.09+uTime*1.1)*.05+sin(position.z*.13-uTime*.9+position.x*.05)*.05);}', head: 'varying float vD;uniform sampler2D uHt;uniform float uDrain;', late: `
 {vec2 p=vW.xz;float dep=vD<0.?vW.y-texture2D(uHt,(p+1200.)/2400.*(600./601.)+.5/601.).r:vD;if(vD<0.&&dep<-.05)discard;
 vec2 a=texture2D(uNoise,p*.021+vec2(uTime*.011,uTime*.007)).rg,b=texture2D(uNoise,p*.063-vec2(uTime*.016,-uTime*.012)).rg,c=texture2D(uNoise,p*.0051+uTime*.002).rg;vec2 g=(a+b-1.05);float cd=length(vW-cameraPosition);
-vec3 n=normalize(vec3(g.x*.42,1.,g.y*.42)*vec3(1.,1.+cd*.006,1.));float bk=cameraPosition.y<vW.y?-1.:1.;vec3 v=normalize(cameraPosition-vW);float nv2=max(dot(n,v)*bk,0.);float fr2=.03+.97*pow(1.-nv2,5.);
+vec3 n=normalize(vec3(g.x*.42,1.,g.y*.42)*vec3(1.,1.+cd*.012,1.));float bk=cameraPosition.y<vW.y?-1.:1.;vec3 v=normalize(cameraPosition-vW);float nv2=max(dot(n,v)*bk,0.);float fr2=.03+.97*pow(1.-nv2,5.);
 vec3 shal=vec3(.16,.62,.58),mid=vec3(.035,.33,.40),deep=vec3(.012,.10,.20);vec3 lit=(uSunCol*.62*uSunVis+uSky*.35+uHor*.22);
 vec3 body=mix(shal,mid,smoothstep(.2,3.5,dep));body=mix(body,deep,smoothstep(3.,16.,dep));body*=lit*(.92+.3*c.r);
 float ca=texture2D(uNoise,p*.11+g*.35+uTime*.013).b;ca=1.-abs(ca-.5)*2.;ca=smoothstep(.86,.98,ca);body+=ca*uSunCol*uSunVis*.16*(1.-smoothstep(.5,5.,dep));
-vec3 rf=skyEnv(reflect(-v,n*bk));vec3 cw=mix(body,rf,clamp(fr2*.85,0.,.8));
+vec3 rd=reflect(-v,n*bk);rd.y=bk>0.?max(abs(rd.y),.04):rd.y;vec3 rf=skyEnv(normalize(rd));vec3 cw=mix(body,rf,clamp(fr2*.85,0.,.8));
 vec3 hh=normalize(uSunDir+v);float sp=pow(max(dot(normalize(vec3(g.x*.8,1.,g.y*.8)),hh),0.),260.);cw+=uSunCol*sp*3.*uSunVis;
 float edge=dep+(a.r-.5)*.5;float fm=smoothstep(.42,.12,edge);fm=max(fm,smoothstep(.09,.0,abs(edge-.95-.22*sin(uTime*.7+c.g*9.)))*.6);fm=max(fm,smoothstep(.735,.80,b.r*.55+a.g*.55)*.35*smoothstep(1.,5.,dep));if(vD>=0.)fm*=.25;
 cw=mix(cw,(uHor*.75+uSunCol*.5*uSunVis)*.9,fm*.85);if(uLampN+uHeadI>0.)cw+=lampLight(vW,vec3(0.,1.,0.))*(.1+.2*a.r);
