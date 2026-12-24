@@ -44,7 +44,7 @@ In `bots/handbuilt.ts`. Each was put on flat ground, or dry land in the case of 
 
 ## Still not good enough
 
-- Noon light is flatter than morning, evening or night. The best screenshots are all taken with a low sun.
+- Noon light is less flat than it was (the sun now stays low enough to throw shadows), but morning and evening are still prettier.
 - Some jobs lean on one kind of vehicle more than they should. `BOT_REPORT.md` says which.
 - Nobody has checked whether the jokes land.
 - Sound has been checked for presence and level by measurement. Nobody has listened to it.

@@ -11,8 +11,8 @@ const KEYS: Key[] = [
   { h: 4.6, sun: c(0x7d9bff), si: .5, sky: c(0x101a4c), hor: c(0x3c3f80), hemi: c(0x7080dc), gnd: c(0x40346a), hi: 1.5, fog: 1.35, exp: 1.12, night: 1, grade: [.97, .98, 1.08], sat: .97 },
   { h: 6, sun: c(0xff9a5c), si: 1.7, sky: c(0x4a6cc4), hor: c(0xffb08a), hemi: c(0x9a9be0), gnd: c(0x7a5044), hi: 1.1, fog: 1.8, exp: 1.05, night: .45, grade: [1.05, 1, .96], sat: .97 },
   { h: 7.6, sun: c(0xffc476), si: 2.9, sky: c(0x4f92e6), hor: c(0xffe0ae), hemi: c(0xb4c4f0), gnd: c(0x9a7448), hi: 1.35, fog: 1.5, exp: 1, night: 0, grade: [1.05, 1.01, .94], sat: .97 },
-  { h: 10.5, sun: c(0xfff0cc), si: 3.4, sky: c(0x2f86ee), hor: c(0xbfe4ff), hemi: c(0xb8d8ff), gnd: c(0x9a8a5a), hi: 1.5, fog: .9, exp: .96, night: 0, grade: [1.01, 1.01, .99], sat: .97 },
-  { h: 13.5, sun: c(0xfff8e6), si: 3.7, sky: c(0x3f94f0), hor: c(0xd8eefc), hemi: c(0xc6dcf8), gnd: c(0xb09c6c), hi: 1.55, fog: 1.0, exp: .97, night: 0, grade: [1.03, 1.02, .97], sat: .95 },
+  { h: 10.5, sun: c(0xffeabc), si: 3.75, sky: c(0x2f86ee), hor: c(0xbfe4ff), hemi: c(0xb8d8ff), gnd: c(0x9a8a5a), hi: 1.28, fog: .9, exp: .98, night: 0, grade: [1.01, 1.01, .99], sat: .97 },
+  { h: 13.5, sun: c(0xfff0cc), si: 4.0, sky: c(0x3f94f0), hor: c(0xd8eefc), hemi: c(0xc6dcf8), gnd: c(0xb09c6c), hi: 1.25, fog: 1.0, exp: .98, night: 0, grade: [1.04, 1.01, .96], sat: .99 },
   { h: 16.8, sun: c(0xffd890), si: 3.4, sky: c(0x4488e0), hor: c(0xffe4b4), hemi: c(0xb8c8f4), gnd: c(0xa47c48), hi: 1.35, fog: 1.1, exp: .98, night: 0, grade: [1.05, 1.0, .94], sat: .97 },
   { h: 18.7, sun: c(0xff8a3c), si: 3.0, sky: c(0x4866c0), hor: c(0xffac66), hemi: c(0xa89ae8), gnd: c(0x8c4c40), hi: 1.1, fog: 1.4, exp: 1.02, night: .25, grade: [1.08, .98, .95], sat: 1.03 },
   { h: 20, sun: c(0xc070c8), si: .9, sky: c(0x24307c), hor: c(0xc0628c), hemi: c(0x7a72d8), gnd: c(0x4c2c5c), hi: 1.05, fog: 1.4, exp: 1.08, night: .85, grade: [1.02, .96, 1.07], sat: 1.03 },
@@ -81,7 +81,7 @@ c=mix(uFogCol,c,smoothstep(-.03,.11,y));c+=uFlash;gl_FragColor=vec4(c,1.);}` });
   near(w: any, p: T.Vector3) { if (this.lampT++ % 8) return; w.nearLamps(p, this.practical, 5); }
   head: { p: T.Vector3; c: T.Color; r: number } | null = null;
   colourBlind(k: number) { this.mFin.uniforms.uCB.value = k; }
-  sunDir(h = this.hour, out = new T.Vector3()) { let a = (h - 6.1) / 13.2 * Math.PI; if (h < 5.6 || h > 19.8) a = ((h + (h < 12 ? 24 : 0)) - 19.8) / 9.8 * Math.PI; return out.set(Math.cos(a) * .85, Math.max(.16, Math.sin(a)), .42 - .2 * Math.sin(a)).normalize(); }
+  sunDir(h = this.hour, out = new T.Vector3()) { let a = (h - 6.1) / 13.2 * Math.PI; if (h < 5.6 || h > 19.8) a = ((h + (h < 12 ? 24 : 0)) - 19.8) / 9.8 * Math.PI; return out.set(Math.cos(a) * .85, Math.max(.16, Math.sin(a) * .82), .42 + .3 * Math.max(0, Math.sin(a))).normalize(); }
   updateEnv(dt: number) {
     if (this.timeFlow) this.hour = (this.hour + dt * 24 / this.dayLen) % 24;
     const wk = { clear: [0, .12, 0, 0], cloudy: [0, .65, .15, 0], rain: [.7, .9, .4, 0], storm: [1, 1, .55, 0], fog: [0, .5, 1, 0], heat: [0, 0, 0, 1] }[this.weather]; this.rain = damp(this.rain, wk[0], .5, dt); this.cloud = damp(this.cloud, wk[1], .4, dt); this.mist = damp(this.mist, wk[2], .4, dt); this.heat = damp(this.heat, wk[3], .4, dt);
