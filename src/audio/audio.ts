@@ -1,4 +1,4 @@
-/** ROADUNWORTHY audio. One graph, no files: samples come from bank.ts, tunes from themes.ts. */
+/** ROADUNWORTHY audio. One graph: samples come from bank.ts, the house band's tunes from themes.ts, recorded soundtracks from tape.ts. */
 import { clamp } from '../core/math';
 import { Bank, sfxKeys } from './bank';
 import { variants, type Sfx } from './sfx';
@@ -8,8 +8,10 @@ import { say, VSR } from './voices';
 import { VehicleVoice, type VehicleSoundState } from './vehicle';
 import { Ambience } from './ambience';
 import { Radio, STATIONS } from './radio';
+import { Tape, TAPES, SLOTS, slotOf, type Slot, type Track } from './tape';
+import { style } from '../core/style';
 import { db } from './dsp';
-export { SFX, type Sfx } from './sfx'; export type { VehicleSoundState } from './vehicle'; export { VOICES } from './voices';
+export { SFX, type Sfx } from './sfx'; export type { VehicleSoundState } from './vehicle'; export { VOICES } from './voices'; export { SLOTS, type Slot } from './tape';
 export type Sting = 'win' | 'medal' | 'fail' | 'crate' | 'unlock' | 'start' | 'discover' | 'phase';
 export interface Volumes { master: number; music: number; sfx: number; engine: number; voice: number; radio: number }
 interface Shot { s: AudioBufferSourceNode; g: GainNode; end: number; lvl: number; n: string }
@@ -22,7 +24,7 @@ export class AudioSys {
   stations = STATIONS; onRadioLine: ((speaker: string, text: string) => void) | null = null; bank = new Bank();
   private c: BaseAudioContext | null = null; private own = false; private bus!: Record<'music' | 'sfx' | 'ui' | 'engine' | 'voice' | 'radio' | 'amb' | 'pre' | 'master' | 'musicDuck' | 'ambDuck' | 'sting' | 'mrev' | 'srev', GainNode>; private world!: BiquadFilterNode; private musLp!: BiquadFilterNode; private rev!: GainNode; 
   private vol: Volumes = { master: .9, music: .7, sfx: .85, engine: .75, voice: .9, radio: .75 }; private L = { x: 0, y: 0, z: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0 }; private shots: Shot[] = []; private last = new Map<string, number>(); private rr = new Map<string, number>(); private vehs = new Map<string, Veh>();
-  private want: string | null = null; private inten = .5; private play: Player | null = null; private playN = ''; private olds: Player[] = []; private waited = 0; private memo = new Map<string, number>(); private slow = 1; private uw = 0; private amb: Ambience | null = null; private rad: Radio | null = null; private pendRadio: [boolean, number | undefined] | null = null; private ambArgs: Parameters<Ambience['set']> | null = null; private duckT = 0; private duckA = 1; private placeN = 0; private placeT = -9; private paused = false; private says = new Map<string, { g: GainNode; end: number }>(); private lines = new Map<string, AudioBuffer>(); private hubT = -99; private later: { t: number; f: () => void }[] = []; private pumpT = 0;
+  private want: string | null = null; private inten = .5; private play: Player | null = null; private playN = ''; private olds: Player[] = []; private waited = 0; private memo = new Map<string, number>(); private slow = 1; private uw = 0; private amb: Ambience | null = null; private rad: Radio | null = null; private tape: Tape | null = null; private job = false; private dark = false; private aud: Slot | null = null; private pendRadio: [boolean, number | undefined] | null = null; private ambArgs: Parameters<Ambience['set']> | null = null; private duckT = 0; private duckA = 1; private placeN = 0; private placeT = -9; private paused = false; private says = new Map<string, { g: GainNode; end: number }>(); private lines = new Map<string, AudioBuffer>(); private hubT = -99; private later: { t: number; f: () => void }[] = []; private pumpT = 0;
   constructor(o: { ctx?: BaseAudioContext } = {}) {
     try { if (o.ctx) { this.bank.manual = true; this.init(o.ctx); return; } if (typeof window === 'undefined' || typeof AudioBuffer === 'undefined') return; // get the common things ready while the player reads the title
       this.bank.want(sfxKeys(true).filter(k => /:(ui_|build_)/.test(k)), 1); this.bank.want(compiled(THEMES.title).keys, 1);
@@ -32,7 +34,7 @@ export class AudioSys {
   get ready() { return !!this.c && (!this.own || (this.c as AudioContext).state === 'running'); }
   get context() { return this.c; }
   /** what is going on, for debug overlays and tests */
-  get stats() { return { shots: this.shots.length, music: this.playN, notes: this.play?.voices ?? 0, buffers: this.bank.m.size, renderMs: Math.round(this.bank.spent), vehicles: [...this.vehs.values()].filter(v => v.v).length, idle: this.bank.idle }; }
+  get stats() { return { shots: this.shots.length, music: this.tape?.now?.f ?? this.playN, notes: this.play?.voices ?? 0, buffers: this.bank.m.size, renderMs: Math.round(this.bank.spent), vehicles: [...this.vehs.values()].filter(v => v.v).length, idle: this.bank.idle }; }
   unlock() {
     try { if (this.c) { if (this.own && !this.paused && (this.c as AudioContext).state !== 'running') (this.c as AudioContext).resume().catch(() => { }); return; }
       const A = (globalThis as any).AudioContext ?? (globalThis as any).webkitAudioContext; if (!A) return; const c = new A({ latencyHint: 'interactive' }) as AudioContext; this.own = true; this.init(c); c.resume().catch(() => { });
@@ -51,12 +53,12 @@ export class AudioSys {
     const cv2 = c.createConvolver(); cv2.normalize = false; cv2.channelCount = 1; cv2.channelCountMode = 'explicit'; cv2.buffer = ir; this.rev = G(.75); b.mrev.connect(this.rev); b.srev.connect(this.rev); const hp = F('highpass', 190); this.rev.connect(hp); hp.connect(cv2); const ro = G(1); cv2.connect(ro); ro.connect(this.world); const ss = G(.09); b.sfx.connect(ss); ss.connect(this.rev); const vs = G(.06); b.voice.connect(vs); vs.connect(this.rev);
     // the radio is a small speaker in a dashboard
     const r1 = F('highpass', 260, .8), r2 = F('lowpass', 4200, .8), r3 = F('peaking', 1500, .9), rs = c.createWaveShaper(), rc = new Float32Array(1025); r3.gain.value = 4; for (let i = 0; i <= 1024; i++) { const x = i / 512 - 1; rc[i] = Math.tanh(x * 1.7) / Math.tanh(1.7) * .9; } rs.curve = rc; const rin = G(.9); rin.connect(r1); r1.connect(r2); r2.connect(r3); r3.connect(rs); rs.connect(b.radio); b.radio.connect(b.pre);
-    this.c = c;
+    this.c = c; this.tape = new Tape(c, b.music);
     this.amb = new Ambience(c, this.bank, b.amb, (nm, g, p, pan) => this.shoot(nm, g, p, pan, 20000, b.amb)); if (this.ambArgs) this.amb.set(...this.ambArgs);
     const mute = G(0); mute.connect(b.radio); this.rad = new Radio(c, this.bank, rin, mute, (nm, g) => this.shoot(nm, g, 1, 0, 20000, rin)); this.rad.onLine = (a, t) => this.onRadioLine?.(a, t); if (this.pendRadio) this.rad.set(...this.pendRadio); this.setVolumes(this.vol);
     if (!this.bank.manual) { this.bank.want(sfxKeys(true), 1); for (const s of Object.values(STINGS)) this.bank.want(compiled(s).keys, 2); this.bank.want(['e:mower:0', 'e:mower:1', 'e:mower:2', 'l:s0', 'l:skid', 'l:wind', 'l:j_blower'], 1); this.bank.want(compiled(THEMES.builder).keys, 2); this.bank.want(sfxKeys(false), 2); this.bank.job('warm', () => ({ d: say('pip', 'Warming up the larynx, one moment.'), sr: VSR }), 2); }
   }
-  setVolumes(v: Volumes) { this.vol = { ...this.vol, ...v }; if (!this.c) return; const t = this.c.currentTime, k = (x: number) => Math.pow(clamp(x), 1.5), b = this.bus, S = (g: GainNode, x: number) => g.gain.setTargetAtTime(x, t, .03), w = this.vol; S(b.master, k(w.master)); S(b.music, k(w.music) * MIX.music); S(b.sting, k(w.music) * MIX.music); S(b.srev, k(w.music) * MIX.music); S(b.sfx, k(w.sfx) * MIX.sfx); S(b.ui, k(w.sfx) * MIX.sfx); S(b.amb, k(w.sfx) * MIX.amb); S(b.engine, k(w.engine) * MIX.engine); S(b.voice, k(w.voice) * MIX.voice); S(b.radio, k(w.radio) * MIX.radio); }
+  setVolumes(v: Volumes) { this.vol = { ...this.vol, ...v }; if (!this.c) return; const t = this.c.currentTime, k = (x: number) => Math.pow(clamp(x), 1.5), b = this.bus, S = (g: GainNode, x: number) => g.gain.setTargetAtTime(x, t, .03), w = this.vol; S(b.master, k(w.master)); S(b.music, k(w.music) * MIX.music); S(b.sting, k(w.music) * MIX.music); S(b.srev, k(w.music) * MIX.music); S(b.sfx, k(w.sfx) * MIX.sfx); S(b.ui, k(w.sfx) * MIX.sfx); S(b.amb, k(w.sfx) * MIX.amb); S(b.engine, k(w.engine) * MIX.engine); S(b.voice, k(w.voice) * MIX.voice); S(b.radio, this.aud ? 0 : k(w.radio) * MIX.radio); }
   listener(x: number, y: number, z: number, fx: number, fy: number, fz: number, vx = 0, vy = 0, vz = 0) { if (!isFinite(x + y + z + fx + fy + fz + vx + vy + vz)) return; const L = this.L; L.x = x; L.y = y; L.z = z; L.fx = fx; L.fy = fy; L.fz = fz; L.vx = vx; L.vy = vy; L.vz = vz; }
   /** distance gain, pan and air absorption for a point */
   /** the game answers whether something solid stands between the ear and a sound */
@@ -88,12 +90,20 @@ export class AudioSys {
       if (now - v.t > 3) { v.v?.kill(); this.vehs.delete(id); continue; } const d = Math.hypot(v.x - L.x, v.y - L.y, v.z - L.z) * (v.v ? .85 : 1); if (d < 170) far.push([d, v]); else if (v.v) { v.v.kill(); v.v = null; } }
     far.sort((a, b) => a[0] - b[0]); far.forEach(([, v], i) => { if (i >= 5) { if (v.v) { v.v.kill(); v.v = null; } return; } v.v ??= new VehicleVoice(c, this.bank, this.bus.engine, false, () => { }); const w = this.where(v.x, v.y, v.z, 9, 180), ux = (v.x - L.x) / w.d, uy = (v.y - L.y) / w.d, uz = (v.z - L.z) / w.d; v.v.dop = clamp((343 + 1.4 * (L.vx * ux + L.vy * uy + L.vz * uz)) / (343 + 1.4 * (v.vx * ux + v.vy * uy + v.vz * uz)), .7, 1.45); v.v.place(w.g * .8, w.pan, w.lp); v.v.update(v.st, dt, this.pm); });
   }
-  music(theme: string, intensity = .5) { this.inten = clamp(intensity || 0); const t = THEMES[theme] ? theme : null; if (this.play && this.playN === t) this.play.intensity = this.inten; if (t === this.want) return; this.want = t; this.waited = 0; if (t) this.bank.want(compiled(THEMES[t]).keys, 0); }
+  /** ask for a tune by name; `job` says a job is running, which recorded soundtracks have their own track for */
+  music(theme: string, intensity = .5, job = false) { this.inten = clamp(intensity || 0); this.job = job; const t = THEMES[theme] ? theme : null; if (this.play && this.playN === t) this.play.intensity = this.inten; if (t === this.want) return; this.want = t; this.waited = 0; if (t && style('music') === 'house') this.bank.want(compiled(THEMES[t]).keys, 0); }
+  /** hear one situation's music whatever is going on (the Style Lab), or null to go back to normal */
+  audition(slot: Slot | null) { if (slot === this.aud) return; this.aud = slot; if (this.c) this.setVolumes(this.vol); }
+  /** what is playing, for the Style Lab */
+  get playing(): { slot: Slot | null; track: Track | null; state: 'record' | 'loading' | 'house' | 'fallback' | 'quiet'; loose: boolean } { const T = TAPES[style('music')], slot = this.slot(), t = this.tape?.now ?? null; return { slot, track: t, state: t ? T && slot && T[slot] !== t ? 'loading' : 'record' : this.play ? T ? 'fallback' : 'house' : T && slot && !this.tape?.loose ? 'loading' : 'quiet', loose: !!this.tape?.loose }; }
+  private slot(): Slot | null { return this.aud ?? (this.rad?.on || !this.want ? null : slotOf(this.want, this.dark, this.job)); }
   private musics(dt: number) {
-    const now = this.c!.currentTime; for (const o of this.olds) o.tick(now, .1); if (this.olds.length) this.olds = this.olds.filter(o => !o.done); const w = this.rad?.on ? null : this.want;
+    const now = this.c!.currentTime; for (const o of this.olds) o.tick(now, .1); if (this.olds.length) this.olds = this.olds.filter(o => !o.done); const kind = style('music'), slot = this.slot(), T = slot ? TAPES[kind]?.[slot] : undefined, tp = this.tape!, tr = T && !tp.missing(T, now) ? T : null; tp.update(now, tr, this.aud ? .7 : this.inten, this.filt.d);
+    // the band keeps playing until the record is ready, and steps in when it never comes
+    const th = kind === 'none' || !slot ? null : this.aud ? SLOTS.find(s => s.id === slot)!.theme : this.want, w = tr && (tp.now || tp.has(tr) || !this.play && tp.wait(tr, now) < 9) ? null : th;
     if ((this.play ? this.playN : null) !== w) {
       const keys = w ? compiled(THEMES[w]).keys : null; this.waited += dt; let ok = true; if (keys) for (const k of keys) if (!this.bank.has(k)) { ok = false; break; } if (keys && !ok && !this.waitAsked) { this.waitAsked = true; this.bank.want(keys, 0); }
-      if (ok || !this.play && this.waited > 6) { this.waitAsked = false; let at = now + .08; if (this.play) { const nb = this.play.nextBar(now + .1), beat = this.play.step * this.play.th.u; at = nb - now < 1.7 ? nb : nb - Math.floor((nb - now - .1) / beat) * beat; this.memo.set(this.playN, this.play.bar); this.play.stop(at, w ? 1.1 : 1.6); this.olds.push(this.play); this.play = null; this.playN = ''; }
+      if (ok || !this.play && this.waited > 6) { this.waitAsked = false; let at = now + .08; if (this.play) { const nb = this.play.nextBar(now + .1), beat = this.play.step * this.play.th.u; at = tr ? now + .03 : nb - now < 1.7 ? nb : nb - Math.floor((nb - now - .1) / beat) * beat; this.memo.set(this.playN, this.play.bar); this.play.stop(at, w ? 1.1 : 1.6); this.olds.push(this.play); this.play = null; this.playN = ''; }
         if (w) { const c = compiled(THEMES[w]); let sb = 0; const m = this.memo.get(w); if (m !== undefined) sb = c.starts.find(s => s >= m) ?? 0; this.playN = w; this.play = new Player(this.c!, THEMES[w], this.bus.music, this.bus.mrev, k => this.bank.get(k), at, this.inten, .03, this.filt.d, sb); } }
     }
     if (this.play) { this.play.intensity = this.inten; this.play.tick(now, .4); }
@@ -109,8 +119,11 @@ export class AudioSys {
       const s = c.createBufferSource(), gn = c.createGain(), f = c.createBiquadFilter(), p = c.createStereoPanner(); f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .4; p.pan.value = pan; s.buffer = b; gn.gain.value = g; s.connect(gn); gn.connect(f); f.connect(p); p.connect(this.bus.voice); s.start(now + .01); s.onended = () => p.disconnect(); this.says.set(id, { g: gn, end: now + b.duration }); if (g > .4) this.duck(b.duration, .45); return b.duration;
     } catch (e) { this.oops(e); return est; }
   }
-  ambience(district: string, night: number, rain: number, wind: number, indoors: number, underwater: number) { this.uw = clamp(underwater); if (this.amb) this.amb.set(district, night, rain, wind, indoors, underwater); else this.ambArgs = [district, night, rain, wind, indoors, underwater]; }
-  slowmo(k: number) { this.slow = clamp(isFinite(k) ? k : 1, 0, 1); }
+  ambience(district: string, night: number, rain: number, wind: number, indoors: number, underwater: number) { this.uw = clamp(underwater); this.dark = night > (this.dark ? .35 : .6); if (this.amb) this.amb.set(district, night, rain, wind, indoors, underwater); else this.ambArgs = [district, night, rain, wind, indoors, underwater]; }
+  /** how much slow motion there is: 0 none, 1 stopped */
+  slowmo(k: number) { this.slow = 1 - clamp(isFinite(k) ? k : 0, 0, 1); }
+  /** 1 when sounds run at their proper speed */
+  get speed() { return this.slow; }
   /** pull the music back for a moment: amount 0..1 of it goes away */
   duck(sec: number, amount = .6) { if (!this.c) return; const t = this.c.currentTime + sec; if (t > this.duckT || amount > 1 - this.duckA) { this.duckT = Math.max(this.duckT, t); this.duckA = Math.min(this.duckA, 1 - clamp(amount)); } }
   private filt = { w: 0, m: 0, d: 0, k: 1, r: -1 };

@@ -1,0 +1,29 @@
+/** The People stage of the Style Lab: big live faces above, whole figures at work below. It has its own small canvas so it stays sharp whatever the game is doing. */
+import { BufferAttribute, BufferGeometry, Camera, CircleGeometry, HalfFloatType, Mesh, MeshBasicMaterial, NoToneMapping, PerspectiveCamera, ShaderMaterial, Vector3, WebGLRenderer, WebGLRenderTarget } from 'three';
+import { CharId, charHeight, Character, Mood, Pose, studioLight, studioScene } from './characters';
+import { onStyle } from '../core/style';
+/** who, metres right of the middle, metres behind the player, metres up */
+const FACES: [CharId, number, number, number][] = [['player', 0, 0, 0], ['gerald', -.78, .75, .1], ['odile', .78, .75, .1], ['constance', -1.55, 1.2, .12], ['mab', 1.55, 1.2, .12], ['lorna', -2.35, 1.5, .12], ['pip', 2.35, 1.5, .12]];
+const BODIES: [CharId, Pose, number][] = [['player', 'walk', 0], ['player', 'drive', 0], ['delia', 'carry', 0], ['reg', 'run', 0], ['fern', 'wave', 0]];
+const MOODS: Mood[] = ['neutral', 'happy', 'scared', 'angry', 'smug'];
+export function peopleStage(box: HTMLElement): () => void {
+  const cv = document.createElement('canvas'); cv.className = 'labpeople'; let r: WebGLRenderer; try { r = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch { return () => { }; } box.append(cv);
+  r.toneMapping = NoToneMapping; r.autoClear = false; r.setClearColor(0, 0);
+  // the same film curve as the portraits
+  const rt = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 }), tri = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)), film = new ShaderMaterial({ uniforms: { t: { value: rt.texture } }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D t;varying vec2 u;void main(){vec4 q=texture2D(t,u);float a=min(1.,q.a);vec3 x=max(q.rgb,0.)/max(a,.004)*.74;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);x=mix(1.055*pow(x,vec3(1./2.4))-.055,12.92*x,vec3(lessThan(x,vec3(.0031308))));gl_FragColor=vec4(x*a,a);}' }), quad = new Mesh(tri, film), flat = new Camera(); film.premultipliedAlpha = true; quad.frustumCulled = false;
+  const top = studioScene(), low = studioScene(), cam = new PerspectiveCamera(20, 1, .1, 40), at = new Vector3(), disc = new CircleGeometry(.36, 24).rotateX(-Math.PI / 2), shade = new MeshBasicMaterial({ color: 0x1c1430, transparent: true, opacity: .16, depthWrite: false });
+  const faces = FACES.map(([id, x, z, y]) => { const c = new Character(id); c.group.position.set(-x, y, z); top.add(c.group); return c; });
+  const bodies = BODIES.map(([id, pose]) => { const c = new Character(id); c.pose = pose; c.speed = pose === 'walk' || pose === 'carry' ? 1.5 : pose === 'run' ? 4.5 : 0; low.add(c.group); const d = new Mesh(disc, shade); d.position.y = .004; if (pose !== 'drive') c.group.add(d); return c; });
+  // feet and heads keep level when a new design is taller or shorter
+  let eye = 1.2; const level = () => { eye = charHeight('player') - .3; FACES.forEach(([id, , , up], i) => { faces[i].group.position.y = i ? charHeight('player') - charHeight(id) + up : 0; }); }; level(); const off = onStyle('people', level);
+  let raf = 0, last = performance.now(), t = 0; const draw = (now: number) => {
+    raf = requestAnimationFrame(draw); const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt; const w = box.clientWidth, h = box.clientHeight; if (w < 40 || h < 40) return; const pr = Math.min(2, devicePixelRatio || 1); if (r.getPixelRatio() !== pr) r.setPixelRatio(pr); if (cv.clientWidth !== w || cv.clientHeight !== h || cv.width !== Math.floor(w * pr)) { r.setSize(w, h); rt.setSize(cv.width, cv.height); }
+    const who = Math.floor(t / 3.2) % faces.length; faces.forEach((c, i) => { c.group.rotation.y = Math.sin(t * .42 + i * 1.3) * (i ? .55 : .8); c.talk = i === who ? 1 : 0; c.mood = i ? (i === who ? 'happy' : 'neutral') : MOODS[Math.floor(t / 4.5) % MOODS.length]; c.update(dt); });
+    bodies.forEach((c, i) => { c.group.rotation.y = c.pose === 'drive' ? .75 + Math.sin(t * .4) * .5 : .7 + Math.sin(t * .35 + i) * .6; if (c.pose === 'drive') c.steer = Math.sin(t * 1.4); c.update(dt); });
+    const cut = Math.round(h * .3), part = (y: number, q: number) => { rt.viewport.set(0, y * pr, w * pr, q * pr); rt.scissor.set(0, y * pr, w * pr, q * pr); rt.scissorTest = true; r.setRenderTarget(rt); r.clear(); }; studioLight(() => {
+      part(cut, h - cut); cam.fov = 20; cam.aspect = w / (h - cut); const see = Math.max(1.3, 1.75 / cam.aspect), d = see / 2 / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, eye + .12, -d - .25); cam.lookAt(at.set(0, eye - .06, 0)); cam.updateProjectionMatrix(); const half = see * cam.aspect / 2; FACES.forEach(([, x, z], i) => { faces[i].group.visible = Math.abs(x) - .2 < half * (d + z) / d; }); r.render(top, cam);
+      part(0, cut); cam.aspect = w / cut; const tall = 2.2, D = tall / 2 / Math.tan(cam.fov * Math.PI / 360), n = Math.max(2, Math.min(bodies.length, Math.floor(tall * cam.aspect / 1.05))), gap = Math.min(1.7, tall * cam.aspect / n); bodies.forEach((c, i) => { c.group.visible = i < n; c.group.position.set(-(i - (n - 1) / 2) * gap, c.pose === 'drive' ? .42 : 0, 0); }); cam.position.set(0, 1.35, -D); cam.lookAt(at.set(0, .93, 0)); cam.updateProjectionMatrix(); r.render(low, cam); r.setRenderTarget(null); r.clear(); r.render(quad, flat);
+    });
+  }; raf = requestAnimationFrame(draw);
+  return () => { cancelAnimationFrame(raf); off(); for (const c of [...faces, ...bodies]) c.dispose(); disc.dispose(); shade.dispose(); tri.dispose(); film.dispose(); rt.dispose(); r.dispose(); r.forceContextLoss(); cv.remove(); };
+}

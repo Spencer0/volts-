@@ -8,6 +8,9 @@ import { MissionRun } from '../src/sim/mission';
 import { FOES } from '../src/data/foes';
 import { ACT_BOTS, Fail } from './smokekit';
 import { Rig, touches } from './archetypes';
+import { AudioSys } from '../src/audio/audio';
+import { TAPES, LICENCES, SLOTS } from '../src/audio/tape';
+import { readFileSync, existsSync } from 'fs';
 import { world, yard, focus, wrong, DT } from './lib';
 const T0 = performance.now(); let bad = 0, n = 0; const ck = (name: string, ok: boolean, why = '') => { n++; if (!ok) { bad++; console.log('FAIL ' + name + (why ? ': ' + why : '')); } }; const mark = (s: string) => console.log(`     ${s} (${((performance.now() - T0) / 1000).toFixed(1)} s)`);
 const ph = await yard(); const step = (v: Vehicle, sec: number, f?: (t: number) => void) => { for (let i = 0; i < sec * 60; i++) { f?.(i * DT); ph.step(); ph.ev.length = 0; } return Number.isFinite(v.pos.x + v.pos.y + v.pos.z + v.vel.lengthSq()); };
@@ -38,4 +41,7 @@ mark('determinism');
 const W = await world(); const cnt = () => [W.things.filter(t => t.prop < 0).length, W.vehicles.length, W.zones.length, W.w.bodies.len() - W.propLive.size]; ck('missions unique', new Set(MISSIONS.map(m => m.id)).size === MISSIONS.length); for (const m of MISSIONS) { ck(m.id + ' gives real parts', m.parts.every(p => PART[p]), m.parts.filter(p => !PART[p]).join()); ck(m.id + ' prerequisites exist', [...m.after, ...(m.afterAny ?? [])].every(a => MISSIONS.some(o => o.id === a))); }
 const quickT = Math.max(.6, Math.min(3, (50 - (performance.now() - T0) / 1000) / MISSIONS.length / .12)); for (const def of MISSIONS) { const c0 = cnt(), wrongs = new Set<string>(); try { const d = ACT_BOTS(def); const m = new MissionRun(W, def, d, { bot: true, carry: def.kind === 'finale' ? { designs: ['racer', 'shover', 'boat', 'copter', 'tank'].map(k => BLUE[k].d), order: [0, 1, 2, 3, 4] } : null }); for (let i = 0; i < quickT * 60; i++) { focus(W, m); W.step(); m.step(); W.ev.length = 0; m.ev.length = 0; } wrong(W, m, wrongs); ck(def.id + ' is alive', m.state !== 'lost', m.why); m.dispose(); const c1 = cnt(); ck(def.id + ' tidies up', c1.every((c, i) => c <= c0[i]), `${c0} -> ${c1}`); ck(def.id + ' sane', !wrongs.size, [...wrongs].join()); } catch (e) { ck(def.id + ' runs', false, Fail(e)); } }
 mark(`${MISSIONS.length} missions, ${quickT.toFixed(1)} s each`);
+// ---- sound: proper speed when time is, lower when it is not; every recording present and credited
+{ const A = new AudioSys(); A.slowmo(0); ck('sound runs at full speed in normal time', A.speed === 1, String(A.speed)); A.slowmo(.7); ck('sound drops in slow motion', Math.abs(A.speed - .3) < 1e-9, String(A.speed));
+  const doc = readFileSync('docs/CREDITS.md', 'utf8'); for (const [k, set] of Object.entries(TAPES)) for (const { id } of SLOTS) { const t = set[id]; ck(`${k} ${id} is there and credited`, !!t && existsSync('assets/music/' + t.f) && t.b > t.a && !!LICENCES[t.by] && doc.includes(t.t) && doc.includes(t.u)); } }
 console.log(bad ? `${bad} of ${n} checks failed` : `all ${n} checks passed`); process.exit(bad ? 1 : 0);
