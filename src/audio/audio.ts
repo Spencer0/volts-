@@ -110,7 +110,10 @@ export class AudioSys {
     } catch (e) { this.oops(e); return est; }
   }
   ambience(district: string, night: number, rain: number, wind: number, indoors: number, underwater: number) { this.uw = clamp(underwater); if (this.amb) this.amb.set(district, night, rain, wind, indoors, underwater); else this.ambArgs = [district, night, rain, wind, indoors, underwater]; }
-  slowmo(k: number) { this.slow = clamp(isFinite(k) ? k : 1, 0, 1); }
+  /** how much slow motion there is: 0 none, 1 stopped */
+  slowmo(k: number) { this.slow = 1 - clamp(isFinite(k) ? k : 0, 0, 1); }
+  /** 1 when sounds run at their proper speed */
+  get speed() { return this.slow; }
   /** pull the music back for a moment: amount 0..1 of it goes away */
   duck(sec: number, amount = .6) { if (!this.c) return; const t = this.c.currentTime + sec; if (t > this.duckT || amount > 1 - this.duckA) { this.duckT = Math.max(this.duckT, t); this.duckA = Math.min(this.duckA, 1 - clamp(amount)); } }
   private filt = { w: 0, m: 0, d: 0, k: 1, r: -1 };
