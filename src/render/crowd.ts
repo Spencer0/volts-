@@ -17,7 +17,14 @@ class CB extends GB {
   override v(x: number, y: number, z: number, a: number, b: number, c: number, s = 1) { this.pad(); const i = super.v(x, y, z, a, b, c, s); this.pad(); return i; }
   geom(): BufferGeometry { this.pad(); const g = this.build(); g.setAttribute('aL', new BufferAttribute(new Float32Array(this.L), 4)); return g; }
 }
-(CB.prototype as any).loft = Sk.prototype.loft; (CB.prototype as any).blob = Sk.prototype.blob;
+/** the head being dressed, once it has a style: hats take its shape and stay outside its hair */
+let HAT: { hc: number; s: Shape; n: number } | null = null;
+const loft0 = Sk.prototype.loft as any;
+(CB.prototype as any).loft = function (this: CB, rs: number[][], seg?: number, e?: number, ...a: number[]) {
+  const H = HAT; if (!H || this.li !== 1 || rs[0][0] < H.hc + .04 || !rs.some(r => Math.max(r[1], r[2]) > .19)) return loft0.call(this, rs, seg, e, ...a);
+  const [sq, V] = SQ[LOOK], i0 = this.p.length / 3, W = H.s.hw + .036, D = H.s.hw * .94 + .036, T = H.s.hh + .036, lim = 1.045 + .012 * H.n++; loft0.call(this, rs, 12, sq, ...a);
+  for (let i = i0 * 3; i < this.p.length; i += 3) { const p = this.p, x = p[i] / W, y = (p[i + 1] - H.hc) / T, z = p[i + 2] / D, d = Math.pow(Math.abs(x) ** sq + Math.abs(z) ** sq, 1 / sq), F = Math.pow(d ** V + Math.abs(y) ** V, 1 / V); if (F < lim) { p[i] *= lim / F; p[i + 1] = H.hc + y * T * lim / F; p[i + 2] *= lim / F; } } return this;
+}; (CB.prototype as any).blob = Sk.prototype.blob;
 interface Shape { sw: number; w: number; d: number; belly: number; skirt: number; short: boolean; sleeve: number; arm: number; leg: number; hw: number; hh: number; coat: number }
 /** which cast style the crowd is built for */
 let LOOK = 'clay';
@@ -29,28 +36,28 @@ function plainHead(g: CB, hc: number, s: Shape) {
   g.at2(1).slot(3, M.MATTE).loft(r, 12, e); const dark = 0x241824, f = (x: number, y: number) => { const R = Math.pow(1 - Math.pow(Math.min(.95, Math.abs(y / s.hh)), v), 1 / v); return -D * R * Math.pow(1 - Math.pow(Math.min(.95, Math.abs(x / (W * R))), e), 1 / e); };
   const felt = LOOK === 'felt', zoo = LOOK === 'critters', mini = LOOK === 'mini', ey = felt ? .05 : .012;
   for (const q of [-1, 1]) {
-    const x = q * (felt ? .062 : .08), z = f(x, ey); if (felt) g.hue(0xfffaf0, M.PLASTIC).blob(.062, .066, .045, x, hc + ey, z - .01, 8, 5).hue(dark, M.PLASTIC).blob(.024, .026, .014, x * .82, hc + ey - .004, z - .053, 6, 3);
+    const x = q * (felt ? .062 : .08), z = f(x, ey); if (felt) g.hue(0xfffaf0, M.PLASTIC).blob(.062, .066, .032, x, hc + ey, z + .01, 8, 5).hue(dark, M.PLASTIC).blob(.024, .026, .014, x * .82, hc + ey - .004, z - .018, 6, 3);
     else if (mini) g.hue(dark, M.MATTE).box(.052, .066, .02, x, hc + ey, z + .002, 0); else { g.hue(dark, M.PLASTIC).blob(.026, .042, .016, x, hc + ey, z - .003, 7, 4); if (LOOK !== 'wood') g.hue(0xfffaf0, M.PLASTIC).blob(.009, .011, .006, x + .008, hc + ey + .018, z - .018, 4, 2); }
     if (!felt) g.slot(4, M.MATTE).in(x, hc + .088, f(x, .088) - .004, 0, 0, q * -.1, k => k.box(.066, .015, .016, 0, 0, 0, 0));
-    if (zoo) g.slot(3, M.MATTE, .82).blob(.062, .078, .032, q * W * .92, hc + s.hh * .66, .02, 7, 4); else if (!felt && LOOK !== 'wood') g.slot(3, M.MATTE, .94).blob(mini ? .03 : .022, .042, .034, q * W * .99, hc - .01, .01, 5, 3);
+    if (zoo) g.slot(3, M.MATTE, .82).blob(.06, .07, .032, q * W * 1.06, hc + s.hh * .14, .02, 7, 4); else if (!felt && LOOK !== 'wood') g.slot(3, M.MATTE, .94).blob(mini ? .03 : .022, .042, .034, q * W * .99, hc - .01, .01, 5, 3);
   }
   let mz = -.092, out = 0; if (zoo) { g.hue(0xfff4e4, M.MATTE).blob(.088, .062, .06, 0, hc - .075, f(0, -.075) - .008, 8, 5).hue(dark, M.PLASTIC).blob(.027, .019, .018, 0, hc - .038, f(0, -.04) - .062, 6, 3); out = .058; } else if (felt) g.hue(0xf08a30, M.MATTE).blob(.044, .042, .046, 0, hc - .022, f(0, -.02) - .03, 7, 5); else if (LOOK === 'wood') g.hue(0xd8683a, M.PLASTIC).blob(.024, .024, .024, 0, hc - .035, f(0, -.03) - .012, 6, 4); else if (LOOK === 'bobble') g.slot(3, M.MATTE, .95).blob(.024, .034, .026, 0, hc - .035, f(0, -.03) - .006, 6, 4);
   if (felt) mz = -.108; const w = felt ? .085 : .042, c = .02; g.hue(dark, M.MATTE).tube([-1, -.5, 0, .5, 1].map(t => [t * w, hc + mz - c * (1 - t * t), f(t * w, mz) - out * (1 - t * t * .25) - .003]), .008, 4); return hc;
 }
 function person(g: CB, s: Shape) {
-  const lx = .1; for (const q of [-1, 1]) {
+  HAT = null;  const lx = .1; for (const q of [-1, 1]) {
     const L = q < 0; g.at2(L ? 6 : 8, q * lx).slot(s.skirt ? 3 : 2).loft([[KNEE - .03, s.leg * .74, s.leg * .74, q * lx], [HIP - .02, s.leg * 1.05, s.leg * 1.05, q * lx], [HIP + .05, 0, 0, q * lx]], 5, 2.2); g.at2(L ? 7 : 9, q * lx).slot(s.short || s.skirt ? 3 : 2).loft([[.06, s.leg * .66, s.leg * .66, q * lx, 0, .85], [KNEE, s.leg * .8, s.leg * .8, q * lx], [KNEE + .06, 0, 0, q * lx]], 5, 2.2).slot(5, M.PLASTIC).loft([[0, .062, .13, q * lx, -.045, .7], [.05, .066, .135, q * lx, -.045], [.1, .05, .06, q * lx, -.005], [.11, 0, 0, q * lx]], 6, 2.5);
     const X = q * s.sw; g.at2(L ? 2 : 4, X).slot(1).loft([[SH - UP - .02, s.arm * .92, s.arm * .92, X], [SH - .02, s.arm * 1.12, s.arm * 1.12, X], [SH + .055, 0, 0, X]], 5, 2.2); g.at2(L ? 3 : 5, X).slot(s.sleeve > .5 ? 1 : 3).loft([[SH - UP * 1.92, s.arm * .8, s.arm * .8, X, 0, .9], [SH - UP, s.arm * .92, s.arm * .92, X], [SH - UP + .05, 0, 0, X]], 5, 2.2).slot(3, M.MATTE).blob(.052, .08, .066, X, SH - UP * 2 - .04, 0, 5, 3);
   }
   g.at2(0); if (s.skirt) g.slot(2).loft([[HIP - .2, .17 + s.skirt * .5, .14 + s.skirt * .5, 0, 0, .7], [HIP - .19, .2 + s.skirt, .17 + s.skirt, 0, 0, .9], [HIP + .1, s.w * .96, s.d, 0, 0]], 8, 2.4); else g.slot(2).loft([[HIP - .1, 0, 0, 0, 0, .7], [HIP - .05, .16, .12, 0, 0, .8], [HIP + .08, s.w * .98, s.d * .98]], 9, 2.4);
   g.slot(1).loft([[HIP + .03 - s.coat, s.w + .02 + s.coat * .2, s.d + .02 + s.coat * .2, 0, -s.belly * .4, .8], [HIP + .16, s.w + .005 + s.belly * .5, s.d + s.belly, 0, -s.belly * .8], [SH - .04, s.sw * .95, s.d * .92, 0, -s.belly * .1], [SH + .04, s.sw * .68, s.d * .7, 0, 0, 1.04], [NECK + .01, .06, .06, 0, 0, .8]], 9, 2.5);
-  const hc = NECK + s.hh * .93; if (LOOK !== 'clay') return plainHead(g, hc, s);
+  const hc = NECK + s.hh * .93; if (LOOK !== 'clay') { plainHead(g, hc, s); HAT = { hc, s, n: 0 }; return hc; }
   const r: number[][] = []; for (let i = 0; i <= 5; i++) { const f = -Math.PI / 2 + Math.PI * i / 5, T = Math.sin(f), R = i % 5 ? Math.pow(1 - Math.pow(Math.abs(T), 2.5), .4) : 0; r.push([hc + T * s.hh, s.hw * R * (1 - T * .05), s.hw * .94 * R, 0, 0, i < 2 ? .86 : 1]); } g.at2(1).slot(3, M.MATTE).loft(r, 10, 2.3).slot(3, M.MATTE, .9).blob(.045, .04, .055, 0, hc - .04, -s.hw * .98, 6, 3);
   for (const q of [-1, 1]) { g.hue(0xfffaf0, M.PLASTIC).in(q * .082, hc + .03, -s.hw * .82, -Math.PI / 2, 0, 0, k => k.lathe([[.072, 0], [.05, .035], [0, .05]], 7, 0, 0, 0, true)); g.hue(0x2a1c28, M.PLASTIC).in(q * .075, hc + .028, -s.hw * .82 - .043, -Math.PI / 2, 0, 0, k => k.lathe([[.032, 0], [0, .012]], 6)); g.slot(4).in(q * .085, hc + .13, -s.hw * .86, 0, 0, q * -.12, k => k.box(.11, .026, .04, 0, 0, 0, 0)); g.slot(3, M.MATTE, .94).blob(.022, .045, .032, q * s.hw * .98, hc - .01, .01, 5, 3); }
   g.hue(0x5a2430, M.MATTE).in(0, hc - .125, -s.hw * .87, .1, 0, 0, k => k.box(.1, .022, .04, 0, 0, 0, 0)); return hc;
 }
 /** hair cap from a crown down to a hairline */
-const hair = (g: CB, hc: number, s: Shape, front = .55, bk = -.35, th = .03) => { const seg = 9, rows = 3, id: number[][] = []; for (let k = 0; k <= rows; k++) { id[k] = []; for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, q = Math.sin(a) < 0 ? front * Math.pow(-Math.sin(a), .7) - .1 * (1 + Math.sin(a)) : bk * Math.sin(a) - .1 * (1 - Math.sin(a)), l = Math.asin(q), f = Math.PI / 2 + (l - Math.PI / 2) * k / rows, T = Math.sin(f), V = SQ[LOOK]?.[1] ?? 2.5, R = k ? Math.pow(1 - Math.pow(Math.abs(T), V), 1 / V) : 0, c = Math.cos(a), z = Math.sin(a), e = 2 / (SQ[LOOK]?.[0] ?? 2.3); id[k][i] = g.v((s.hw * R + th) * Math.sign(c) * Math.abs(c) ** e, hc + T * s.hh + th * T, (s.hw * .94 * R + th) * Math.sign(z) * Math.abs(z) ** e, c * R, T + .1, z * R); } } for (let k = 0; k < rows; k++) for (let i = 0; i < seg; i++) { if (k) g.tri(id[k][i], id[k][i + 1], id[k + 1][i + 1]); g.tri(id[k][i], id[k + 1][i + 1], id[k + 1][i]); } };
+const hair = (g: CB, hc: number, s: Shape, front = .55, bk = -.35, th = .03) => { const seg = LOOK === 'clay' ? 9 : 12, rows = LOOK === 'clay' ? 3 : 4, id: number[][] = []; for (let k = 0; k <= rows; k++) { id[k] = []; for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, q = Math.sin(a) < 0 ? front * Math.pow(-Math.sin(a), .7) - .1 * (1 + Math.sin(a)) : bk * Math.sin(a) - .1 * (1 - Math.sin(a)), l = Math.asin(q), f = Math.PI / 2 + (l - Math.PI / 2) * k / rows, T = Math.sin(f), V = SQ[LOOK]?.[1] ?? 2.5, R = k ? Math.pow(1 - Math.pow(Math.abs(T), V), 1 / V) : 0, c = Math.cos(a), z = Math.sin(a), e = 2 / (SQ[LOOK]?.[0] ?? 2.3); id[k][i] = g.v((s.hw * R + th) * Math.sign(c) * Math.abs(c) ** e, hc + T * s.hh + th * T, (s.hw * .94 * R + th) * Math.sign(z) * Math.abs(z) ** e, c * R, T + .1, z * R); } } for (let k = 0; k < rows; k++) for (let i = 0; i < seg; i++) { if (k) g.tri(id[k][i], id[k][i + 1], id[k + 1][i + 1]); g.tri(id[k][i], id[k + 1][i + 1], id[k + 1][i]); } };
 const lap = (g: CB, s: Shape, shirt: number) => { const z = -s.d * 1.0 - s.belly * .55 - .012; g.hue(shirt).in(0, SH - .1, z, .04, 0, 0, k => k.extrude([[0, -.15], [.075, .1], [-.075, .1]], .016, 0)); };
 const phone = (g: CB, s: Shape) => { g.acc(9).at2(5, s.sw).hue(0x2c2836, M.PLASTIC).box(.05, .11, .02, s.sw - .01, SH - UP * 2 - .06, -.075, 0).hue(0x9adcf0, M.GLOW).box(.04, .09, .006, s.sw - .01, SH - UP * 2 - .06, -.062, 0).acc(); };
 const S0: Shape = { sw: .215, w: .17, d: .115, belly: .01, skirt: 0, short: false, sleeve: 1, arm: .062, leg: .09, hw: .2, hh: .235, coat: .08 };

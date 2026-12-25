@@ -37,7 +37,7 @@ Found by playing the built page in a headless browser, by bots, or by reading th
 | S1 | The picture got blurrier after a few slow frames and could never recover on a 60 Hz screen (it needed frames faster than the screen can show), so good computers played at 55% sharpness. Seen in a player's screenshot | Replaced by `src/render/governor.ts`, tested against nine made-up computers in `bots/governor.ts` |
 | S2 | The Detail setting never reached the town: full models always stopped at 165 m | The controller now moves models, props, ground, people, cars, shadows, particles and sharpness together, up to every building in town |
 | S1 | Slow motion was read backwards by the sound since the first build: in normal play music ran flat and muffled, and world sounds played at 0.42 speed under a 900 Hz cut | Fixed in `src/audio/audio.ts`; proper speed in play, slowed only in slow motion |
-| S2 | Drivers' hands never touched the vehicle's own steering wheel | Hands placed on the wheel; checked on the standard seat |
+| S2 | Drivers' hands never touched the vehicle's own steering wheel | Hands placed on the wheel in every driver's seat; the gunner stool has no wheel, so there they rest on its rail |
 | S1 | The last movement of the finale could kill the physics engine outright | A shot that had just vanished was still being asked where it was. Vanished things now leave a harmless stand-in |
 | S2 | The story ended on the same small card as a wheelie-bin job, with its last line cut off | A proper ending: `ending.ts` |
 | S2 | Beaten opponents never gave anything up | They now drop a part you do not own, about every other time |
