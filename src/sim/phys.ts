@@ -23,15 +23,25 @@ export class Phys {
   foci: { x: number; z: number; r?: number }[] = []; propLive = new Map<number, Thing>(); propGone = new Set<number>(); propPos: Float32Array; private grid = new Map<number, number[]>(); private slots = 0; onPropMove: ((i: number, t: Thing | null) => void) | null = null; dmgScale = 1; L_day = () => 1; onHit: ((a: Info, b: Info, J: number) => void) | null = null;
   private ray0 = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }); private hit: Hit = { t: 0, nx: 0, ny: 1, nz: 0, info: GROUND, col: null as any, body: null };
   constructor(public L: Layout, public fn: WorldFns) {
-    const w = this.w = new RAPIER.World({ x: 0, y: -GRAV, z: 0 }); w.timestep = DT; w.numSolverIterations = 6; w.maxCcdSubsteps = 1;
+    const w = this.w = new RAPIER.World({ x: 0, y: -GRAV, z: 0 }); w.timestep = DT; /* rapier looks through every collider after each step for soft bodies; there are none */ if (typeof (w as any).mapNewSoftBodies === 'function') (w as any).mapNewSoftBodies = () => { }; w.numSolverIterations = 6; w.maxCcdSubsteps = 1;
     const n = L.n, H = new Float32Array(n * n); for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) H[x * n + z] = L.heights[z * n + x];
     this.ground = w.createCollider(RAPIER.ColliderDesc.heightfield(n - 1, n - 1, H, { x: HALF * 2, y: 1, z: HALF * 2 }, RAPIER.HeightFieldFlags.FIX_INTERNAL_EDGES).setFriction(.7).setCollisionGroups(groups(CG.WORLD, 0xffff))); this.info.set(this.ground.handle, GROUND);
     const G = groups(CG.WORLD, 0xffff);
-    for (const b of L.boxes) { const d = RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setFriction(.5).setCollisionGroups(G); if (b.q) d.setRotation({ x: b.q[0], y: b.q[1], z: b.q[2], w: b.q[3] }); else if (b.yaw) d.setRotation({ x: 0, y: Math.sin(b.yaw / 2), z: 0, w: Math.cos(b.yaw / 2) }); this.info.set(w.createCollider(d).handle, { surf: b.surf ?? Surf.Concrete, steel: b.surf === Surf.Steel }); }
-    for (const c of L.cyls) this.info.set(w.createCollider(RAPIER.ColliderDesc.cylinder(c.hy, c.r).setTranslation(c.x, c.y, c.z).setFriction(.5).setCollisionGroups(G)).handle, { surf: c.surf ?? Surf.Concrete, steel: c.surf === Surf.Steel });
-    for (const m of L.meshes) this.info.set(w.createCollider(RAPIER.ColliderDesc.trimesh(m.v, m.i, RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(.6).setCollisionGroups(G)).handle, { surf: m.surf, steel: m.surf === Surf.Steel });
+    const box = (b: Layout['boxes'][0]) => { const d = RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setFriction(.5).setCollisionGroups(G); if (b.q) d.setRotation({ x: b.q[0], y: b.q[1], z: b.q[2], w: b.q[3] }); else if (b.yaw) d.setRotation({ x: 0, y: Math.sin(b.yaw / 2), z: 0, w: Math.cos(b.yaw / 2) }); const c = w.createCollider(d); this.info.set(c.handle, { surf: b.surf ?? Surf.Concrete, steel: b.surf === Surf.Steel }); return c; };
+    const cyl = (c: Layout['cyls'][0]) => { const q = w.createCollider(RAPIER.ColliderDesc.cylinder(c.hy, c.r).setTranslation(c.x, c.y, c.z).setFriction(.5).setCollisionGroups(G)); this.info.set(q.handle, { surf: c.surf ?? Surf.Concrete, steel: c.surf === Surf.Steel }); return q; };
+    const mesh = (m: Layout['meshes'][0]) => { const q = w.createCollider(RAPIER.ColliderDesc.trimesh(m.v, m.i, RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(.6).setCollisionGroups(G)); this.info.set(q.handle, { surf: m.surf, steel: m.surf === Surf.Steel }); return q; };
+    const lot = (n: number, x: number, z: number, f: () => RAPIER.Collider) => { const l = this.lots[n] ??= { x, z, make: [], cols: null }; l.make.push(f); };
+    for (const b of L.boxes) b.lot === undefined ? box(b) : lot(b.lot, b.x, b.z, () => box(b)); for (const c of L.cyls) c.lot === undefined ? cyl(c) : lot(c.lot, c.x, c.z, () => cyl(c)); for (const m of L.meshes) m.lot === undefined ? mesh(m) : lot(m.lot, m.v[0], m.v[2], () => mesh(m)); this.lots.forEach((l, i) => { const k = this.lk(l.x, l.z); (this.lotGrid.get(k) ?? this.lotGrid.set(k, []).get(k)!).push(i); });
     for (const [x, z, hx, hz] of [[HALF, 0, 1, HALF], [-HALF, 0, 1, HALF], [0, HALF, HALF, 1], [0, -HALF, HALF, 1]]) this.info.set(w.createCollider(RAPIER.ColliderDesc.cuboid(hx, 300, hz).setTranslation(x, 200, z).setFriction(0).setCollisionGroups(G)).handle, { surf: Surf.Concrete });
     this.propPos = new Float32Array(L.props.length * 7); L.props.forEach((p, i) => { const s = Math.sin(p.yaw / 2), c = Math.cos(p.yaw / 2); this.propPos.set([p.x, p.y, p.z, 0, s, 0, c], i * 7); const k = this.gk(p.x, p.z); (this.grid.get(k) ?? this.grid.set(k, []).get(k)!).push(i); }); w.step();
+  }
+  /** the dense places: solid only while a vehicle or the camera's focus is about, because every fixed collider costs time each step whether or not it is touched */
+  private lots: { x: number; z: number; make: (() => RAPIER.Collider)[]; cols: RAPIER.Collider[] | null }[] = []; private lotGrid = new Map<number, number[]>(); private lotOn = new Set<number>(); private lotX = 1e9; private lotZ = 1e9;
+  private lk(x: number, z: number) { return Math.floor(x / 64) * 4096 + Math.floor(z / 64); }
+  solid(x: number, z: number, r = 110) { for (let i = Math.floor((x - r) / 64); i <= Math.floor((x + r) / 64); i++) for (let j = Math.floor((z - r) / 64); j <= Math.floor((z + r) / 64); j++) for (const n of this.lotGrid.get(i * 4096 + j) ?? []) { const l = this.lots[n]; if (l.cols || Math.hypot(l.x - x, l.z - z) > r) continue; l.cols = l.make.map(f => f()); this.lotOn.add(n); } }
+  private streamLots() {
+    const f = this.foci[0]; if (this.tick % 15 && !(f && Math.hypot(f.x - this.lotX, f.z - this.lotZ) > 20)) return; if (f) { this.lotX = f.x; this.lotZ = f.z; } for (const q of this.foci) this.solid(q.x, q.z); for (const v of this.vehicles) this.solid(v.pos.x, v.pos.z, 70);
+    if (this.tick % 60 === 0) for (const n of this.lotOn) { const l = this.lots[n]; if (this.foci.some(q => Math.hypot(q.x - l.x, q.z - l.z) < 150) || this.vehicles.some(v => Math.hypot(v.pos.x - l.x, v.pos.z - l.z) < 110)) continue; for (const c of l.cols!) { this.info.delete(c.handle); this.w.removeCollider(c, false); } l.cols = null; this.lotOn.delete(n); }
   }
   private gk(x: number, z: number) { return Math.floor(x / 24) * 4096 + Math.floor(z / 24); }
   slot() { for (let i = 0; i < 11; i++) if (!(this.slots & 1 << i)) { this.slots |= 1 << i; return 32 << i; } return 0; }
@@ -78,7 +88,7 @@ export class Phys {
   hurtThing(t: Thing, d: number) { if (t.fragile <= 0 || t.dead) return; t.hp -= d * t.fragile / 100; if (t.hp <= 0) { t.hp = 0; this.emit('broken', ...this.at(t), t.id, 1, t); } }
   at(t: Thing): [number, number, number] { const p = t.body.translation(); return [p.x, p.y, p.z]; }
   step() {
-    this.time += DT; this.tick++; if (this.tick % 6 === 0) this.streamProps();
+    this.time += DT; this.tick++; if (this.lots.length) this.streamLots(); if (this.tick % 6 === 0) this.streamProps();
     for (const v of this.vehicles) v.pre(DT);
     // anchored street furniture gives way before it can stop something heavy and quick
     if (this.tick % 2 === 0) for (const t of this.propLive.values()) if (t.anchored) { const p = t.body.translation(); for (const v of this.vehicles) { const s = v.speed; if (s < 3.5) continue; const R = v.radius + t.hx + s * DT * 3; const dx = p.x - v.pos.x, dz = p.z - v.pos.z; if (dx * dx + dz * dz > R * R || Math.abs(p.y - v.pos.y) > v.radius + t.hy) continue; if ((dx * v.vel.x + dz * v.vel.z) > 0 && s * v.mass > t.type!.anchor! * t.mass) { this.release(t); } } }

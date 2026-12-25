@@ -4,11 +4,11 @@ export const HALF = 1200;
 export enum Surf { Asphalt = 0, Concrete = 1, Grass = 2, Mud = 3, Sand = 4, Ice = 5, Wax = 6, Gravel = 7, Steel = 8 }
 export type District = 'estates' | 'strip' | 'toomuch' | 'lake' | 'knot' | 'heap' | 'layover' | 'downtown';
 /** Static oriented box, centre + half extents. q = [x,y,z,w] optional, or yaw only. */
-export interface ColBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw?: number; q?: [number, number, number, number]; surf?: Surf }
+export interface ColBox { /** dense places only: which lot it belongs to, so it can sleep until somebody is near */ lot?: number; x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw?: number; q?: [number, number, number, number]; surf?: Surf }
 /** Static triangle mesh for ramps, decks, bowls. */
-export interface ColMesh { v: Float32Array; i: Uint32Array; surf: Surf }
+export interface ColMesh { /** dense places only: which lot it belongs to, so it can sleep until somebody is near */ lot?: number; v: Float32Array; i: Uint32Array; surf: Surf }
 /** Upright static cylinder (pylons, tree trunks, tanks). */
-export interface ColCyl { x: number; y: number; z: number; r: number; hy: number; surf?: Surf }
+export interface ColCyl { /** dense places only: which lot it belongs to, so it can sleep until somebody is near */ lot?: number; x: number; y: number; z: number; r: number; hy: number; surf?: Surf }
 /** Loose thing. Physics wakes it up when somebody comes near; the view draws it instanced by type. */
 export interface PropType { id: string; hx: number; hy: number; hz: number; mass: number; round?: 'cyl' | 'ball'; steel?: boolean; /** anchored until hit harder than this (N·s per kg of prop...use 0 for loose) */ anchor?: number; /** shatters into debris at this impulse */ breaks?: number; float?: number; bounce?: number; sound: 'wood' | 'metal' | 'plastic' | 'glass' | 'soft' | 'stone'; /** volts for smashing it, if any */ pay?: number }
 export interface Prop { t: number; x: number; y: number; z: number; yaw: number }

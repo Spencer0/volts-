@@ -5,7 +5,8 @@ import type { World, Item } from './layout_core';
 import type { Ctx, Kit } from './view_kit_base';
 import { Pen, V3, O, Spin, M, ears, PLACES, Place } from './dense_pen';
 import type { SignStyle } from './signs';
-const PI = Math.PI; const by = new Map<string, Place>(); const of = (id: string) => { if (!by.size) for (const p of PLACES) by.set(p.id, p); return by.get(id); };
+import { GROUNDS } from './dense_ground';
+const PI = Math.PI; const by = new Map<string, Place>(); const of = (id: string) => { if (!by.size) for (const p of [...PLACES, ...Object.values(GROUNDS)]) by.set(p.id, p); return by.get(id); };
 export interface Move { x: number; y: number; z: number; how: Spin; speed: number; amp: number; m: T.Matrix4; geo: WB }
 class DrawPen extends Pen {
   n = 0; col = 0xffffff; mat = 0; moves: Move[] | null = null;
@@ -36,7 +37,7 @@ export const DENSE: Record<string, Kit> = { place: kit(false) }, DENSE_FAR: Reco
 /** Turning, bobbing and nodding parts: one small mesh per place and motion, only while near */
 export class DenseMovers {
   group = new T.Group(); private at: { it: Item; made: { o: T.Mesh; mv: Move; base: T.Matrix4 }[] | null; r: number }[] = []; private t = 0; private k = 0; private m = new T.Matrix4(); private e = new T.Euler(); private q = new T.Quaternion(); private p = new T.Vector3(); private one = new T.Vector3(1, 1, 1);
-  constructor(L: World, private mat: T.Material, private uv: Ctx['uv']) { for (const it of L.items) if (it.k === 'place') this.at.push({ it, made: null, r: 0 }); }
+  constructor(L: World, private mat: T.Material, private uv: Ctx['uv']) { for (const it of L.items) if (it.k === 'place' && !it.o.still) this.at.push({ it, made: null, r: 0 }); }
   private make(it: Item) { const g = new WB(); g.ao = false; g.at(it.x, it.y, it.z, 0, it.yaw, 0); const d = new DrawPen(g, false, this.uv, it.o.signs); d.seed = it.s; d.moves = []; of(it.o.id)!.draw(d); return d.moves.map(mv => { const o = new T.Mesh(join([mv.geo.pack()]), this.mat); o.castShadow = true; o.receiveShadow = true; o.matrixAutoUpdate = false; o.visible = false; this.group.add(o); return { o, mv, base: mv.m }; }); }
   update(dt: number, cam: T.Vector3, near: number) { this.t += dt; const far = Math.min(210, near * 1.15); let built = 0; for (let i = 0; i < this.at.length; i++) { const a = this.at[i]; const d = Math.hypot(a.it.x - cam.x, a.it.z - cam.z) - a.it.w / 2; if (d > far) { if (a.made && a.made.length && a.made[0].o.visible) for (const q of a.made) q.o.visible = false; if (a.made && d > 500) { for (const q of a.made) { this.group.remove(q.o); q.o.geometry.dispose(); } a.made = null; } continue; } if (!a.made) { if (built++) continue; a.made = this.make(a.it); } for (const { o, mv, base } of a.made) { o.visible = true; const w = this.t * mv.speed + i; const s = Math.sin(w) * mv.amp; this.e.set(0, 0, 0); this.p.set(mv.x, mv.y, mv.z); switch (mv.how) { case 'ry': this.e.y = w; break; case 'rx': this.e.x = w; break; case 'rz': this.e.z = w; break; case 'bob': this.p.y += s; break; case 'swing': this.e.z = s; break; case 'nod': this.e.x = s; break; case 'slide': this.p.x += s; break; } this.m.compose(this.p, this.q.setFromEuler(this.e), this.one); o.matrix.multiplyMatrices(base, this.m); o.matrixWorldNeedsUpdate = true; } } void this.k; }
 }
