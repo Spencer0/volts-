@@ -19,8 +19,8 @@ const GOLD = rgb(0xffb45e), PEACH = rgb(0xffc98a), TEAL = rgb(0x7f9fd8), DUSK = 
 export const LIGHTS: Record<string, LightLook> = {
   postcard: L('postcard', {}),
   // the sun stays low, shadows are long and blue, highlights bleed a little
-  film: L('film', { sunTop: .46, ao: .75, grain: .035, con: .22, lift: .012, lo: [.93, .99, 1.07], hi: [1.045, 1.0, .93], rim: 1.7, bloomAt: 1.05,
-    env(e) { const d = e.day * (1 - e.cloud * .7); e.sun = mix(e.sun, GOLD, .55 * d); e.si *= 1 + .22 * d; e.hor = mix(e.hor, PEACH, .55 * d); e.sky = mix(e.sky, rgb(0x3f78c8), .35 * d); e.hem = mix(e.hem, TEAL, .4 * d); e.hi *= 1 - .22 * d; e.fog *= 1 + .1 * d; e.bloom *= .8; e.vig += .06; e.exp *= .97; } }),
+  film: L('film', { sunTop: .56, ao: .55, grain: .022, con: .12, lift: .005, lo: [.97, .99, 1.05], hi: [1.045, 1.0, .93], rim: 1.7, bloomAt: 1.05,
+    env(e) { const d = e.day * (1 - e.cloud * .7); e.sun = mix(e.sun, GOLD, .55 * d); e.si *= 1 + .22 * d; e.hor = mix(e.hor, PEACH, .55 * d); e.sky = mix(e.sky, rgb(0x3f78c8), .35 * d); e.hem = mix(e.hem, TEAL, .25 * d); e.hi *= 1 + .12 * d; e.fog *= 1 + .1 * d; e.bloom *= .85; e.exp *= 1.07; } }),
   // a model on a table under a studio lamp: hard clear light, deep contact shade, everything beyond the subject slightly soft
   table: L('table', { ramp: [.0, .42], ao: 1, dof: 1, con: .3, spec: 1.5, rim: .7, lift: .004, alb: [1.08, 0], bloomAt: 1.2,
     env(e) { const d = e.day; e.si *= 1 + .1 * d; e.hi *= 1 - .16 * d; e.sun = mix(e.sun, rgb(0xfff4e0), .6 * d); e.sky = mix(e.sky, rgb(0x2a7fe8), .4 * d); e.hor = mix(e.hor, rgb(0xb4dcf6), .4 * d); e.fog *= 1 - .45 * d; e.bloom *= .5; e.vig += .1; e.exp *= .96; e.grade = mix(e.grade, [1, 1, 1], .6); e.shade *= .3; } }),

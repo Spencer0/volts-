@@ -1,4 +1,5 @@
 import { openLab } from './lab';
+import './lab_looks';
 /** Every sheet of paper in the game: title, pause, settings, the workshop's bays and blueprints, Mab's shop, the map, photographs. */
 import { Bench } from './bench';
 import * as T from 'three';
