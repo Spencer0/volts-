@@ -415,5 +415,19 @@ export const SITES: Record<string, [number, number, number]> = {
   berrywoods: [435, -645, 0.0683],
   witchhut: [990, 1020, 0.179],
   ditchjump: [885, 975, 1.3995],
-  dynamitecook: [628.4, -786.8, 0.1852]
+  dynamitecook: [628.4, -786.8, 0.1852],
+  sisyphus: [824.7, -512.3, -0.9492],
+  echoquarry: [811.8, -561.3, -1.6763],
+  hamsterwheel: [862.1, -598.6, 0.2835],
+  unlaunched: [908.9, -606.9, 2.4755],
+  wrongstatue: [837.1, -579.8, 1.014],
+  complaintsbell: [-376.7, 918.7, -2.9848],
+  discountdinosaur: [304.5, -46.9, 1.506],
+  socksplanet: [-369.6, -145.1, -2.9776],
+  revolvingdoor: [62.8, 167.2, 3.0739],
+  hedgehair: [-736.6, -316.8, -0.3306],
+  milkfall: [376.9, -438.8, 0.0086],
+  bagpipecactus: [927.7, -581.2, 1.798],
+  pavementpiano: [-840, 1005, -0.3225],
+  exitcollector: [-180, -600, 1.1943]
 };
