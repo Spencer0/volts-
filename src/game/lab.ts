@@ -7,7 +7,7 @@ export function openLab(g: Game, first = STYLES[0].id) {
   const save = () => { g.set.style = chosen(); g.store.mark(); };
   const shut = () => { off?.(); off = undefined; g.ui.close(e); save(); };
   const draw = (keep = false) => {
-    const K = STYLES.find(s => s.id === kind)!; kinds.replaceChildren(...STYLES.map(s => { const b = html(s.id === kind ? 'on' : '', `${s.name}<small>${s.opts.length}</small>`, 'button'); b.setAttribute('data-tab', ''); b.onclick = () => { kind = s.id; g.ui.sfx('ui_click'); draw(); }; return b; })); hint.textContent = K.hint;
+    const K = STYLES.find(s => s.id === kind)!; kinds.replaceChildren(...STYLES.filter(s => s.opts.length > 1).map(s => { const b = html(s.id === kind ? 'on' : '', `${s.name}<small>${s.opts.length}</small>`, 'button'); b.setAttribute('data-tab', ''); b.onclick = () => { kind = s.id; g.ui.sfx('ui_click'); draw(); }; return b; })); hint.textContent = K.hint;
     list.replaceChildren(...K.opts.map(o => { const on = style(kind) === o.id; const b = html('labopt' + (on ? ' on' : ''), `<b>${o.name}</b><span>${o.note}</span>${o.credit ? `<em>${o.credit}</em>` : ''}`, 'button'); b.onclick = () => { setStyle(kind, o.id); g.ui.sfx('ui_click'); save(); draw(true); }; if (on) b.setAttribute('data-first', ''); return b; }));
     if (!keep) { off?.(); stage.replaceChildren(); off = STAGES[kind]?.(g, stage) || undefined; stage.style.display = stage.childElementCount ? '' : 'none'; }
   };
