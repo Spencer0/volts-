@@ -8,7 +8,7 @@ export const hex = (h: number) => [(h >> 16 & 255), (h >> 8 & 255), h & 255];
 const lin = new Float32Array(256).map((_, i) => { const c = i / 255; return 255 * (c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)); });
 export class GB {
   p: number[] = []; n: number[] = []; c: number[] = []; ix: number[] = [];
-  m = new Matrix4(); nm = new Matrix3(); st: Matrix4[] = []; flip = false;
+  m = new Matrix4(); nm = new Matrix3(); st: Matrix4[] = []; flip = false; /** draws nothing while set */ mute = false;
   r = 200; g = 200; b = 200; a = 0; warp: ((v: Vector3) => void) | null = null;
   /** set current colour (sRGB hex) and surface code */
   col(h: number, mat?: number) { this.r = h >> 16 & 255; this.g = h >> 8 & 255; this.b = h & 255; if (mat !== undefined) this.a = mat; return this; }
@@ -27,7 +27,7 @@ export class GB {
     this.c.push(Math.min(255, this.r * shade), Math.min(255, this.g * shade), Math.min(255, this.b * shade), this.a);
     return this.p.length / 3 - 1;
   }
-  tri(a: number, b: number, c: number) { if (this.flip) this.ix.push(a, c, b); else this.ix.push(a, b, c); return this; }
+  tri(a: number, b: number, c: number) { if (this.mute) return this; if (this.flip) this.ix.push(a, c, b); else this.ix.push(a, b, c); return this; }
   quadI(a: number, b: number, c: number, d: number) { return this.tri(a, b, c).tri(a, c, d); }
   /** flat quad from 4 points (counter-clockwise seen from the front) */
   quad(a: number[], b: number[], c: number[], d: number[], sh = 1) { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2]; const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const i = [a, b, c, d].map(q => this.v(q[0], q[1], q[2], nx, ny, nz, sh)); return this.quadI(i[0], i[1], i[2], i[3]); }
@@ -74,7 +74,7 @@ export class GB {
     return this.in(x, y, z, axis === 'z' ? Math.PI / 2 : 0, 0, axis === 'x' ? -Math.PI / 2 : 0, g => { const id: number[][] = []; for (let i = 0; i <= seg; i++) { const t = i / seg * arc; id[i] = []; for (let j = 0; j <= s2; j++) { const u = j / s2 * Math.PI * 2, c = Math.cos(u), s = Math.sin(u); id[i][j] = g.v(Math.cos(t) * (R + r * c), r * s, Math.sin(t) * (R + r * c), Math.cos(t) * c, s, Math.sin(t) * c); } } for (let i = 0; i < seg; i++) for (let j = 0; j < s2; j++) g.quadI(id[i][j], id[i][j + 1], id[i + 1][j + 1], id[i + 1][j]); });
   }
   /** round tube through points */
-  tube(pts: number[][], r: number, seg = 7, closed = false) {
+  tube(pts: number[][], r: number, seg = 7, closed = false) { if (this.mute) return this;
     const n = pts.length, V = pts.map(p => new Vector3(p[0], p[1], p[2])), id: number[][] = []; const up = new Vector3(0, 1, 0); let N = new Vector3();
     for (let i = 0; i < n; i++) { const T = V[Math.min(n - 1, i + 1)].clone().sub(V[Math.max(0, i - 1)]).normalize(); if (closed && (i === 0 || i === n - 1)) T.copy(V[1]).sub(V[n - 2]).normalize(); if (i === 0) { N.crossVectors(T, Math.abs(T.y) > .9 ? new Vector3(1, 0, 0) : up).normalize(); } else N.addScaledVector(T, -N.dot(T)).normalize(); const B = new Vector3().crossVectors(T, N); id[i] = []; for (let j = 0; j <= seg; j++) { const u = j / seg * Math.PI * 2, c = Math.cos(u), s = Math.sin(u), nx = N.x * c + B.x * s, ny = N.y * c + B.y * s, nz = N.z * c + B.z * s; id[i][j] = this.v(V[i].x + nx * r, V[i].y + ny * r, V[i].z + nz * r, nx, ny, nz); } }
     for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) this.quadI(id[i][j], id[i][j + 1], id[i + 1][j + 1], id[i + 1][j]);
