@@ -7,7 +7,7 @@ export interface LightLook {
   id: string; env?(e: Env): void;
   /** surfaces: ramp [start, end] of the shadow edge; bands 0 = smooth; spec, rim: strength; albedo [saturation, lift towards white] */
   ramp: [number, number]; bands: number; spec: number; rim: number; alb: [number, number];
-  /** sky: 0 soft clouds, 1 flat with crisp clouds, 2 glowing dusk bands, 3 watercolour */ dome: number; /** sun never climbs above this height (1 = as normal) */ sunTop: number;
+  /** sky: 0 soft clouds, 1 flat with crisp clouds, 2 glowing dusk bands, 3 watercolour, 4 clear with gold round the sun */ dome: number; /** sun never climbs above this height (1 = as normal) */ sunTop: number;
   /** picture: contact shade, ink lines, pencil (0 black lines .. 1 lines in the colour of what they surround), shallow focus, paper grain, film grain, printed dots, contrast, toe lift */
   ao: number; ink: number; pencil: number; dof: number; paper: number; grain: number; dots: number; con: number; lift: number; lo: C3; hi: C3; bloomAt: number;
 }
@@ -15,12 +15,12 @@ const rgb = (h: number): C3 => { const f = (v: number) => { v /= 255; return v <
 const mix = (a: C3, b: C3, t: number): C3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const base: Omit<LightLook, 'id'> = { ramp: [-.12, .62], bands: 0, spec: 1, rim: 1, alb: [1, 0], dome: 0, sunTop: 1, ao: 0, ink: 0, pencil: 0, dof: 0, paper: 0, grain: 0, dots: 0, con: 0, lift: 0, lo: [1, 1, 1], hi: [1, 1, 1], bloomAt: .95 };
 const L = (id: string, o: Partial<LightLook>): LightLook => ({ ...base, ...o, id });
-const GOLD = rgb(0xffb45e), PEACH = rgb(0xffc98a), TEAL = rgb(0x7f9fd8), DUSK = { sky: rgb(0x1f2a80), hor: rgb(0xe07a9c), sun: rgb(0xff9a62), hem: rgb(0x6f9cf6), gnd: rgb(0x4a4478) }, MILK = rgb(0xfff0e4), LILAC = rgb(0x8fbcf2), ROSE = rgb(0xffd9d0);
+const GOLD = rgb(0xffd68c), CLEAN = rgb(0xb4defc), TEAL = rgb(0x7f9fd8), DUSK = { sky: rgb(0x1f2a80), hor: rgb(0xe07a9c), sun: rgb(0xff9a62), hem: rgb(0x6f9cf6), gnd: rgb(0x4a4478) }, MILK = rgb(0xfff0e4), LILAC = rgb(0x8fbcf2), ROSE = rgb(0xffd9d0);
 export const LIGHTS: Record<string, LightLook> = {
   postcard: L('postcard', {}),
   // the sun stays low, shadows are long and blue, highlights bleed a little
-  film: L('film', { sunTop: .56, ao: .55, grain: .022, con: .12, lift: .005, lo: [.97, .99, 1.05], hi: [1.045, 1.0, .93], rim: 1.7, bloomAt: 1.05,
-    env(e) { const d = e.day * (1 - e.cloud * .7); e.sun = mix(e.sun, GOLD, .55 * d); e.si *= 1 + .22 * d; e.hor = mix(e.hor, PEACH, .55 * d); e.sky = mix(e.sky, rgb(0x3f78c8), .35 * d); e.hem = mix(e.hem, TEAL, .25 * d); e.hi *= 1 + .12 * d; e.fog *= 1 + .1 * d; e.bloom *= .85; e.exp *= 1.07; } }),
+  film: L('film', { sunTop: .5, ao: .55, grain: .018, con: .12, lift: .003, lo: [.965, 1.0, 1.045], hi: [1.01, 1.0, .97], rim: 1.7, bloomAt: 1.05, dome: 4,
+    env(e) { const d = e.day * (1 - e.cloud * .7), noon = d * Math.max(0, (e.day - .8) / .2); e.sun = mix(e.sun, GOLD, .6 * d); e.si *= 1 + .2 * d; /* the horizon stays clean and pale: warmth belongs to the sun and what it touches, never to the haze */ e.hor = mix(e.hor, CLEAN, .85 * noon); e.sky = mix(e.sky, rgb(0x2672e0), .6 * noon); e.hem = mix(e.hem, rgb(0xa4c4ff), .5 * noon); e.gnd = mix(e.gnd, rgb(0x8c9478), .5 * noon); e.grade = mix(e.grade, [1, 1, 1], .7 * noon); e.hi *= 1 + .14 * d; e.fog *= 1 - .15 * noon; e.bloom *= .85; e.exp *= 1.06; e.sat *= 1.04; } }),
   // a model on a table under a studio lamp: hard clear light, deep contact shade, everything beyond the subject slightly soft
   table: L('table', { ramp: [.0, .42], ao: 1, dof: 1, con: .3, spec: 1.5, rim: .7, lift: .004, alb: [1.08, 0], bloomAt: 1.2,
     env(e) { const d = e.day; e.si *= 1 + .1 * d; e.hi *= 1 - .16 * d; e.sun = mix(e.sun, rgb(0xfff4e0), .6 * d); e.sky = mix(e.sky, rgb(0x2a7fe8), .4 * d); e.hor = mix(e.hor, rgb(0xb4dcf6), .4 * d); e.fog *= 1 - .45 * d; e.bloom *= .5; e.vig += .1; e.exp *= .96; e.grade = mix(e.grade, [1, 1, 1], .6); e.shade *= .3; } }),

@@ -9,8 +9,10 @@ export interface UV { u0: number; v0: number; u1: number; v1: number; a: number 
 export class WB extends GB {
   uv: number[] = []; cu = 0; cv = 0; base = 0; ao = true; aoH = 2.6;
   /** what is being drawn, and the surface pattern of its walls and roof (0 plain; see SKIN). pat: pattern for whatever comes next */ it: Item | null = null; wall = 0; wallA: number = M.MATTE; roof = 0; pat = 0;
+  /** A tall building is drawn in five passes so no single step is long: pass 0 is everything but its sides, 1 to 4 one side each; -1 is all at once. What belongs to another pass runs muted and leaves nothing behind. */ part = -1;
+  side(k: number, fn: () => void) { if (this.part < 0) return fn(); const m = this.mute; if (this.part && this.part !== k + 1) return; this.mute = !this.part || m && this.part !== k + 1; fn(); this.mute = m; }
   v(x: number, y: number, z: number, nx: number, ny: number, nz: number, shade = 1) {
-    const i = super.v(x, y, z, nx, ny, nz, shade); while (this.uv.length < i * 2) this.uv.push(0, 0); this.uv.push(this.cu, this.cv);
+    if (this.mute) return 0; const i = super.v(x, y, z, nx, ny, nz, shade); while (this.uv.length < i * 2) this.uv.push(0, 0); this.uv.push(this.cu, this.cv);
     if (this.it) { const ny = Math.abs(this.n[i * 3 + 1]), k = this.pat || (this.wall && this.a === this.wallA && !this.cu && ny < .4 ? this.wall : 0); if (k) { /* the pattern runs along the wall: measured here, where the normal is exact, and kept in the unused uv */ this.c[i * 4 + 3] += k / 16; const a = this.n[i * 3], b = this.n[i * 3 + 2], h = Math.hypot(a, b) || 1; this.uv[i * 2] = clamp(((this.p[i * 3 + 2] - this.it.z) * a - (this.p[i * 3] - this.it.x) * b) / h / 256 + .5); } }
     if (this.ao && this.a !== M.GLOW && this.a !== NEON) { const h = this.p[i * 3 + 1] - this.base; let k = h < this.aoH ? .7 + .3 * Math.max(0, h) / this.aoH : 1 + Math.min(.07, (h - this.aoH) * .006); if (this.n[i * 3 + 1] < -.5) k *= .84; const c = i * 4; for (let j = 0; j < 3; j++) this.c[c + j] = Math.min(255, this.c[c + j] * k); }
     return i;
@@ -29,7 +31,7 @@ export class WB extends GB {
   sign(uv: UV | undefined, x: number, y0: number, w: number, h: number, z: number, lit = true) { if (!uv) return this; const r = this.r, g = this.g, b = this.b, a = this.a, ao = this.ao; this.ao = false; this.col(0xffffff, lit ? SIGNM : M.MATTE); const P: [number, number, number, number][] = [[x + w / 2, y0, uv.u0, uv.v0], [x - w / 2, y0, uv.u1, uv.v0], [x - w / 2, y0 + h, uv.u1, uv.v1], [x + w / 2, y0 + h, uv.u0, uv.v1]]; const i = P.map(p => { this.cu = p[2]; this.cv = p[3]; return this.v(p[0], p[1], z, 0, 0, -1); }); this.quadI(i[0], i[1], i[2], i[3]); this.cu = this.cv = 0; this.r = r; this.g = g; this.b = b; this.a = a; this.ao = ao; return this; }
   /** typed arrays for a chunk */
   pack(): Pack { const nv = this.p.length / 3; while (this.uv.length < nv * 2) this.uv.push(0, 0); const n = new Int8Array(nv * 4), c = new Uint8Array(nv * 4), u = new Uint16Array(nv * 2); for (let i = 0; i < nv; i++) { n[i * 4] = this.n[i * 3] * 127; n[i * 4 + 1] = this.n[i * 3 + 1] * 127; n[i * 4 + 2] = this.n[i * 3 + 2] * 127; c[i * 4] = this.c[i * 4]; c[i * 4 + 1] = this.c[i * 4 + 1]; c[i * 4 + 2] = this.c[i * 4 + 2]; c[i * 4 + 3] = Math.min(255, Math.round(this.c[i * 4 + 3] * 16)); u[i * 2] = this.uv[i * 2] * 65535; u[i * 2 + 1] = this.uv[i * 2 + 1] * 65535; } return { p: new Float32Array(this.p), n, c, u, i: new Uint32Array(this.ix) }; }
-  reset() { this.p.length = this.n.length = this.c.length = this.ix.length = this.uv.length = 0; this.st.length = 0; this.m.identity(); this.up(); this.warp = null; this.it = null; this.wall = this.roof = this.pat = 0; return this; }
+  reset() { this.p.length = this.n.length = this.c.length = this.ix.length = this.uv.length = 0; this.st.length = 0; this.m.identity(); this.up(); this.warp = null; this.it = null; this.wall = this.roof = this.pat = 0; this.part = -1; this.mute = false; return this; }
 }
 export interface Pack { p: Float32Array; n: Int8Array; c: Uint8Array; u: Uint16Array; i: Uint32Array }
 /** Copy a prototype to a world position (cheap: used for trees and other repeats) */
