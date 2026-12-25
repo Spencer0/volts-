@@ -4,6 +4,8 @@ import { PM, PartMesh, AnimNode, AnimKind, Maker } from './partMeshes_kit';
 import body, { matLook } from './partMeshes_body';
 import seat from './partMeshes_seat';
 import wheel from './partMeshes_wheel';
+import { restyle } from './partMeshes_wheelstyles';
+import { style, onStyle } from '../core/style';
 import engine from './partMeshes_engine';
 import air from './partMeshes_air';
 import motion from './partMeshes_motion';
@@ -12,10 +14,11 @@ import weapon from './partMeshes_weapon';
 export type { PartMesh, AnimNode, AnimKind };
 const MAKERS: Record<string, Maker> = { ...body, ...seat, ...wheel, ...engine, ...air, ...motion, ...cargo, ...weapon };
 const cache = new Map<string, PartMesh>();
+onStyle('wheels', () => { for (const k of cache.keys()) if (k.split('|')[0] in wheel) cache.delete(k); });
 /** Cached per id + material. Never mutate the result. Material `x+p` is the same skin with its main faces flagged M.PAINT. */
 export function partMesh(id: string, mat = 'ply'): PartMesh {
   const k = id + '|' + mat; let r = cache.get(k); if (r) return r;
-  const p = new PM(), mk = MAKERS[id]; if (mk) mk(p, p.base, mat); else p.base.col(0xff00ff, M.GLOW).box(.6, .6, .6);
+  const p = new PM(), mk = id in wheel ? restyle(id, wheel[id], style('wheels')) : MAKERS[id]; if (mk) mk(p, p.base, mat); else p.base.col(0xff00ff, M.GLOW).box(.6, .6, .6);
   r = { base: p.base, nodes: p.nodes, fx: p.fx }; cache.set(k, r); return r;
 }
 /** Look of each body material. */

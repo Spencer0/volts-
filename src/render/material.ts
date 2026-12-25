@@ -9,9 +9,10 @@ export const G = {
   uFogCol: { value: new Color(.75, .87, 1) }, uFog: { value: .0009 }, uFogH: { value: .012 }, uNight: { value: 0 }, uWet: { value: 0 }, uWind: { value: new Vector3(1, 0, .4) }, uGust: { value: .5 },
   uHeadP: { value: new Vector3() }, uHeadD: { value: new Vector3(0, 0, -1) }, uHeadI: { value: 0 }, uHeadC: { value: new Color(1, .93, .75) }, uBrakeI: { value: 0 },
   uLampP: { value: Array.from({ length: LAMPS }, () => new Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new Color(0, 0, 0)) }, uLampN: { value: 0 }, uTint: { value: new Color(1, 1, 1) }, uCloudShade: { value: .35 }, uSunVis: { value: 1 },
+  /** how surfaces take light: shadow edge start and end, bands, shine | rim, saturation, lift */ uRamp: { value: new Vector4(-.12, .62, 0, 1) }, uSkin: { value: new Vector4(1, 1, 0, 0) },
 };
 export const ENV_GLSL = /* glsl */`
-uniform float uTime,uFog,uFogH,uNight,uWet,uHeadI,uLampN,uCloudShade,uSunVis,uBrakeI;uniform sampler2D uNoise;uniform vec3 uWind,uSunDir,uSunCol,uSky,uHor,uGnd,uFogCol,uHeadP,uHeadD,uHeadC,uTint;uniform vec4 uLampP[${LAMPS}];uniform vec3 uLampC[${LAMPS}];
+uniform float uTime,uFog,uFogH,uNight,uWet,uHeadI,uLampN,uCloudShade,uSunVis,uBrakeI;uniform sampler2D uNoise;uniform vec3 uWind,uSunDir,uSunCol,uSky,uHor,uGnd,uFogCol,uHeadP,uHeadD,uHeadC,uTint;uniform vec4 uRamp,uSkin;uniform vec4 uLampP[${LAMPS}];uniform vec3 uLampC[${LAMPS}];
 vec3 skyEnv(vec3 r){vec3 c=r.y>0.?mix(uHor,uSky,smoothstep(0.,.55,r.y)):mix(uHor,uGnd,smoothstep(0.,-.25,r.y));return c+uSunCol*pow(max(dot(r,uSunDir),0.),24.)*.35*uSunVis;}
 vec3 applyFog(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);d/=L;float h=max(0.,exp(-max(wp.y-6.,0.)*uFogH));float f=1.-exp(-pow(L*uFog*(.45+.55*h),1.35));float s=pow(max(dot(d,uSunDir),0.),6.);return mix(c,uFogCol+uSunCol*s*.35*uSunVis,clamp(f,0.,.96));}
 vec3 lampLight(vec3 p,vec3 n){vec3 o=vec3(0.);
@@ -41,10 +42,10 @@ vW=wP.xyz;vWN=wN;vec4 mvPosition=viewMatrix*wP;gl_Position=projectionMatrix*mvPo
       .replace('#include <worldpos_vertex>', `#if defined(USE_SHADOWMAP)||defined(USE_ENVMAP)\nvec4 worldPosition=wP;\n#endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW,vL,vWN;varying float vCode;\n${ENV_GLSL}`)
       .replace('#include <color_fragment>', `
-vec3 vc=vColor.rgb;vc=vc*vc*(.3*vc+.7);diffuseColor.rgb*=vc;float code=floor(vCode+.5);
+float code0=floor(vCode+.5);vec3 vc=vColor.rgb;vc=vc*vc*(.3*vc+.7);if(code0<13.5){vc=max(mix(vec3(dot(vc,vec3(.3,.59,.11))),vc,uSkin.y),0.);vc=mix(vc,vec3(1.),uSkin.z*(1.-.4*vc));}diffuseColor.rgb*=vc;float code=code0;
 vec3 an=abs(vWN);${(o.detail ?? 1) ? `vec2 duv=(an.y>an.x&&an.y>an.z)?vL.xz:(an.x>an.z?vL.zy:vL.xy);vec3 nz=texture2D(uNoise,duv*.11).rgb;float ns=nz.r+nz.g*.5-.75;diffuseColor.rgb*=1.+ns*.32*${(o.detail ?? 1).toFixed(2)};` : 'vec3 nz=vec3(.5);'}`)
       .replace('#include <lights_lambert_pars_fragment>', `varying vec3 vViewPosition;struct LambertMaterial{vec3 diffuseColor;float specularStrength;};
-void RE_Direct_Lambert(const in IncidentLight directLight,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in LambertMaterial material,inout ReflectedLight rl){float d=dot(gn,directLight.direction);float t=smoothstep(-.12,.62,d);rl.directDiffuse+=t*directLight.color*BRDF_Lambert(material.diffuseColor);}
+void RE_Direct_Lambert(const in IncidentLight directLight,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in LambertMaterial material,inout ReflectedLight rl){float d=dot(gn,directLight.direction);float t=smoothstep(uRamp.x,uRamp.y,d);if(uRamp.z>.5)t=.80*t+.20*smoothstep(.62,.66,d);rl.directDiffuse+=t*directLight.color*BRDF_Lambert(material.diffuseColor);}
 void RE_IndirectDiffuse_Lambert(const in vec3 irradiance,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in LambertMaterial material,inout ReflectedLight rl){rl.indirectDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor);}
 #define RE_Direct RE_Direct_Lambert
 #define RE_IndirectDiffuse RE_IndirectDiffuse_Lambert`)
@@ -54,7 +55,8 @@ float cl=texture2D(uNoise,vW.xz*.0011+uWind.xz*uTime*.0016).r;float shade=1.-uCl
 vec3 alb=diffuseColor.rgb;float up=max(N.y,0.);
 float gl=.12,sh=18.,met=0.,emi=0.;
 if(code==1.){gl=.35;sh=40.;}else if(code==2.){gl=.55;sh=30.;met=.55;}else if(code==3.){gl=1.;sh=90.;met=.9;}else if(code==4.){gl=.1;sh=8.;}else if(code==5.){gl=1.;sh=120.;met=.45;}else if(code==6.){emi=1.;}else if(code==7.||code==13.){gl=.6;sh=70.;}else if(code==8.){gl=.08;}else if(code==9.||code==10.){gl=.04;sh=6.;}else if(code==11.){gl=.7;sh=60.;met=.3;emi=uNight;}
-float wet=uWet*up*(code==12.?1.:.5);float pud=code==12.?wet*smoothstep(.5,.62,texture2D(uNoise,vW.xz*.021).r+up*.02):0.;
+gl*=uRamp.w;
+float wet=uWet*up*(code==12.?1.:.5);float pud=code==12.?wet*smoothstep(.5,.62,texture2D(uNoise,vW.xz*.021).r+up*.02)*(1.-smoothstep(.01,.07,alb.g-max(alb.r,alb.b))):0.;
 alb*=1.-wet*.38;gl=mix(gl,1.,max(pud,wet*.35));sh=mix(sh,110.,wet);
 float vis=1.;vec3 dd=reflectedLight.directDiffuse;
 vec3 col=(dd*shade+reflectedLight.indirectDiffuse)*(1.-met*.55)*(1.-wet*.38);
@@ -62,7 +64,7 @@ bool coat=code==7.||code==13.;float nv=max(dot(N,V),0.);float fr=pow(1.-nv,4.);v
 vec3 env=skyEnv(R);float litf=clamp(dot(dd,vec3(.4))/(dot(alb,vec3(.4))+.001),0.,1.);
 col+=env*mix(vec3(1.),alb*1.6,met)*(met*.42+gl*(.05+fr*.55)+pud*(.25+.5*fr));
 vec3 H=normalize(uSunDir+V);col+=uSunCol*pow(max(dot(N,H),0.),sh)*gl*litf*shade*(sh*.012+.2)*mix(vec3(1.),alb*1.6,met);if(coat)col+=uSunCol*pow(max(dot(N,H),0.),420.)*2.2*litf*shade+env*fr*.22;
-col+=alb*fr*(uHor*.35+uSunCol*.12*uSunVis)*(1.-met);
+col+=alb*fr*(uHor*.35+uSunCol*.12*uSunVis)*(1.-met)*uSkin.x;
 if(uLampN+uHeadI>0.)col+=(alb+pud*.25)*lampLight(vW,N);
 col+=diffuseColor.rgb*emi*1.9${o.map && o.mapNight ? `+diffuseColor.rgb*uNight*${o.mapNight.toFixed(2)}` : ''};
 if(code==5.)diffuseColor.a*=mix(.55,.95,fr);

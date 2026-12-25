@@ -2,7 +2,7 @@
 import { WB, Pack, WINDOW, SIGNM, shadeHex } from './view_core';
 import type { Item } from './layout_core';
 import { M } from '../render/kit';
-import { Kit, Ctx, look, face, gable, hip, pick, signDims, PI } from './view_kit_base';
+import { Kit, Ctx, look, TR, face, gable, hip, pick, signDims, PI } from './view_kit_base';
 import { ROOFS } from './roofs';
 import { TOWN } from './view_kit_town';
 import { LAND } from './view_kit_land';
@@ -24,7 +24,7 @@ Object.assign(FAR, {
   fuelcan: ((g, it) => { g.col(pick([0xd8432e, 0x18a79b, 0x2f7fc0, 0xe83e8c, 0x3f8f5c, 0xf08030, 0x7a4fa0, 0xf6b82c], it.c), 0).bx(18, .9, 10, 0, 5.95, 0, 1, true).bx(.8, 6, .8, -7.6, 0, 1).bx(.8, 6, .8, 7.6, 0, 1); }) as Kit, mast: ((g) => { g.col(0x6a5fa0, 0).bx(.7, 15, .7, 0, 0, 0).col(0xfff0ff, M.NIGHTGLOW).bx(5, .3, 1, 0, 15, 0); }) as Kit, poly: ((g, it) => { g.col(0xe4f0ec, 0).in(0, 0, -it.d / 2, PI / 2, 0, 0, q => q.lathe([[it.w / 2, 0], [it.w / 2, it.d]], 6, 0, 0, 0, false, -PI)); }) as Kit
 });
 export const farDefault: Kit = (g, it: Item, cx) => { const [c, a] = look(it), { w, d } = it, r = ROOFS[it.k], h = r ? it.h * r[1] : it.h; g.col(c, M.MATTE).bx(w, h + .6, d, 0, -.6, 0); if (r) { const rise = it.h * (r[2] - r[1]); r[0] === 'gable' ? gable(g, w, d, h, rise, r[4], a, c, r[3], 1, .05) : hip(g, w, d, h, rise, r[4], a, .3, 1, .05); } else { g.col(a, M.PLASTIC).bx(w + .5, .7, d + .5, 0, h - .6, 0); if (h > 20) { const k = .62; if (it.k === 'deco') g.col(c).bx(w * k, h * .16, d * k, 0, h, 0).col(a).lathe([[w * .1, h * 1.1], [0, h * 1.26]], 4); } }
-  const ny = h > 13 ? Math.min(6, Math.round(h / 7)) : 1; for (let k = 0; k < 4; k++) face(g, k, w, d, (q, fw, z) => { for (let j = 0; j < ny; j++) { const ch = (h - 1) / ny; q.col(pick([0xffd27a, 0xbfe6ff, 0xffc060, 0xffe2a0], it.s + j + k), WINDOW).pane(0, .8 + j * ch, fw * .78, ch * (ny > 1 ? .55 : .42), z - .06); } }); if (it.t && w > 13) { const [sw, sh] = signDims(it); g.sign(cx.uv[it.t], 0, Math.min(h - sh * .6, h > 20 ? 5 : 1e9), sw, sh, -d / 2 - .5); } void SIGNM; };
+  const ny = h > 13 ? Math.min(6, Math.round(h / 7)) : 1; for (let k = 0; k < 4; k++) face(g, k, w, d, (q, fw, z) => { for (let j = 0; j < ny; j++) { const ch = (h - 1) / ny; q.col(pick([0xffd27a, 0xbfe6ff, 0xffc060, 0xffe2a0], it.s + j + k), WINDOW); const hh = ch * (ny > 1 ? .55 : .42), m = TR.t.id === 'toy' || TR.t.id === 'lido' ? 1 : Math.max(2, Math.min(5, Math.round(fw / 4))); if (m < 2) q.pane(0, .8 + j * ch, fw * .78, hh, z - .06); else for (let i = 0; i < m; i++) q.pane(-fw / 2 + (i + .5) * fw / m, .8 + j * ch, fw / m * .5, hh, z - .06); } }); if (it.t && w > 13) { const [sw, sh] = signDims(it); g.sign(cx.uv[it.t], 0, Math.min(h - sh * .6, h > 20 ? 5 : 1e9), sw, sh, -d / 2 - .5); } void SIGNM; };
 /** 7 species x 3 variants, 10 units tall; lod 1 is a couple of lumps */
 export function treeProtos(lod: 0 | 1): Pack[] {
   const out: Pack[] = [], g = new WB(), G: number[][] = [[0x5cb03a, 0x74c444, 0x4f9f3a], [0x4f9a44, 0x64ae3e, 0x458a4a], [0x2f7a4c, 0x3a8a50, 0x2c6c50], [0xa8c43c, 0xe0a83a, 0x8fbf4a], [0x5aa844, 0x6cb83c, 0x86b848], [0, 0, 0], [0x4fae44, 0x5ab84a, 0x46a040]];
