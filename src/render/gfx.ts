@@ -1,7 +1,7 @@
 /** Renderer, sky, time of day, weather, colour script and post-processing. */
 import * as T from 'three';
 import { G, ENV_GLSL, LAMPS } from './material';
-import { clamp, lerp, damp, smooth, noise2 } from '../core/math';
+import type { Knobs } from './governor'; import { clamp, lerp, damp, smooth, noise2 } from '../core/math';
 type C3 = [number, number, number];
 interface Key { h: number; sun: C3; si: number; sky: C3; hor: C3; hemi: C3; gnd: C3; hi: number; fog: number; exp: number; night: number; grade: C3; sat: number }
 const c = (h: number): C3 => { const k = new T.Color(h); return [k.r, k.g, k.b]; };
@@ -27,7 +27,7 @@ export class Gfx {
   /** 0 in the open, 1 under a roof: eyes open up */ eye = 0; /** nothing between the camera and the sun */ sunSeen = 1;
   r: T.WebGLRenderer; scene = new T.Scene(); cam = new T.PerspectiveCamera(60, 1, .15, 3200); sun = new T.DirectionalLight(0xffffff, 3); hemi = new T.HemisphereLight(0xffffff, 0x888888, 1.4);
   hour = 9; dayLen = 24 * 60; timeFlow = true; weather: Weather = 'clear'; rain = 0; cloud = 0; mist = 0; heat = 0; flash = 0; exposure = 1; bloom = .55; vig = .28; speed = 0; hurt = 0; slow = 0; uw = 0;
-  quality: Quality = 2; scale = 1; w = 1; h = 1; focus = new T.Vector3(); lost = false; mood = { tint: new T.Color(1, 1, 1), sat: 1, haze: 1 }; dyn = true; ft = 16; shadowR = 60;
+  quality: Quality = 2; scale = 1; w = 1; h = 1; focus = new T.Vector3(); lost = false; mood = { tint: new T.Color(1, 1, 1), sat: 1, haze: 1 }; shadowR = 60;
   private rt!: T.WebGLRenderTarget; private b: T.WebGLRenderTarget[] = []; private qs = new T.Scene(); private qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); private quad: T.Mesh; private mDown: T.ShaderMaterial; private mUp: T.ShaderMaterial; private mFin: T.ShaderMaterial; dome: T.Mesh;
   lamps: { p: T.Vector3; c: T.Color; r: number; t: number; T: number }[] = [];
   constructor(canvas: HTMLCanvasElement) {
@@ -56,9 +56,15 @@ if(uCB>.5){if(uCB<1.5){vec3 q=vec3(.625*c.r+.375*c.g,.7*c.r+.3*c.g,.3*c.g+.7*c.b
 c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`);
     this.resize(true);
   }
+  /** set by the picture controller; null = the old fixed steps */ private K: Knobs | null = null;
+  /** take what the controller asks for. Costly things (targets, shadow map) are only rebuilt when they really change. */
+  apply(k: Knobs) { const o = this.K; this.K = { ...k }; this.shadowR = k.shadowR; this.quality = k.res < .8 ? 1 : 2; if (!o || o.shadowMap !== k.shadowMap) { const sm = Math.min(k.shadowMap, this.r.capabilities.maxTextureSize); this.sun.shadow.mapSize.set(sm, sm); this.sun.shadow.map?.dispose(); (this.sun.shadow as any).map = null; } this.scale = k.res; if (!o || o.res !== k.res) this.resize(); }
+  private tq: any = null; private qs2: any[] = []; private qi = 0; private qb = false; /** milliseconds the graphics card spent on a recent frame, -1 when the browser will not say */ gpuMs = -1; gpuNew = false;
+  private timeStart() { const gl = this.r.getContext() as WebGL2RenderingContext; if (this.tq === null) this.tq = gl.getExtension('EXT_disjoint_timer_query_webgl2') ?? false; if (!this.tq) return; for (let i = this.qs2.length - 1; i >= 0; i--) { const q = this.qs2[i]; if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) continue; if (!gl.getParameter(this.tq.GPU_DISJOINT_EXT)) { this.gpuMs = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; this.gpuNew = true; } gl.deleteQuery(q); this.qs2.splice(i, 1); } if (this.qs2.length > 4 || this.qi++ % 3) return; const q = gl.createQuery(); gl.beginQuery(this.tq.TIME_ELAPSED_EXT, q!); this.qs2.push(q); this.qb = true; }
+  private timeEnd() { if (!this.qb) return; this.qb = false; (this.r.getContext() as WebGL2RenderingContext).endQuery(this.tq.TIME_ELAPSED_EXT); }
   setQuality(q: Quality) { this.quality = q; const sm = [1024, 1536, 2048, 2048][q]; this.sun.shadow.mapSize.set(sm, sm); this.sun.shadow.map?.dispose(); (this.sun.shadow as any).map = null; this.shadowR = [42, 52, 62, 75][q]; this.resize(true); }
   resize(force = false) {
-    const W = innerWidth, H = innerHeight, base = [.6, .8, 1, Math.min(devicePixelRatio, 1.5)][this.quality]; const w = Math.max(320, Math.round(W * base * this.scale) & ~1), h = Math.max(180, Math.round(H * base * this.scale) & ~1); if (!force && w === this.w && h === this.h) return;
+    const W = innerWidth, H = innerHeight, base = this.K ? 1 : [.6, .8, 1, Math.min(devicePixelRatio, 1.5)][this.quality]; const w = Math.max(320, Math.round(W * base * this.scale) & ~1), h = Math.max(180, Math.round(H * base * this.scale) & ~1); if (!force && w === this.w && h === this.h) return;
     this.w = w; this.h = h; this.r.setPixelRatio(1); this.r.setSize(w, h, false); const el = this.r.domElement; el.style.width = W + 'px'; el.style.height = H + 'px'; this.cam.aspect = W / H; this.cam.updateProjectionMatrix();
     this.rt?.dispose(); this.b.forEach(x => x.dispose()); this.b = []; const opt = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter } as const; this.rt = new T.WebGLRenderTarget(w, h, { ...opt, depthBuffer: true, samples: this.quality >= 3 ? 4 : 0 });
     let a = w >> 1, d = h >> 1; for (let i = 0; i < 4; i++) { this.b.push(new T.WebGLRenderTarget(Math.max(2, a), Math.max(2, d), { ...opt, depthBuffer: false })); a >>= 1; d >>= 1; }
@@ -99,13 +105,11 @@ c=mix(uFogCol,c,smoothstep(-.03,.11,y));c+=uFlash;gl_FragColor=vec4(c,1.);}` });
     // shadow frustum follows focus, snapped to texels
     const R = this.shadowR, s = this.sun, cs = s.shadow.camera; if (cs.right !== R) { cs.left = cs.bottom = -R; cs.right = cs.top = R; cs.near = 1; cs.far = 420; cs.updateProjectionMatrix(); } const tx = 2 * R / s.shadow.mapSize.x, D = G.uSunDir.value, up = new T.Vector3(0, 1, 0), X = new T.Vector3().crossVectors(up, D).normalize(), Y = new T.Vector3().crossVectors(D, X); const fx = Math.round(this.focus.dot(X) / tx) * tx, fy = Math.round(this.focus.dot(Y) / tx) * tx, fz = this.focus.dot(D); s.target.position.set(0, 0, 0).addScaledVector(X, fx).addScaledVector(Y, fy).addScaledVector(D, fz); s.position.copy(s.target.position).addScaledVector(D, 200); s.target.updateMatrixWorld();
   }
-  /** adaptive resolution: only the picture changes, never physics */
-  adapt(ms: number) { this.ft = lerp(this.ft, ms, .05); if (!this.dyn) return; if (this.ft > 18.5 && this.scale > .55) { this.scale = Math.max(.55, this.scale - .1); this.ft = 16; this.resize(); } else if (this.ft < 12.5 && this.scale < 1) { this.scale = Math.min(1, this.scale + .05); this.ft = 14.5; this.resize(); } }
   private pass(m: T.ShaderMaterial, to: T.WebGLRenderTarget | null) { this.quad.material = m; this.r.setRenderTarget(to); this.r.render(this.qs, this.qc); }
   render() {
-    if (this.lost) return; const r = this.r; r.info.reset(); r.autoClear = true; r.setRenderTarget(this.rt); r.render(this.scene, this.cam); r.shadowMap.autoUpdate = false; r.autoClear = false;
+    if (this.lost) return; const r = this.r; this.timeStart(); r.info.reset(); r.autoClear = true; r.setRenderTarget(this.rt); r.render(this.scene, this.cam); r.shadowMap.autoUpdate = false; r.autoClear = false;
     let src = this.rt; this.b.forEach((b, i) => { this.mDown.uniforms.t.value = src.texture; this.mDown.uniforms.px.value.set(1 / b.width, 1 / b.height); this.mDown.uniforms.th.value = i ? 0 : .95; this.pass(this.mDown, b); src = b; });
     for (let i = this.b.length - 1; i > 0; i--) { this.mUp.uniforms.t.value = this.b[i].texture; this.mUp.uniforms.px.value.set(1 / this.b[i].width, 1 / this.b[i].height); this.mUp.uniforms.k.value = .85; this.pass(this.mUp, this.b[i - 1]); }
-    const f = this.mFin.uniforms; f.t.value = this.rt.texture; f.b.value = this.b[0].texture; f.px.value.set(1 / this.w, 1 / this.h); f.uAA.value = this.quality >= 3 ? 0 : 1; this.pass(this.mFin, null); r.shadowMap.autoUpdate = true;
+    const f = this.mFin.uniforms; f.t.value = this.rt.texture; f.b.value = this.b[0].texture; f.px.value.set(1 / this.w, 1 / this.h); f.uAA.value = this.quality >= 3 ? 0 : 1; this.pass(this.mFin, null); r.shadowMap.autoUpdate = true; this.timeEnd();
   }
 }

@@ -71,19 +71,22 @@ class Pool { n = 0; tint: InstancedBufferAttribute; constructor(public mesh: Ins
 const CAP: Record<string, number> = { pigeon: 32, pigeonfly: 32, goose: 16, goosefly: 16, umbrella: 26, puff: 40, chair: 16, notice: 18, net: 6, cone: 20, trolley: 20, mattress: 16, suitcase: 16, post: 8 };
 export const TOWN_ITEMS = Object.keys(ITEMS);
 export const townItemGeometry = (k: string) => { const g = new TB(ATL); ITEMS[k](g); return g.geom(); };
-const PEOPLE = 24, NEAR = 58, SEE = 74;
+const PEOPLE = 72;
 export class TownView {
   group = new Group(); traffic: TrafficView; crowd: Crowd; private pools = new Map<string, Pool>(); private mat = uber({ map: ATL.texture()!, key: 'townit', sway: false, detail: .4, vertexHead: VH, vertexBody: 'if(vCode>6.5&&vCode<7.5)vColor.rgb*=aTint;' }); private far: Pool[]; private slots = new Map<number, number>(); private used: (Ped | null)[] = new Array(PEOPLE).fill(null); private det = new Map<number, number>(); private free: number[][] = TRAFFIC.map(() => [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]); private cands: Ped[] = []; private t = 0;
-  constructor(public town: Town) { const S = this.group as unknown as Scene; this.traffic = new TrafficView(S, 12); this.crowd = new Crowd(S, PEOPLE); this.far = [farCar, farVan].map((b, i) => { const g = new TB(ATL); b(g); return this.mk('far' + i, g.geom(), 40, i === 9); }); this.group.name = 'town'; }
+  constructor(public town: Town) { const S = this.group as unknown as Scene; this.traffic = new TrafficView(S, 20); this.crowd = new Crowd(S, PEOPLE); this.far = [farCar, farVan].map((b, i) => { const g = new TB(ATL); b(g); return this.mk('far' + i, g.geom(), 40, i === 9); }); this.group.name = 'town'; }
   private mk(name: string, geo: BufferGeometry, max: number, shadow = true) { geo.setAttribute('aTint', new InstancedBufferAttribute(new Float32Array(max * 3).fill(1), 3).setUsage(DynamicDrawUsage)); const m = new InstancedMesh(geo, this.mat, max); m.instanceMatrix.setUsage(DynamicDrawUsage); m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true; m.count = 0; m.visible = false; m.name = 'town:' + name; this.group.add(m); return new Pool(m, max); }
   /** meshes are built the first time a kind turns up */
   private pool(k: string) { let p = this.pools.get(k); if (!p && ITEMS[k]) { p = this.mk(k, townItemGeometry(k), CAP[k] ?? 6); this.pools.set(k, p); } return p; }
   private put(k: string, x: number, y: number, z: number, rx: number, ry: number, rz: number, s: number, col = 0xffffff, sx = s) { this.pool(k)?.put(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, s, s)), col); }
+  private folk = 24; private near = 58; private see = 74;
+  /** metres at which people and proper cars appear */
+  setDetail(m: number) { this.see = m * 1.06; this.near = m * .83; this.folk = Math.round(Math.min(PEOPLE, m * .34)); }
   update(dt: number, cam: Camera, _night: number) {
     this.t += dt; const T = this.town; cam.getWorldPosition(CP); cam.getWorldDirection(CF);
     // cars: detail near the camera, with a little hysteresis so nothing flickers between the two
     for (const [id, sl] of this.det) if (!T.cars.some(c => c.id === id)) { this.traffic.hide(sl >> 8, sl & 255); this.free[sl >> 8].push(sl & 255); this.det.delete(id); }
-    for (const c of T.cars) { const dx = c.x - CP.x, dy = c.y - CP.y, dz = c.z - CP.z, d = Math.hypot(dx, dy, dz), had = this.det.get(c.id), big = c.hz > 3.4 ? 14 : 0; const behind = dx * CF.x + dy * CF.y + dz * CF.z < -9; const near = d < NEAR + big + (had !== undefined ? 7 : 0) && !behind; this.car(c, near, had); }
+    for (const c of T.cars) { const dx = c.x - CP.x, dy = c.y - CP.y, dz = c.z - CP.z, d = Math.hypot(dx, dy, dz), had = this.det.get(c.id), big = c.hz > 3.4 ? 14 : 0; const behind = dx * CF.x + dy * CF.y + dz * CF.z < -9; const near = d < this.near + big + (had !== undefined ? 7 : 0) && !behind; this.car(c, near, had); }
     this.traffic.commit(); for (const f of this.far) f.done(); this.people(dt); this.items(); for (const p of this.pools.values()) p.done();
   }
   private car(c: TownCar, near: boolean, had: number | undefined) {
@@ -93,7 +96,7 @@ export class TownView {
   }
   /** nearest two dozen people get a body; those in an event come first; a person keeps their body (and clothes) until out of range */
   private people(_dt: number) {
-    const L = this.cands, T = this.town; L.length = 0; for (const p of T.peds) { const dx = p.x - CP.x, dy = p.y - CP.y, dz = p.z - CP.z, d = Math.hypot(dx, dy, dz), f = dx * CF.x + dy * CF.y + dz * CF.z; if (p.dead || d > SEE || (f < -4 && d > 7)) continue; (p as any)._d = d - (p.ev ? 25 : 0) - (this.slots.has(p.id) ? 6 : 0) + (f < 0 ? 40 : 0); L.push(p); } L.sort((a, b) => (a as any)._d - (b as any)._d); if (L.length > PEOPLE) L.length = PEOPLE; const keep = new Set(L); for (let i = 0; i < PEOPLE; i++) { const p = this.used[i]; if (p && !keep.has(p)) { this.used[i] = null; this.slots.delete(p.id); this.crowd.hide(i); } }
+    const L = this.cands, T = this.town; L.length = 0; for (const p of T.peds) { const dx = p.x - CP.x, dy = p.y - CP.y, dz = p.z - CP.z, d = Math.hypot(dx, dy, dz), f = dx * CF.x + dy * CF.y + dz * CF.z; if (p.dead || d > this.see || (f < -4 && d > 7)) continue; (p as any)._d = d - (p.ev ? 25 : 0) - (this.slots.has(p.id) ? 6 : 0) + (f < 0 ? 40 : 0); L.push(p); } L.sort((a, b) => (a as any)._d - (b as any)._d); if (L.length > this.folk) L.length = this.folk; const keep = new Set(L); for (let i = 0; i < PEOPLE; i++) { const p = this.used[i]; if (p && !keep.has(p)) { this.used[i] = null; this.slots.delete(p.id); this.crowd.hide(i); } }
     const rain = T.rain > .25; for (const p of L) { let s = this.slots.get(p.id); if (s === undefined) { s = -1; for (let i = 0; i < PEOPLE; i++) if (!this.used[i]) { if (this.crowd.outfit(i) === p.outfit) { s = i; break; } if (s < 0) s = i; } if (s < 0) continue; this.used[s] = p; this.slots.set(p.id, s); } this.crowd.set(s, p.x, p.y, p.z, p.yaw, p.anim, p.phase, p.look); if (rain && p.umb && p.mode !== 'dive' && p.mode !== 'sit') { const c = Math.cos(p.yaw), q = Math.sin(p.yaw), h = this.crowd.height(s) / 1.56; this.put('umbrella', p.x + c * .2 - q * .06, p.y + (h - 1) * 1.5 + .06, p.z - q * .2 - c * .06, .1, p.yaw, -.12, 1, BROLLY[p.id % BROLLY.length]); } } this.crowd.commit();
   }
   private items() {
