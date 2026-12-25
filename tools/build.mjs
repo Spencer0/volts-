@@ -14,6 +14,6 @@ export async function build(entry = 'src/main.ts', out = 'dist/index.html') {
 }
 if (import.meta.filename === process.argv[1]) {
   const e = process.argv.find(a => a.startsWith('--entry='))?.slice(8), o = process.argv.find(a => a.startsWith('--out='))?.slice(6);
-  const n = await build(e, o); if (!e && !o && !dev) fs.copyFileSync(path.join(root, 'dist/index.html'), path.join(root, 'index.html')); /* GitHub Pages serves the root */ console.log('built', (n / 1e6).toFixed(2) + ' MB');
+  const n = await build(e, o); console.log('built', (n / 1e6).toFixed(2) + ' MB');
   if (serve) http.createServer(async (q, s) => { if (q.url === '/' || q.url.startsWith('/index')) { try { await build(e, o); } catch (x) { console.error(x.message); } } const f = path.join(root, 'dist', q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': f.endsWith('html') ? 'text/html' : 'application/octet-stream' }); s.end(fs.readFileSync(f)); }).listen(5173, () => console.log('http://localhost:5173'));
 }
