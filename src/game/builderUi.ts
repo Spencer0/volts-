@@ -1,4 +1,5 @@
 /** What the workshop prints: parts bin, inspection form, mechanic's note, tool row, action buttons, paint tin. */
+import { onStyle } from '../core/style';
 import { el, html, esc, UI } from './ui';
 import { Builder } from './builder';
 import { PARTS, PART, PartDef, FAMILIES, MATS, MAT, CELL } from '../sim/parts';
@@ -9,11 +10,11 @@ import { clamp } from '../core/math';
 import type { Gfx } from '../render/gfx';
 /** part pictures, drawn a couple per frame so nothing hitches */
 export class Icons {
-  private m = new Map<string, HTMLCanvasElement>(); private q: { k: string; id: string; mat?: string; out: HTMLCanvasElement[] }[] = []; constructor(public gfx: Gfx) { }
-  part(id: string, mat?: string): HTMLCanvasElement { const c = el('canvas'); c.width = 208; c.height = 154; const k = id + (mat ?? ''); const have = this.m.get(k); if (have) c.getContext('2d')!.drawImage(have, 0, 0, 208, 154); else { const e = this.q.find(q => q.k === k); if (e) e.out.push(c); else this.q.push({ k, id, mat, out: [c] }); } return c; }
+  private m = new Map<string, HTMLCanvasElement>(); private q: { k: string; id: string; mat?: string; out: HTMLCanvasElement[] }[] = []; constructor(public gfx: Gfx) { onStyle('wheels', () => { for (const k of this.m.keys()) if (PART[k]?.wheel) this.m.delete(k); for (const [c, id] of this.wh) if (c.isConnected) { const e = this.q.find(q => q.k === id); if (e) e.out.push(c); else this.q.push({ k: id, id, out: [c] }); } else this.wh.delete(c); }); } /** wheel pictures on screen, redrawn when the wheel style changes */ private wh = new Map<HTMLCanvasElement, string>();
+  part(id: string, mat?: string): HTMLCanvasElement { const c = el('canvas'); c.width = 208; c.height = 154; const k = id + (mat ?? ''); if (PART[id]?.wheel) { if (this.wh.size > 60) for (const q of this.wh.keys()) if (!q.isConnected) this.wh.delete(q); this.wh.set(c, id); } const have = this.m.get(k); if (have) c.getContext('2d')!.drawImage(have, 0, 0, 208, 154); else { const e = this.q.find(q => q.k === k); if (e) e.out.push(c); else this.q.push({ k, id, mat, out: [c] }); } return c; }
   /** a picture of a whole design, also queued */
   design(d: Design): HTMLCanvasElement { const c = el('canvas'); c.width = 324; c.height = 240; this.dq.push({ d, c }); return c; } private dq: { d: Design; c: HTMLCanvasElement }[] = [];
-  tick(n = 2) { while (n-- > 0) { const e = this.q.shift(); if (e) { const D = PART[e.id]; const t = thumbnail(this.gfx.r, { name: '', parts: [{ id: e.id, p: [8, 0, 13], o: 0, m: D.mats ? e.mat ?? 'ply' : undefined }] }, 77); this.m.set(e.k, t); for (const c of e.out) c.getContext('2d')!.drawImage(t, 0, 0, 208, 154); continue; } const d = this.dq.shift(); if (d) { if (d.d.parts.length) { const t = thumbnail(this.gfx.r, d.d, 120); const g = d.c.getContext('2d')!; g.drawImage(t, 0, 0, d.c.width, d.c.height); } return; } return; } }
+  tick(n = 2) { while (n-- > 0) { const e = this.q.shift(); if (e) { const D = PART[e.id]; const t = thumbnail(this.gfx.r, { name: '', parts: [{ id: e.id, p: [8, 0, 13], o: 0, m: D.mats ? e.mat ?? 'ply' : undefined }] }, 77); this.m.set(e.k, t); for (const c of e.out) { const x = c.getContext('2d')!; x.clearRect(0, 0, 208, 154); x.drawImage(t, 0, 0, 208, 154); } continue; } const d = this.dq.shift(); if (d) { if (d.d.parts.length) { const t = thumbnail(this.gfx.r, d.d, 120); const g = d.c.getContext('2d')!; g.drawImage(t, 0, 0, d.c.width, d.c.height); } return; } return; } }
   get busy() { return this.q.length + this.dq.length; }
 }
 const kmh = (v: number) => v * 3.6;

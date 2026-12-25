@@ -10,6 +10,7 @@ import { PART, CELL, PartDef } from '../sim/parts';
 import { Design, Placed, centre, PALETTE } from '../sim/design';
 import { Vehicle, PartRt, RIDE } from '../sim/vehicle';
 import { Character, CharId } from './characters';
+import { onStyle } from '../core/style';
 
 const HEAD = `attribute float bone;uniform highp sampler2D uBones;varying vec4 vSt;vec4 Rx,Ry,Rz;`;
 const NORM = `{int b=int(bone+.5);ivec2 u=ivec2((b%64)*4,b/64);Rx=texelFetch(uBones,u,0);Ry=texelFetch(uBones,u+ivec2(1,0),0);Rz=texelFetch(uBones,u+ivec2(2,0),0);vSt=texelFetch(uBones,u+ivec2(3,0),0);objectNormal=normalize(vec3(dot(Rx.xyz,objectNormal),dot(Ry.xyz,objectNormal),dot(Rz.xyz,objectNormal)));}`;
@@ -30,7 +31,7 @@ export const PATS = ['', 'pat_stripes', 'pat_dots', 'pat_flames', 'pat_checks', 
 
 interface Baked { pos: Float32Array; nor: Int8Array; col: Uint8Array; ix: Uint32Array }
 interface Piece { solid: Baked | null; glass: Baked | null; nodes: { n: AnimNode; solid: Baked | null; glass: Baked | null }[]; fx: NonNullable<PartMesh['fx']>; tris: number }
-const cache = new Map<string, Piece>(); const q0 = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), m0 = new T.Matrix4(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), kc = new T.Color();
+const cache = new Map<string, Piece>(); onStyle('wheels', () => { for (const k of cache.keys()) if (PART[k.split('|')[0]].wheel) cache.delete(k); }); const q0 = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), m0 = new T.Matrix4(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), kc = new T.Color();
 function bake(g: GB, q: T.Quaternion | null, paint: number, x = 0, y = 0, z = 0): Baked | null {
   if (!g.ix.length) return null; const n = g.p.length / 3; const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), col = new Uint8Array(n * 4); let pr = 0, pg = 0, pb = 0; if (paint) { pr = (paint >> 16 & 255); pg = paint >> 8 & 255; pb = paint & 255; }
   for (let i = 0; i < n; i++) { v0.set(g.p[i * 3] - x, g.p[i * 3 + 1] - y, g.p[i * 3 + 2] - z); v1.set(g.n[i * 3], g.n[i * 3 + 1], g.n[i * 3 + 2]); if (q) { v0.applyQuaternion(q); v1.applyQuaternion(q); } pos[i * 3] = v0.x; pos[i * 3 + 1] = v0.y; pos[i * 3 + 2] = v0.z; nor[i * 4] = v1.x * 127; nor[i * 4 + 1] = v1.y * 127; nor[i * 4 + 2] = v1.z * 127; const k = i * 4, code = Math.round(g.c[k + 3]); if (paint && code === M.PAINT) { col[k] = pr; col[k + 1] = pg; col[k + 2] = pb; } else { col[k] = g.c[k]; col[k + 1] = g.c[k + 1]; col[k + 2] = g.c[k + 2]; } col[k + 3] = (code === M.PAINT2 ? M.PAINT2 : code) * 16; }
@@ -50,11 +51,14 @@ export class VehicleView {
     this.ghost = !!opt.ghost; this.U = { uBones: { value: null }, uPat: { value: 0 }, uPatC: { value: new T.Color(1, 1, 1) }, uGhost: { value: opt.ghost ? .55 : 0 }, uGhostC: { value: new T.Color(.3, 1, .4) }, uGhostMix: { value: .6 }, uXray: { value: 0 }, uHeatM: { value: 0 } };
     const fh = 'uniform float uPat,uGhost,uGhostMix,uXray,uHeatM;uniform vec3 uPatC,uGhostC;varying vec4 vSt;'; const mk = (tr: boolean) => { const m = uber({ sway: false, detail: .5, key: 'veh' + (tr ? 't' : ''), transparent: tr, depthWrite: !tr || !!opt.ghost, vertexHead: HEAD, normalBody: NORM, vertexBody: BODY, fragBody: FRAG, uniforms: this.U }); const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + fh); }; return m; };
     this.mat = mk(!!opt.ghost); this.gmat = mk(true); const dm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); dm.onBeforeCompile = s => { s.uniforms.uBones = this.U.uBones; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <begin_vertex>', `#include <begin_vertex>\nvec3 objectNormal=vec3(0.,1.,0.);${NORM}${BODY}`); }; dm.customProgramCacheKey = () => 'vehdepth'; this.depth = dm;
-    this.build(d); if (opt.driver !== null && v) { this.driver = new Character(opt.driver ?? 'player'); this.driver.wheel = false; this.driver.helm = this.helm(v.root); this.group.add(this.driver.group); this.seatOf.set(this.driver, v.root); }
+    this.off = onStyle('wheels', () => this.rewheel()); this.build(d); if (opt.driver !== null && v) { this.driver = new Character(opt.driver ?? 'player'); this.driver.wheel = false; this.driver.helm = this.helm(v.root); this.group.add(this.driver.group); this.seatOf.set(this.driver, v.root); }
     if (v && opt.pax) { const seats: PartRt[] = []; for (const p of v.parts) for (let i = 0; i < (p.d.seat?.pax ?? 0); i++) seats.push(p); opt.pax.forEach((id, i) => { if (!seats[i]) return; const c = new Character(id); c.wheel = false; this.pax.push(c); this.group.add(c.group); this.seatOf.set(c, seats[i]); }); }
   }
   /** the seat's own steering wheel, seen from the driver's hips */
   private helm(p: PartRt) { const w = partMesh(p.d.id, 'ply').nodes.find(n => n.name === 'wheel' && n.anim === 'steer'); if (!w) return null; let r = 0; for (let i = 0; i < w.g.p.length; i += 3) r = Math.max(r, w.g.p[i]); return { p: new T.Vector3(...w.pivot).sub(v0.set(0, SEATY[p.d.id] ?? -.12, SEATZ[p.d.id] ?? .08)), r: r - .026, tilt: Math.asin(w.axis[1]) }; }
+  private off: () => void;
+  /** new wheel style: same bones, new shapes. The pose is kept, so it also works while the game is paused */
+  private rewheel() { if (!this.design.parts.some(q => PART[q.id].wheel)) return; const d = this.data.slice(), a = this.nodes.map(n => n.ang); this.build(this.design); if (d.length === this.data.length && a.length === this.nodes.length) { this.data.set(d); this.nodes.forEach((n, i) => n.ang = a[i]); this.tex.needsUpdate = true; }  }
   /** (re)assemble the mesh for a design. Fast enough to do on every placement. */
   build(d: Design) {
     this.design = d; this.pieces = d.parts.map(piece); this.cen = d.parts.map(q => centre(q)); this.nodes = []; const n = d.parts.length; let bones = n; const sol: [Baked, number, T.Vector3 | null][] = [], gls: typeof sol = []; this.tris = 0;
@@ -116,7 +120,7 @@ export class VehicleView {
   hideFolk = false; private lv = new T.Vector3(); private acc = new T.Vector3(); fear = 0; joy = 0;
   /** world position and direction of a part's effect points */
   fxAt(i: number, kind: string, out: { p: T.Vector3; d: T.Vector3 }[]) { const p = this.v!.parts[i]; const F = this.pieces[i].fx; let n = 0; for (const f of F) if (f.kind === kind) { const o = out[n] ?? (out[n] = { p: new T.Vector3(), d: new T.Vector3() }); this.v!.wp(p, v0.fromArray(f.p).applyQuaternion(ORI[p.q.o]).add(p.c), o.p); this.v!.wd(p, v0.fromArray(f.d).applyQuaternion(ORI[p.q.o]), o.d); n++; } return n; }
-  dispose() { disposeTrims(this.trim); this.group.removeFromParent(); this.solid.geometry.dispose(); this.glass?.geometry.dispose(); this.tex.dispose(); this.mat.dispose(); this.gmat.dispose(); this.depth.dispose(); this.driver?.dispose(); this.pax.forEach(c => c.dispose()); }
+  dispose() { this.off(); disposeTrims(this.trim); this.group.removeFromParent(); this.solid.geometry.dispose(); this.glass?.geometry.dispose(); this.tex.dispose(); this.mat.dispose(); this.gmat.dispose(); this.depth.dispose(); this.driver?.dispose(); this.pax.forEach(c => c.dispose()); }
 }
 const GM: T.Matrix4[] = []; /** how far the moving side of a sliding joint has come out, measured rather than assumed */
 function travel(v: Vehicle, p: PartRt) { const a = v.grp[p.g], b = v.grp[p.jg]; if (!b || b.dead || b.chunk !== a.chunk) return 0; TA.copy(p.c).applyQuaternion(b.q).add(b.p); TB.copy(p.c).applyQuaternion(a.q).add(a.p); return TA.sub(TB).length(); }
