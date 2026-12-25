@@ -28,7 +28,7 @@ A mouse and keyboard, or any standard gamepad. Everything can be remapped in Set
 | Horn, look behind, camera | H, V, C | D-pad left |
 | Workshop, map, radio, photo | B, M, N, P | View opens the map, Menu has the rest |
 
-In the workshop, E raises the vehicle and Q lowers it, so that you can build underneath: point at the floor below it.
+In the workshop, E raises the vehicle and Q lowers it, so that you can build underneath: point at the floor below it. R turns the part you are holding and T tips it over.
 
 The settings screen always shows the real current bindings.
 
