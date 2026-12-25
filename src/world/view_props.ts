@@ -4,6 +4,7 @@ import { M } from '../render/kit';
 import type { World } from './layout_core';
 import { WB, SIGNM, WINDOW, worldMat, shadeHex } from './view_core';
 import type { SignAtlas } from './view_signs';
+import { PROPS_DENSE } from './view_props_dense';
 const PI = Math.PI, H = PI / 2;
 const CAR = [0xd8432e, 0x2f8fd0, 0xf0b430, 0x46a868, 0xf3ead2, 0x8a5ab0, 0xe87a3a, 0x3fb8b0, 0x5a6478, 0xe88ab0];
 type F = (g: WB, v: number, a: SignAtlas) => void;
@@ -58,6 +59,7 @@ const P: Record<string, [number, F]> = {
   gravecar: [9, (g, v, a) => { g.col(0xb8b2a8, M.MATTE).bb(1.0, .95, .22, 0, 0, 0, .05).in(0, .93, 0, H, 0, 0, q => q.lathe([[0, -.11], [.5, -.11], [.5, .11], [0, .11]], 14)); g.sign(a.uv['gr' + v], 0, .3, .88, .74, -.115, false); g.col(0x9a948a).bx(1.2, .1, .5, 0, 0, 0); g.col(0x5a5868, M.RUBBER).torus(.16, .06, .38, .12, -.24, 'z', 10, 6); }],
   ribbon: [1, g => { g.col(0xd8a83a, M.METAL).cyl(.06, 1.05, -2.1, .52, 0, 'y', 8).cyl(.06, 1.05, 2.1, .52, 0, 'y', 8).cyl(.2, .06, -2.1, .03, 0, 'y', 10).cyl(.2, .06, 2.1, .03, 0, 'y', 10).sphere(.1, -2.1, 1.08, 0, 1, 1, 1, 8, 6).sphere(.1, 2.1, 1.08, 0, 1, 1, 1, 8, 6); g.col(0xe0322a, M.CLOTH); for (let i = 0; i < 10; i++) { const t = (i + .5) / 10, y = .86 - Math.sin(t * PI) * .28; g.bx(.43, .24, .03, -2.1 + 4.2 * t, y - .12, 0, 1, true); } g.sphere(.2, -.2, .58, -.06, 1.2, .8, .5, 8, 6).sphere(.2, .2, .58, -.06, 1.2, .8, .5, 8, 6); }],
 };
+Object.assign(P, PROPS_DENSE);
 const FARR: Record<string, number> = { lamp: 260, billboard: 330, oldcar: 230, phonebox: 170, stall: 190, vending: 150, portaloo: 170, goal: 220, buoy: 240, sapling: 170, hedge: 170, fence: 140, roadsign: 160, hay: 150, planter: 130, melons: 120, pin: 200, barrier: 130 };
 export class PropView {
   mesh: T.BatchedMesh; mat: T.Material; private slot: Int32Array; private freeS: number[] = []; private geo: number[]; private pos: Float32Array; private q: Float32Array; private hid: Uint8Array; private rad: Float32Array; private cellOf: Int32Array; private cells: number[][] = []; private cur = 0; private mm = new T.Matrix4(); private vp = new T.Vector3(); private vq = new T.Quaternion(); private vs = new T.Vector3(1, 1, 1); private C = 48; private n = 50; private cap = 6500; active = 0;

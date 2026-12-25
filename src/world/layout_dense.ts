@@ -1,0 +1,38 @@
+/** The dense layer: some two hundred hand-designed places set into the gaps of the map after everything else is built, so nothing that was there moves.
+ *  A place may stand where the filler put a dull house; that house, its garden and its trees are then taken away again. Positions come from dense_sites.ts. */
+import { Builder, Sight, Bit, World } from './layout_core';
+import { loc } from './layout_town';
+import { Surf } from './types';
+import { SIGNS } from './signs';
+import { SolidPen, Folk, Place, Sign } from './dense_pen';
+import { PLACES } from './dense_places';
+import { SITES } from './dense_sites';
+import { DENSE_PROPS } from './dense_props';
+export interface Was { items: number; boxes: number; cyls: number; props: number; paints: number; occ: Uint8Array }
+interface Lot { x: number; z: number; yaw: number; w: number; d: number }
+/** do two turned rectangles overlap? */
+export function overlap(a: Lot, b: Lot, grow = 0) { for (const [p, q] of [[a, b], [b, a]]) for (const k of [0, 1]) { const c = Math.cos(p.yaw), s = Math.sin(p.yaw), ax = k ? [s, c] : [c, -s]; const h = (r: Lot) => { const c = Math.cos(r.yaw), s = Math.sin(r.yaw); return Math.abs((c * ax[0] - s * ax[1])) * r.w / 2 + Math.abs((s * ax[0] + c * ax[1])) * r.d / 2; }; if (Math.abs((b.x - a.x) * ax[0] + (b.z - a.z) * ax[1]) > h(p) + h(q) + grow) return false; } return true; }
+export const inside = (l: Lot, x: number, z: number, m = 0) => { const c = Math.cos(l.yaw), s = Math.sin(l.yaw), dx = x - l.x, dz = z - l.z; return Math.abs(dx * c - dz * s) < l.w / 2 + m && Math.abs(dx * s + dz * c) < l.d / 2 + m; };
+export function dense(b: Builder, was: Was): Pick<World, 'sights' | 'bits' | 'folk' | 'panels'> {
+  for (const t of DENSE_PROPS) b.type(t); const panels: World['panels'] = []; const sights: Sight[] = [], bits: Bit[] = [], folk: Folk[] = []; const lots = PLACES.filter(p => SITES[p.id]).map(p => { const [x, z, yaw] = SITES[p.id]; return { p, x, z, yaw, w: p.w, d: p.d }; });
+  // ---- make room
+  const gone: Lot[] = []; const near = (x: number, z: number, r: number) => lots.filter(l => Math.hypot(l.x - x, l.z - z) < r + Math.hypot(l.w, l.d) / 2); b.items = b.items.filter((it, i) => { if (i < was.items || it.k === 'hedgewall') return true; const L = near(it.x, it.z, Math.hypot(it.w, it.d) / 2 + 2); if (!L.length) return true; const t = it.k === 'tree'; if (!L.some(l => t ? inside(l, it.x, it.z, 1.4) : overlap(l, it, .4))) return true; if (!t) gone.push({ x: it.x, z: it.z, yaw: it.yaw, w: it.w, d: it.d }); return false; });
+  const plot = gone.filter(g => g.w > 6).map(g => { const [x, z] = loc(g, 0, -4); return { ...g, x, z, w: g.w + 4, d: g.d + 9 }; }); const clear = (x: number, z: number, m = .5) => lots.some(l => inside(l, x, z, m)) || gone.some(g => inside(g, x, z, .3));
+  const keep: number[] = []; const map = new Map<number, number>(); b.props.forEach((p, i) => { const lamp = b.propTypes[p.t].id === 'lamp'; if (i >= was.props && !(p as any).sign && (clear(p.x, p.z, lamp ? -.2 : .6) || !lamp && plot.some(g => inside(g, p.x, p.z)))) return; map.set(i, keep.length); keep.push(i); }); b.props = keep.map(i => b.props[i]); b.lampProp = b.lampProp.filter(i => map.has(i)).map(i => map.get(i)!); b.lamps = b.lamps.filter(l => { const p = (l as any).prop; if (p === undefined) return true; if (!map.has(p)) return false; (l as any).prop = map.get(p); return true; });
+  b.paints = b.paints.filter((p, i) => i < was.paints || !(clear(p.x, p.z) || plot.some(g => inside(g, p.x, p.z))));
+  b.late.push(() => { b.boxes = b.boxes.filter((q, i) => i < was.boxes || Math.max(q.hx, q.hz) > 60 || !clear(q.x, q.z)); b.cyls = b.cyls.filter((q, i) => i < was.cyls || !clear(q.x, q.z, .5 + q.r)); });
+  // ---- build
+  for (const { p, x, z, yaw } of lots) { const f = { x, z, yaw }; if (p.set === 'perch') { const top = ledge(b, f, p.w, p.d); b.reserve(x, z, yaw, p.w, p.d, 2); b.late.push(() => raise(b, p, x, top, z, yaw, sights, bits, folk, panels)); continue; } const a = loc(f, 0, -p.d / 2), y = (b.hAt(x, z) + b.hAt(a[0], a[1])) / 2; b.pad(x, z, yaw, p.w + 1, p.d + 1, y, 7); b.reserve(x, z, yaw, p.w + 1, p.d + 1, 2); b.late.push(() => raise(b, p, x, b.hAt(x, z), z, yaw, sights, bits, folk, panels)); }
+  return { sights, bits, folk, panels };
+}
+/** the height of a perch: a hand above its highest corner */
+export const ledge = (b: Builder, f: { x: number; z: number; yaw: number }, w: number, d: number) => { let m = -1e9; for (const u of [-.5, 0, .5]) for (const v of [-.5, 0, .5]) { const q = loc(f, u * w, v * d); m = Math.max(m, b.hAt(q[0], q[1])); } return m + .12; };
+function raise(b: Builder, p: Place, x: number, y: number, z: number, yaw: number, sights: Sight[], bits: Bit[], folk: Folk[], panels: World['panels']) {
+  let n = 0; const S = new SolidPen({
+    sign: (s, w, h) => { const id = `z_${p.id}_${n++}`; if (!SIGNS.some(q => q.id === id)) SIGNS.push({ id, ...s } as Sign); used.push(id); panels.push({ id, w, h }); }, prop: (id, X, Z, Y, dy, v) => { b.prop(id, X, Z, Y, dy, v); }, folk: q => { folk.push(q); },
+    ramp: (name, X, Z, Y, w, len, h, yy, o) => { b.ramp(X, Z, Y, w, len, h, name, { ...o, y: yy }); }, floor: (X, Z, Y, w, d, surf, col) => b.area(X, Z, Y, w, d, surf, col)
+  }, x, y, z, yaw); const used: string[] = []; S.seed = seedOf(p.id); p.draw(S); for (const q of S.boxes) b.boxes.push(q); for (const q of S.cyls) b.cyls.push(q); for (const m of S.meshes) b.meshes.push({ ...m, look: 'none' });
+  b.items.push({ k: 'place', x, y, z, yaw, w: p.w, h: S.top, d: p.d, c: 0, s: S.seed, o: { id: p.id, signs: used } }); sights.push({ k: p.id, x, z, h: S.top, r: Math.max(p.w, p.d) / 2 }); if (p.act) bits.push({ ...p.act, id: p.id, x, y, z, yaw, w: p.w, d: p.d });
+}
+export const seedOf = (id: string) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973; return h; };
+void Surf;

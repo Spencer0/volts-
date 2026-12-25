@@ -6,10 +6,11 @@ import { Kit, Ctx, look, face, gable, hip, pick, signDims, PI } from './view_kit
 import { ROOFS } from './roofs';
 import { TOWN } from './view_kit_town';
 import { LAND } from './view_kit_land';
-export type { Ctx }; export const KIT: Record<string, Kit> = { ...TOWN, ...LAND };
+import { DENSE, DENSE_FAR } from './view_kit_dense';
+export type { Ctx }; export const KIT: Record<string, Kit> = { ...TOWN, ...LAND, ...DENSE };
 const none: Kit = () => { };
 /** Landmarks keep their real model at any distance; clutter disappears; the rest become boxes with roofs and window stripes. */
-export const FAR: Record<string, Kit> = {}; for (const k of ['colossal', 'watertower', 'bigcup', 'crane', 'tower', 'spire', 'mountfalls', 'lighthouse', 'monorail', 'statue', 'giantchair', 'mastradio', 'cinema', 'turbine', 'townhall', 'clocktower', 'church', 'hangar', 'toll', 'fallsgate', 'droptower', 'flume', 'stormcloud', 'tank', 'clubhouse', 'radar']) FAR[k] = KIT[k];
+export const FAR: Record<string, Kit> = { ...DENSE_FAR }; for (const k of ['colossal', 'watertower', 'bigcup', 'crane', 'tower', 'spire', 'mountfalls', 'lighthouse', 'monorail', 'statue', 'giantchair', 'mastradio', 'cinema', 'turbine', 'townhall', 'clocktower', 'church', 'hangar', 'toll', 'fallsgate', 'droptower', 'flume', 'stormcloud', 'tank', 'clubhouse', 'radar']) FAR[k] = KIT[k];
 for (const k of ['shelf', 'checkout', 'tankdeco', 'target', 'crashwall', 'manholes', 'railing', 'washing', 'weighbridge', 'runway', 'boatramp', 'plug', 'jukebar', 'underpass', 'wreckbus', 'wreckplane', 'wreckcar', 'icetruck', 'melonrows', 'scarecrow', 'pitch', 'trolleyshed', 'garden', 'hearse', 'lemonade', 'stairs', 'windsock', 'fountain', 'gazebo', 'crateshelf', 'stage', 'tractor', 'digger', 'bbposts', 'rooftop', 'yardpaint', 'island', 'gardenshed', 'trampoline', 'paddling', 'splash']) FAR[k] = none;
 const cube = (c: number, m: number = M.MATTE): Kit => (g, it) => { g.col(c, m).bx(it.w, it.h, it.d, 0, 0, 0); };
 Object.assign(FAR, {

@@ -1,0 +1,5 @@
+/** Loose things that arrived with the dense layer. y of a placed prop is the centre of its box, as in layout_props.ts */
+import type { PropType } from './types';
+export const DENSE_PROPS: PropType[] = [
+  { id: 'fridge', hx: .46, hy: .97, hz: .42, mass: 70, sound: 'metal', steel: true, pay: 6 }, { id: 'toilet', hx: .27, hy: .45, hz: .36, mass: 32, sound: 'stone', breaks: 6, pay: 6 }, { id: 'pumpkin', hx: .36, hy: .3, hz: .36, mass: 9, sound: 'soft', breaks: 3, pay: 2 }, { id: 'duck', hx: .5, hy: .65, hz: .62, mass: 4, sound: 'plastic', float: 5, bounce: .6, pay: 3 }, { id: 'piano', hx: .76, hy: .7, hz: .42, mass: 210, sound: 'wood', breaks: 9, pay: 30 },
+  { id: 'roll', hx: .66, hy: .8, hz: .8, mass: 60, sound: 'soft', pay: 2 }, { id: 'cheese', hx: .45, hy: .16, hz: .45, mass: 14, sound: 'soft', round: 'cyl', pay: 3 }, { id: 'mannequin', hx: .26, hy: .92, hz: .22, mass: 9, sound: 'plastic', pay: 3 }, { id: 'easel', hx: .42, hy: .72, hz: .3, mass: 5, sound: 'wood', breaks: 4, pay: 3 }, { id: 'books', hx: .33, hy: .45, hz: .26, mass: 12, sound: 'soft', pay: 1 }];

@@ -2,6 +2,10 @@
 import { Vector3, Quaternion, Euler } from 'three';
 import { HALF, Surf, Layout, District, ColBox, ColMesh, ColCyl, Prop, PropType, Spot, Pool, RoadNode, RoadEdge, Lamp, Ramp, CrateSpot } from './types';
 import { Rng, clamp, lerp, smooth, noise2, fbm } from '../core/math';
+import type { Act, Folk } from './dense_pen';
+export interface Sight { k: string; x: number; z: number; h: number; r: number }
+/** an activity that starts when you drive into it. x,z = where, yaw = which way the lot faces */
+export interface Bit extends Act { id: string; x: number; y: number; z: number; yaw: number; w: number; d: number }
 /** height grid: 4 m cells, surface grid: 2 m cells */
 export const HALF_ = HALF; export const N = 601, CS = 2 * HALF / (N - 1), MS = 1200, SS = 2 * HALF / MS;
 /** One static thing for the view. Colliders for it are already in boxes/meshes/cyls. w,h,d = footprint; c = colour/variant; s = seed; t = sign id. rx/rz = lean about the base centre. */
@@ -19,6 +23,7 @@ export interface World extends Layout {
   /** per edge: barrier present flags per segment, left and right */
   barriers: Record<number, { L: Uint8Array; R: Uint8Array }>; bulbs: { n: number; r: number }[]; areas: { x: number; z: number; hx: number; hz: number; yaw: number; surf: Surf; col?: number }[];
   /** 1 where a ground road (or pavement) lies under the terrain sample: the view sinks these slightly under the road ribbons */ roadLock: Float32Array; lampProp: Int32Array; nodeIds: Record<string, number>;
+  /** the dense layer: things worth noticing, instant activities, and townspeople who are always up to something */ sights: Sight[]; bits: Bit[]; folk: Folk[]; /** sign panels drawn by the places themselves */ panels: { id: string; w: number; h: number }[];
 }
 export type Pt = [number, number] | [number, number, number] | string | { id: string; x: number; z: number; y?: number };
 export interface PathOpt { kind: RoadEdge['kind']; w: number; lanes: number; speed: number; name?: string; oneway?: boolean; closed?: boolean; lin?: boolean; bridge?: boolean }
