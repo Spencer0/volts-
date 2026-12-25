@@ -14,7 +14,9 @@ npm install
 npm run build
 ```
 
-Then open `dist/index.html`. A mouse and keyboard, or any standard gamepad. Everything can be remapped in Settings.
+Then open `dist/index.html`. The build also copies it to `index.html` in the root, which is what GitHub Pages serves from the `main` branch.
+
+A mouse and keyboard, or any standard gamepad. Everything can be remapped in Settings.
 
 | | Keyboard | Gamepad (Xbox names) |
 |---|---|---|
