@@ -1,6 +1,5 @@
 /** Where each dense place stands: x, z, yaw. Written by tools/site.ts, which keeps lots off roads, job lanes, landing strips and story places. */
 export const SITES: Record<string, [number, number, number]> = {
-  skydonut: [-155.7, -709.9, -1.4943],
   caravancircle: [94.7, 376.4, 0.8421],
   gnomepicket: [-783.8, 229.2, -1.5925],
   trolleymonument: [1092.5, -171.6, 1.1374],
@@ -124,7 +123,6 @@ export const SITES: Record<string, [number, number, number]> = {
   graveexcuses: [-209.4, 512, 1.7494],
   robotscrap: [869, -401.2, -0.449],
   counterprotest: [-877.9, 756.5, -0.8148],
-  skyduck: [196.5, -740.6, 3.0649],
   conecannon: [-58.2, -919.5, -0.6632],
   gnometreaty: [-573.8, -233.4, 1.4154],
   redtape: [-286.3, 665.6, 1.2361],
@@ -164,7 +162,6 @@ export const SITES: Record<string, [number, number, number]> = {
   skybath: [-276.4, -643.2, -1.9487],
   boatonroof: [773.9, 867.5, -1.7595],
   rocketbin: [601.3, -780.6, 0.1246],
-  skyclock: [154.6, -739.8, 1.7154],
   hedgemaze: [-640.2, 164.3, 1.0452],
   discountdinosaur: [533.6, 302.4, 1.1153],
   skyphone: [-88.9, -816.1, 0.907],
@@ -198,7 +195,6 @@ export const SITES: Record<string, [number, number, number]> = {
   topiaryzoo: [-906.4, 341.4, 1.3203],
   skyburger: [-87.5, -658.8, 2.4118],
   ribboncut: [-545.9, 951.2, 1.5708],
-  skyfish: [-264, -743.4, -0.8377],
   lumberqueue: [-916.5, 709.3, -1.0275],
   towedbank: [114, -162.6, 3.1294],
   copperthief: [764.5, -743.6, 1.6433],
@@ -236,7 +232,6 @@ export const SITES: Record<string, [number, number, number]> = {
   divingboard: [312.2, 374.1, -3.0033],
   dentistgiant: [-168, 295.7, 1.3863],
   soupqueue: [809.8, -1031.3, 1.0172],
-  skyshoe: [307.7, -755.5, 2.4799],
   lostgolfer: [-577.6, -329.4, -1.9664],
   manholegolf: [-299.5, -562.3, -1.73],
   bathmusicians: [-186, 932.6, -2.5589],
@@ -247,7 +242,6 @@ export const SITES: Record<string, [number, number, number]> = {
   scrapdragon: [718.2, -904.9, 1.0576],
   mayorbubble: [-752.1, 580, 3.0764],
   bookavalanche: [-543.7, 680.3, 1.4773],
-  skycow: [43.5, -740.8, -1.705],
   giantboots: [-221.4, 379.8, 0.7392],
   gnomeskip: [553.5, -448.1, -2.5341],
   cloudcatcher: [959.5, 540.6, -0.9289],
@@ -434,5 +428,14 @@ export const SITES: Record<string, [number, number, number]> = {
   witchhut: [435, -645, 0.0683],
   ditchjump: [990, 1020, 0.179],
   hedgehair: [-600, -1110, -2.3208],
-  milkfall: [885, 975, 1.3995]
+  milkfall: [885, 975, 1.3995],
+  skydonut: [198.3, -764.5, 3.0649],
+  skyduck: [-212.7, -761.3, 2.822],
+  skyclock: [253.5, -685.9, -0.6616],
+  skyfish: [134.9, -762.5, 1.8867],
+  skyshoe: [-154.4, -686.2, -1.2902],
+  philosopher: [-13.1, -747.8, -1.5708],
+  toastersinging: [320.9, -813.9, 2.2259],
+  skycow: [20.8, -763.7, -1.7689],
+  babybus: [628.4, -787, 0.1852]
 };
