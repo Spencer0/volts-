@@ -1,10 +1,10 @@
 /** The Style Lab: choose how the game looks and sounds, with the real game running behind the panel. */
-import type { Game } from './game'; import { el, html } from './ui'; import { STYLES, style, setStyle, picks, picksText, readPicks } from '../core/style';
+import type { Game } from './game'; import { el, html } from './ui'; import { STYLES, style, setStyle, chosen, picksText, readPicks } from '../core/style'; import { peopleStage } from '../render/characters_stage';
 /** kinds may add their own stage here: what the player looks at while choosing. Returned function tidies up. */
-export const STAGES: Record<string, (g: Game, box: HTMLElement) => (() => void) | void> = {};
+export const STAGES: Record<string, (g: Game, box: HTMLElement) => (() => void) | void> = { people: (_, box) => peopleStage(box) };
 export function openLab(g: Game, first = STYLES[0].id) {
   const e = el('div', 'screen lab'), card = html('card labcard', ''), kinds = el('div', 'labkinds'), list = el('div', 'lablist scroll'), hint = html('labhint', '', 'p'), stage = el('div', 'labstage'); let kind = first, off: (() => void) | undefined;
-  const save = () => { g.set.style = picks(); g.store.mark(); };
+  const save = () => { g.set.style = chosen(); g.store.mark(); };
   const shut = () => { off?.(); off = undefined; g.ui.close(e); save(); };
   const draw = (keep = false) => {
     const K = STYLES.find(s => s.id === kind)!; kinds.replaceChildren(...STYLES.map(s => { const b = html(s.id === kind ? 'on' : '', `${s.name}<small>${s.opts.length}</small>`, 'button'); b.setAttribute('data-tab', ''); b.onclick = () => { kind = s.id; g.ui.sfx('ui_click'); draw(); }; return b; })); hint.textContent = K.hint;

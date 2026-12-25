@@ -1,4 +1,4 @@
-import { openLab } from './lab';
+import { openLab } from './lab'; import { style } from '../core/style';
 /** Every sheet of paper in the game: title, pause, settings, the workshop's bays and blueprints, Mab's shop, the map, photographs. */
 import { Bench } from './bench';
 import * as T from 'three';
@@ -26,7 +26,7 @@ export class Screens {
   private faces = new Map<string, HTMLCanvasElement>(); private gsel = 0; private gcam = new T.Vector3(-250, 7, 132); private glook = new T.Vector3(-250, 6, 157); private cmp = false; private ph = { p: new T.Vector3(), yaw: 0, pitch: 0, fov: 55, ui: null as HTMLElement | null }; station = -1; private hintT = 0; private driveStep = 0; private builtT = 0; way: { x: number; z: number } | null = null; private lastSay: Record<string, number> = {}; private onceS = new Set<string>();
   constructor(public g: Game) { }
   get s() { return this.g.s; }
-  face(id: string, mood = 'neutral') { const k = id + mood; let c = this.faces.get(k); if (!c) { try { c = portrait(this.g.gfx.r, id as any, mood, 192); } catch { c = document.createElement('canvas'); } this.faces.set(k, c); } const o = document.createElement('canvas'); o.width = o.height = 192; o.getContext('2d')!.drawImage(c, 0, 0, 192, 192); return o; }
+  face(id: string, mood = 'neutral') { const k = style('people') + id + mood; let c = this.faces.get(k); if (!c) { try { c = portrait(this.g.gfx.r, id as any, mood, 192); } catch { c = document.createElement('canvas'); } this.faces.set(k, c); } const o = document.createElement('canvas'); o.width = o.height = 192; o.getContext('2d')!.drawImage(c, 0, 0, 192, 192); return o; }
   say(who: string, text: string, o: { mood?: string; now?: boolean; cb?: () => void } = {}) { const g = this.g; const known = NAMES_OF[who]; g.ui.say(who, text, { name: known ?? '', face: known && who !== 'radio' ? this.face(who, o.mood) : null, now: o.now, cb: () => { g.audio.voice(VOICES[who] ? who : 'ped', text, o.mood ?? ''); o.cb?.(); } }); }
   // ---------- title
   private btn(l: string, f: () => void, o: any = {}) { return this.g.ui.btn(l, f, o); }

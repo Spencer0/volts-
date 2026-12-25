@@ -1,9 +1,10 @@
-/** Pedestrians: five instanced bodies (five draw calls), posed entirely in the vertex shader. Outfits come from per-instance palettes and accessory switches. */
+/** Pedestrians: five instanced bodies (five draw calls), posed entirely in the vertex shader. Outfits come from per-instance palettes and accessory switches; heads follow the chosen cast style. */
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshDepthMaterial, Quaternion, Scene, Sphere, Vector3, RGBADepthPacking } from 'three';
 import { GB, M } from './kit';
 import { G, uber } from './material';
 import { Sk } from './characters_kit';
 import { hash2 } from '../core/math';
+import { onStyle, style } from '../core/style';
 export const CROWD_ANIM = { idle: 0, walk: 1, run: 2, dive: 3, sit: 4, wave: 5, cheer: 6, phone: 7 } as const;
 // limbs: 0 torso 1 head 2 upper arm L 3 forearm L 4 upper arm R 5 forearm R 6 thigh L 7 shin L 8 thigh R 9 shin R 11 dog 12/13 dog legs 14 walking frame 15 dog tail. Colour slots: 0 own colour 1 top 2 bottom 3 skin 4 hair 5 accent
 const HIP = .62, KNEE = .33, CH = .66, NECK = 1.1, SH = 1.04, UP = .2;
@@ -18,6 +19,24 @@ class CB extends GB {
 }
 (CB.prototype as any).loft = Sk.prototype.loft; (CB.prototype as any).blob = Sk.prototype.blob;
 interface Shape { sw: number; w: number; d: number; belly: number; skirt: number; short: boolean; sleeve: number; arm: number; leg: number; hw: number; hh: number; coat: number }
+/** which cast style the crowd is built for */
+let LOOK = 'clay';
+/** how square the head is, seen from above and from the front */
+const SQ: Record<string, [number, number]> = { button: [2.3, 2.5], bobble: [2.2, 2.4], mini: [3.2, 3.6], critters: [2.3, 2.5], wood: [2.2, 3.6], felt: [2.2, 2.7], paper: [2.6, 2.6] };
+/** the same faces as the named cast, in a few triangles */
+function plainHead(g: CB, hc: number, s: Shape) {
+  const [e, v] = SQ[LOOK] ?? SQ.button, W = s.hw * (e > 3 ? .95 : 1), D = W * .94, r: number[][] = [], N = v > 3 ? 7 : 6; for (let i = 0; i <= N; i++) { const T = Math.sin(-Math.PI / 2 + Math.PI * i / N), t = v > 3 ? Math.sign(T) * Math.pow(Math.abs(T), .55) : T, R = i % N ? Math.pow(1 - Math.pow(Math.abs(t), v), 1 / v) : 0; r.push([hc + t * s.hh, W * R, D * R, 0, 0, i < 2 ? .88 : 1]); }
+  g.at2(1).slot(3, M.MATTE).loft(r, 12, e); const dark = 0x241824, f = (x: number, y: number) => { const R = Math.pow(1 - Math.pow(Math.min(.95, Math.abs(y / s.hh)), v), 1 / v); return -D * R * Math.pow(1 - Math.pow(Math.min(.95, Math.abs(x / (W * R))), e), 1 / e); };
+  const felt = LOOK === 'felt', zoo = LOOK === 'critters', mini = LOOK === 'mini', ey = felt ? .05 : .012;
+  for (const q of [-1, 1]) {
+    const x = q * (felt ? .062 : .08), z = f(x, ey); if (felt) g.hue(0xfffaf0, M.PLASTIC).blob(.062, .066, .045, x, hc + ey, z - .01, 8, 5).hue(dark, M.PLASTIC).blob(.024, .026, .014, x * .82, hc + ey - .004, z - .053, 6, 3);
+    else if (mini) g.hue(dark, M.MATTE).box(.052, .066, .02, x, hc + ey, z + .002, 0); else { g.hue(dark, M.PLASTIC).blob(.026, .042, .016, x, hc + ey, z - .003, 7, 4); if (LOOK !== 'wood') g.hue(0xfffaf0, M.PLASTIC).blob(.009, .011, .006, x + .008, hc + ey + .018, z - .018, 4, 2); }
+    if (!felt) g.slot(4, M.MATTE).in(x, hc + .088, f(x, .088) - .004, 0, 0, q * -.1, k => k.box(.066, .015, .016, 0, 0, 0, 0));
+    if (zoo) g.slot(3, M.MATTE, .82).blob(.062, .078, .032, q * W * .92, hc + s.hh * .66, .02, 7, 4); else if (!felt && LOOK !== 'wood') g.slot(3, M.MATTE, .94).blob(mini ? .03 : .022, .042, .034, q * W * .99, hc - .01, .01, 5, 3);
+  }
+  let mz = -.092, out = 0; if (zoo) { g.hue(0xfff4e4, M.MATTE).blob(.088, .062, .06, 0, hc - .075, f(0, -.075) - .008, 8, 5).hue(dark, M.PLASTIC).blob(.027, .019, .018, 0, hc - .038, f(0, -.04) - .062, 6, 3); out = .058; } else if (felt) g.hue(0xf08a30, M.MATTE).blob(.044, .042, .046, 0, hc - .022, f(0, -.02) - .03, 7, 5); else if (LOOK === 'wood') g.hue(0xd8683a, M.PLASTIC).blob(.024, .024, .024, 0, hc - .035, f(0, -.03) - .012, 6, 4); else if (LOOK === 'bobble') g.slot(3, M.MATTE, .95).blob(.024, .034, .026, 0, hc - .035, f(0, -.03) - .006, 6, 4);
+  if (felt) mz = -.108; const w = felt ? .085 : .042, c = .02; g.hue(dark, M.MATTE).tube([-1, -.5, 0, .5, 1].map(t => [t * w, hc + mz - c * (1 - t * t), f(t * w, mz) - out * (1 - t * t * .25) - .003]), .008, 4); return hc;
+}
 function person(g: CB, s: Shape) {
   const lx = .1; for (const q of [-1, 1]) {
     const L = q < 0; g.at2(L ? 6 : 8, q * lx).slot(s.skirt ? 3 : 2).loft([[KNEE - .03, s.leg * .74, s.leg * .74, q * lx], [HIP - .02, s.leg * 1.05, s.leg * 1.05, q * lx], [HIP + .05, 0, 0, q * lx]], 5, 2.2); g.at2(L ? 7 : 9, q * lx).slot(s.short || s.skirt ? 3 : 2).loft([[.06, s.leg * .66, s.leg * .66, q * lx, 0, .85], [KNEE, s.leg * .8, s.leg * .8, q * lx], [KNEE + .06, 0, 0, q * lx]], 5, 2.2).slot(5, M.PLASTIC).loft([[0, .062, .13, q * lx, -.045, .7], [.05, .066, .135, q * lx, -.045], [.1, .05, .06, q * lx, -.005], [.11, 0, 0, q * lx]], 6, 2.5);
@@ -25,13 +44,13 @@ function person(g: CB, s: Shape) {
   }
   g.at2(0); if (s.skirt) g.slot(2).loft([[HIP - .2, .17 + s.skirt * .5, .14 + s.skirt * .5, 0, 0, .7], [HIP - .19, .2 + s.skirt, .17 + s.skirt, 0, 0, .9], [HIP + .1, s.w * .96, s.d, 0, 0]], 8, 2.4); else g.slot(2).loft([[HIP - .1, 0, 0, 0, 0, .7], [HIP - .05, .16, .12, 0, 0, .8], [HIP + .08, s.w * .98, s.d * .98]], 9, 2.4);
   g.slot(1).loft([[HIP + .03 - s.coat, s.w + .02 + s.coat * .2, s.d + .02 + s.coat * .2, 0, -s.belly * .4, .8], [HIP + .16, s.w + .005 + s.belly * .5, s.d + s.belly, 0, -s.belly * .8], [SH - .04, s.sw * .95, s.d * .92, 0, -s.belly * .1], [SH + .04, s.sw * .68, s.d * .7, 0, 0, 1.04], [NECK + .01, .06, .06, 0, 0, .8]], 9, 2.5);
-  // head
-  const hc = NECK + s.hh * .93, r: number[][] = []; for (let i = 0; i <= 5; i++) { const f = -Math.PI / 2 + Math.PI * i / 5, T = Math.sin(f), R = i % 5 ? Math.pow(1 - Math.pow(Math.abs(T), 2.5), .4) : 0; r.push([hc + T * s.hh, s.hw * R * (1 - T * .05), s.hw * .94 * R, 0, 0, i < 2 ? .86 : 1]); } g.at2(1).slot(3, M.MATTE).loft(r, 10, 2.3).slot(3, M.MATTE, .9).blob(.045, .04, .055, 0, hc - .04, -s.hw * .98, 6, 3);
+  const hc = NECK + s.hh * .93; if (LOOK !== 'clay') return plainHead(g, hc, s);
+  const r: number[][] = []; for (let i = 0; i <= 5; i++) { const f = -Math.PI / 2 + Math.PI * i / 5, T = Math.sin(f), R = i % 5 ? Math.pow(1 - Math.pow(Math.abs(T), 2.5), .4) : 0; r.push([hc + T * s.hh, s.hw * R * (1 - T * .05), s.hw * .94 * R, 0, 0, i < 2 ? .86 : 1]); } g.at2(1).slot(3, M.MATTE).loft(r, 10, 2.3).slot(3, M.MATTE, .9).blob(.045, .04, .055, 0, hc - .04, -s.hw * .98, 6, 3);
   for (const q of [-1, 1]) { g.hue(0xfffaf0, M.PLASTIC).in(q * .082, hc + .03, -s.hw * .82, -Math.PI / 2, 0, 0, k => k.lathe([[.072, 0], [.05, .035], [0, .05]], 7, 0, 0, 0, true)); g.hue(0x2a1c28, M.PLASTIC).in(q * .075, hc + .028, -s.hw * .82 - .043, -Math.PI / 2, 0, 0, k => k.lathe([[.032, 0], [0, .012]], 6)); g.slot(4).in(q * .085, hc + .13, -s.hw * .86, 0, 0, q * -.12, k => k.box(.11, .026, .04, 0, 0, 0, 0)); g.slot(3, M.MATTE, .94).blob(.022, .045, .032, q * s.hw * .98, hc - .01, .01, 5, 3); }
   g.hue(0x5a2430, M.MATTE).in(0, hc - .125, -s.hw * .87, .1, 0, 0, k => k.box(.1, .022, .04, 0, 0, 0, 0)); return hc;
 }
 /** hair cap from a crown down to a hairline */
-const hair = (g: CB, hc: number, s: Shape, front = .55, bk = -.35, th = .03) => { const seg = 9, rows = 3, id: number[][] = []; for (let k = 0; k <= rows; k++) { id[k] = []; for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, q = Math.sin(a) < 0 ? front * Math.pow(-Math.sin(a), .7) - .1 * (1 + Math.sin(a)) : bk * Math.sin(a) - .1 * (1 - Math.sin(a)), l = Math.asin(q), f = Math.PI / 2 + (l - Math.PI / 2) * k / rows, T = Math.sin(f), R = k ? Math.pow(1 - Math.pow(Math.abs(T), 2.5), .4) : 0, c = Math.cos(a), z = Math.sin(a), e = .87; id[k][i] = g.v((s.hw * R + th) * Math.sign(c) * Math.abs(c) ** e, hc + T * s.hh + th * T, (s.hw * .94 * R + th) * Math.sign(z) * Math.abs(z) ** e, c * R, T + .1, z * R); } } for (let k = 0; k < rows; k++) for (let i = 0; i < seg; i++) { if (k) g.tri(id[k][i], id[k][i + 1], id[k + 1][i + 1]); g.tri(id[k][i], id[k + 1][i + 1], id[k + 1][i]); } };
+const hair = (g: CB, hc: number, s: Shape, front = .55, bk = -.35, th = .03) => { const seg = 9, rows = 3, id: number[][] = []; for (let k = 0; k <= rows; k++) { id[k] = []; for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, q = Math.sin(a) < 0 ? front * Math.pow(-Math.sin(a), .7) - .1 * (1 + Math.sin(a)) : bk * Math.sin(a) - .1 * (1 - Math.sin(a)), l = Math.asin(q), f = Math.PI / 2 + (l - Math.PI / 2) * k / rows, T = Math.sin(f), V = SQ[LOOK]?.[1] ?? 2.5, R = k ? Math.pow(1 - Math.pow(Math.abs(T), V), 1 / V) : 0, c = Math.cos(a), z = Math.sin(a), e = 2 / (SQ[LOOK]?.[0] ?? 2.3); id[k][i] = g.v((s.hw * R + th) * Math.sign(c) * Math.abs(c) ** e, hc + T * s.hh + th * T, (s.hw * .94 * R + th) * Math.sign(z) * Math.abs(z) ** e, c * R, T + .1, z * R); } } for (let k = 0; k < rows; k++) for (let i = 0; i < seg; i++) { if (k) g.tri(id[k][i], id[k][i + 1], id[k + 1][i + 1]); g.tri(id[k][i], id[k + 1][i + 1], id[k + 1][i]); } };
 const lap = (g: CB, s: Shape, shirt: number) => { const z = -s.d * 1.0 - s.belly * .55 - .012; g.hue(shirt).in(0, SH - .1, z, .04, 0, 0, k => k.extrude([[0, -.15], [.075, .1], [-.075, .1]], .016, 0)); };
 const phone = (g: CB, s: Shape) => { g.acc(9).at2(5, s.sw).hue(0x2c2836, M.PLASTIC).box(.05, .11, .02, s.sw - .01, SH - UP * 2 - .06, -.075, 0).hue(0x9adcf0, M.GLOW).box(.04, .09, .006, s.sw - .01, SH - UP * 2 - .06, -.062, 0).acc(); };
 const S0: Shape = { sw: .215, w: .17, d: .115, belly: .01, skirt: 0, short: false, sleeve: 1, arm: .062, leg: .09, hw: .2, hh: .235, coat: .08 };
@@ -69,6 +88,7 @@ export const OUTFITS: Outfit[] = [
   { id: 'gardener', m: 1, acc: [4], hold: 4, h: .97, w: .98, pal: [[0x9ac05a, 0x8a7a5a, 0xf0b428], [0xe8c890, 0x5a7a6a, 0xf0b428]] }, { id: 'pensioner', m: 2, acc: [2, 4], hold: 1, h: .86, w: 1, pal: [[0xb0a0d0, 0x7a8ab0, 0x8a6a7a], [0xe0a0a0, 0x8a7a9a, 0x6a5a6a], [0x9ac0b0, 0xa08a70, 0x6a5a5a]], grey: true }, { id: 'workman', m: 0, acc: [4], hold: 0, h: 1.03, w: 1.14, pal: [[0xf07a2a, 0x3a4a6a, 0xb08040], [0x5a7ab0, 0x5a5a64, 0xb08040]] }, { id: 'jogger', m: 3, acc: [3], hold: 0, h: 1.03, w: .92, pal: [[0x58d0c0, 0x2c3a6a, 0xff5a9a], [0xff6a7a, 0x4a3a6a, 0xf4e040], [0xf4f0e8, 0xd8332a, 0x3aa0c0]] }, { id: 'office', m: 0, acc: [1, 5], hold: 0, h: .98, w: .97, pal: [[0x8ab0c8, 0x5a5a6a, 0x3a4468], [0xe0b0b8, 0x4a4a68, 0x7a2c4c], [0xc8c090, 0x6a5a50, 0x2a8a84]] }, { id: 'chef', m: 1, acc: [2], hold: 0, h: 1, w: .96, pal: [[0xd8332a, 0x4a4458, 0xfff4e0]] }, { id: 'kid', m: 3, acc: [1], hold: 0, h: .68, w: .86, pal: [[0xffd23a, 0x3a6ab0, 0xd8332a], [0xff8a5a, 0x4a8a5a, 0x58c8c0]] },
 ];
 const ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 2, 11, 1, 10, 0, 8, 6, 4, 3, 9], SKINS = [0xf2c8a8, 0xe0a880, 0xc88a5e, 0xa06a44, 0x7c4c32, 0x5a3626], HAIRS = [0x2a1c22, 0x4a2e22, 0x8a5a30, 0xd8a850, 0xc0562a, 0x6a6470];
+const FUR = [0xe0a860, 0xa8a4ac, 0x8a5a3c, 0xf0dcc0, 0xd8783a, 0x6a6470], FELTS = [0x58b4d8, 0xf0b040, 0xe87a6a, 0x8ac05a, 0xb888d8, 0x4ac0b0];
 const DEFORM = /* glsl */`
 attribute vec4 aL;attribute vec4 aAn;attribute vec4 aCo;attribute vec2 aVr;
 vec3 cX(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c);}vec3 cY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);}vec3 cZ(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z);}
@@ -101,13 +121,22 @@ if(q.w.x!=0.){vec3 o=vec3(0.,.62,0.);p=cZ(p-o,q.w.x)+o;n=cZ(n,q.w.x);}p.y+=q.w.y
 const BODY = `crowd(transformed,objectNormal);vNormal=normalize(normalMatrix*mat3(instanceMatrix)*objectNormal);{int sl=int(aL.y+.5);if(sl>0){vec3 c_=sl==1?uHex(aCo.x):sl==2?uHex(aCo.y):sl==3?uHex(aCo.z):sl==4?uHex(aCo.w):fract(vec3(aCo.w,aCo.w,aCo.w));if(sl==5)c_=uHex(aAc);vColor.rgb*=c_;}}`;
 const _m = new Matrix4(), _q = new Quaternion(), _p = new Vector3(), _s = new Vector3(), UPV = new Vector3(0, 1, 0);
 export class Crowd {
-  meshes: InstancedMesh[] = []; count = 0; private mi: Uint8Array; private sl: Uint16Array; private of: Uint8Array; private anim: Uint8Array; private prev: Uint8Array; private bl: Float32Array; private vis: Uint8Array; private dirty = new Uint8Array(MESHES.length); private last = 0;
+  meshes: InstancedMesh[] = []; count = 0; private mi: Uint8Array; private sl: Uint16Array; private of: Uint8Array; private anim: Uint8Array; private prev: Uint8Array; private bl: Float32Array; private vis: Uint8Array; private dirty = new Uint8Array(MESHES.length); private last = 0; private flat = false; private off: () => void;
   constructor(public scene: Scene, public max: number) {
     const n = MESHES.length, cap = new Array(n).fill(0); this.mi = new Uint8Array(max); this.sl = new Uint16Array(max); this.of = new Uint8Array(max); this.anim = new Uint8Array(max); this.prev = new Uint8Array(max); this.bl = new Float32Array(max); this.vis = new Uint8Array(max);
     for (let i = 0; i < max; i++) { const o = ORDER[i % ORDER.length], m = OUTFITS[o].m; this.of[i] = o; this.mi[i] = m; this.sl[i] = cap[m]++; }
     const mat = uber({ sway: false, detail: .3, key: 'crowd', vertexHead: 'attribute float aAc;' + DEFORM, vertexBody: BODY }), dep = new MeshDepthMaterial({ depthPacking: RGBADepthPacking }); dep.onBeforeCompile = s => { s.uniforms.uTime = G.uTime; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;' + DEFORM).replace('#include <begin_vertex>', '#include <begin_vertex>\n{vec3 n_=vec3(0.,1.,0.);crowd(transformed,n_);}'); }; dep.customProgramCacheKey = () => 'crowddepth';
-    _m.makeScale(0, 0, 0); for (let k = 0; k < n; k++) { const c = Math.max(1, cap[k]), geo = MESHES[k]().geom(), m = new InstancedMesh(geo, mat, c); for (const [nm, sz] of [['aAn', 4], ['aCo', 4], ['aVr', 2], ['aAc', 1]] as [string, number][]) geo.setAttribute(nm, new InstancedBufferAttribute(new Float32Array(c * sz), sz)); (geo.attributes.aAn as InstancedBufferAttribute).setUsage(DynamicDrawUsage); m.instanceMatrix.setUsage(DynamicDrawUsage); for (let i = 0; i < c; i++) m.setMatrixAt(i, _m); m.customDepthMaterial = dep; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.boundingSphere = new Sphere(new Vector3(), 1e5); m.count = cap[k]; m.visible = false; m.name = 'crowd' + k; scene.add(m); this.meshes.push(m); }
-    for (let i = 0; i < max; i++) { const o = OUTFITS[this.of[i]], a = this.meshes[this.mi[i]].geometry.attributes, j = this.sl[i], p = o.pal[Math.floor(hash2(i, 5) * o.pal.length)]; let sk = SKINS[Math.floor(hash2(i, 9) * SKINS.length)]; if (o.burn && hash2(i, 9) < .6) sk = 0xf08a70; const hr = o.grey ? 0xe4e0e4 : sk < 0x900000 ? HAIRS[Math.floor(hash2(i, 3) * 2)] : HAIRS[Math.floor(hash2(i, 3) * HAIRS.length)]; (a.aCo as BufferAttribute).setXYZW(j, p[0], p[1], sk, hr); (a.aAc as BufferAttribute).setX(j, p[2]); let mk = 0; for (const b of o.acc) mk |= 1 << b; if (o.hold === 1 || (o.hold === 2 && o.m === 3)) mk |= 4096; (a.aVr as BufferAttribute).setXY(j, mk, o.hold); }
+    _m.makeScale(0, 0, 0); LOOK = style('people'); this.flat = LOOK === 'paper'; for (let k = 0; k < n; k++) { const c = Math.max(1, cap[k]), geo = MESHES[k]().geom(), m = new InstancedMesh(geo, mat, c); for (const [nm, sz] of [['aAn', 4], ['aCo', 4], ['aVr', 2], ['aAc', 1]] as [string, number][]) geo.setAttribute(nm, new InstancedBufferAttribute(new Float32Array(c * sz), sz)); (geo.attributes.aAn as InstancedBufferAttribute).setUsage(DynamicDrawUsage); m.instanceMatrix.setUsage(DynamicDrawUsage); for (let i = 0; i < c; i++) m.setMatrixAt(i, _m); m.customDepthMaterial = dep; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.boundingSphere = new Sphere(new Vector3(), 1e5); m.count = cap[k]; m.visible = false; m.name = 'crowd' + k; scene.add(m); this.meshes.push(m); }
+    this.paint(); this.off = onStyle('people', () => this.restyle());
+  }
+  /** palettes, accessories and how the hands are busy */
+  private paint() {
+    for (let i = 0; i < this.max; i++) { const o = OUTFITS[this.of[i]], a = this.meshes[this.mi[i]].geometry.attributes, j = this.sl[i], p = o.pal[Math.floor(hash2(i, 5) * o.pal.length)]; let sk = SKINS[Math.floor(hash2(i, 9) * SKINS.length)]; if (o.burn && hash2(i, 9) < .6) sk = 0xf08a70; const tone = sk; if (LOOK === 'critters') sk = FUR[Math.floor(hash2(i, 9) * FUR.length)]; else if (LOOK === 'felt') sk = FELTS[Math.floor(hash2(i, 9) * FELTS.length)]; const hr = o.grey ? 0xe4e0e4 : tone < 0x900000 ? HAIRS[Math.floor(hash2(i, 3) * 2)] : HAIRS[Math.floor(hash2(i, 3) * HAIRS.length)]; (a.aCo as BufferAttribute).setXYZW(j, p[0], p[1], sk, hr); (a.aAc as BufferAttribute).setX(j, p[2]); let mk = 0; for (const b of o.acc) mk |= 1 << b; if (o.hold === 1 || (o.hold === 2 && o.m === 3)) mk |= 4096; (a.aVr as BufferAttribute).setXY(j, mk, o.hold); }
+  }
+  /** new bodies for a new cast style; poses, places and draw calls stay */
+  private restyle() {
+    LOOK = style('people'); this.flat = LOOK === 'paper'; this.meshes.forEach((m, k) => { const old = m.geometry, geo = MESHES[k]().geom(); for (const nm of ['aAn', 'aCo', 'aVr', 'aAc']) { geo.setAttribute(nm, old.attributes[nm]); old.deleteAttribute(nm); } m.geometry = geo; old.dispose(); });
+    this.paint(); for (const m of this.meshes) (m.geometry.attributes.aCo as BufferAttribute).needsUpdate = true;
   }
   /** outfit id of pedestrian i */
   outfit(i: number) { return OUTFITS[this.of[i]].id; }
@@ -116,12 +145,12 @@ export class Crowd {
   /** phase: radians of the step cycle for walk/run (one stride = 2 PI: about 1.35 m walking, 2.6 m running); 0..1 progress for dive; ignored otherwise. look = head yaw in radians (+ = left). */
   set(i: number, x: number, y: number, z: number, yaw: number, anim: number, phase: number, look: number) {
     if (i < 0 || i >= this.max) return; const k = this.mi[i], m = this.meshes[k], j = this.sl[i], o = OUTFITS[this.of[i]], v = .96 + hash2(i, 1) * .1; if (anim !== this.anim[i]) { if (this.vis[i] && anim !== 3) { this.prev[i] = this.anim[i]; this.bl[i] = 1; } else this.bl[i] = 0; this.anim[i] = anim; } if (!this.vis[i]) { this.vis[i] = 1; this.count++; this.bl[i] = 0; }
-    _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(UPV, yaw), _s.set(o.w * v, o.h * v, o.w * v)); m.setMatrixAt(j, _m); const a = m.geometry.attributes.aAn.array as Float32Array, q = j * 4; a[q] = anim + this.prev[i] * 8; a[q + 1] = phase; a[q + 2] = Math.max(-1.3, Math.min(1.3, look)); const b = this.bl[i]; a[q + 3] = b * b * (3 - 2 * b); this.dirty[k] = 1;
+    _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(UPV, yaw), _s.set(o.w * v, o.h * v, o.w * v * (this.flat ? .42 : 1))); m.setMatrixAt(j, _m); const a = m.geometry.attributes.aAn.array as Float32Array, q = j * 4; a[q] = anim + this.prev[i] * 8; a[q + 1] = phase; a[q + 2] = Math.max(-1.3, Math.min(1.3, look)); const b = this.bl[i]; a[q + 3] = b * b * (3 - 2 * b); this.dirty[k] = 1;
   }
   hide(i: number) { if (i < 0 || i >= this.max || !this.vis[i]) return; this.vis[i] = 0; this.count--; _m.makeScale(0, 0, 0); this.meshes[this.mi[i]].setMatrixAt(this.sl[i], _m); this.dirty[this.mi[i]] = 1; }
   commit() {
     const now = G.uTime.value, dt = Math.min(.1, Math.max(0, now - this.last)) || .016; this.last = now; for (let i = 0; i < this.max; i++) if (this.bl[i] > 0) this.bl[i] = Math.max(0, this.bl[i] - dt * 5.5);
     for (let k = 0; k < this.meshes.length; k++) { if (!this.dirty[k]) continue; this.dirty[k] = 0; const m = this.meshes[k]; m.visible = this.count > 0; m.instanceMatrix.needsUpdate = true; (m.geometry.attributes.aAn as InstancedBufferAttribute).needsUpdate = true; }
   }
-  dispose() { for (const m of this.meshes) { m.removeFromParent(); m.geometry.dispose(); m.dispose(); } }
+  dispose() { this.off(); for (const m of this.meshes) { m.removeFromParent(); m.geometry.dispose(); m.dispose(); } }
 }

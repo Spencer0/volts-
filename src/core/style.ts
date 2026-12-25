@@ -1,9 +1,17 @@
 /** Looks the player can choose between. Anything that draws or plays asks `style(kind)` and listens with `onStyle`.
- *  The first option of each kind is what the game first shipped with. Add options here; put the work where it belongs (render, audio). */
+ *  The first option of each kind is the default, for everybody who has not chosen. Add options here; put the work where it belongs (render, audio). */
 export interface StyleOpt { id: string; name: string; /** one plain line: what is different about it */ note: string; /** who made it, when it was not made for this game */ credit?: string }
 export interface StyleKind { id: string; name: string; /** what to look at while choosing */ hint: string; opts: StyleOpt[] }
 export const STYLES: StyleKind[] = [
-  { id: 'people', name: 'People', hint: 'The whole cast, the crowd and whoever is driving.', opts: [{ id: 'clay', name: 'Clay', note: 'As first made: big glassy eyes, round noses.' }] },
+  { id: 'people', name: 'People', hint: 'The whole cast, the crowd and whoever is driving.', opts: [
+    { id: 'button', name: 'Button', note: 'Smooth round heads, two dot eyes, no nose.' },
+    { id: 'mini', name: 'Minis', note: 'Square heads, short legs, tiny smiles.', credit: 'Models by Kenney (Mini Characters, CC0)' },
+    { id: 'bobble', name: 'Bobbleheads', note: 'Big heads on small round bodies.', credit: 'Models by Kay Lousberg (KayKit, CC0)' },
+    { id: 'critters', name: 'Critters', note: 'Same people, same hats, but everyone is an animal.' },
+    { id: 'wood', name: 'Wooden toys', note: 'Turned heads, ball joints and painted faces.' },
+    { id: 'felt', name: 'Puppets', note: 'Felt skin, ping-pong eyes, thin arms.' },
+    { id: 'paper', name: 'Paper', note: 'Flat cut-outs with a white card edge.' },
+    { id: 'clay', name: 'Clay', note: 'As first made: big glassy eyes, round noses.' }] },
   { id: 'wheels', name: 'Wheels', hint: 'Every wheel on your vehicle.', opts: [{ id: 'maker', name: 'As made', note: 'Each wheel looks like the thing it was made from.' }] },
   { id: 'effects', name: 'Effects', hint: 'Smoke, sparks, explosions, dust and splashes.', opts: [{ id: 'puffs', name: 'Puffs', note: 'As first made: soft round smoke.' }] },
   { id: 'music', name: 'Music', hint: 'What plays while you build, drive and do jobs.', opts: [{ id: 'house', name: 'House band', note: 'As first made: played live by the game.' }] },
@@ -15,7 +23,9 @@ export const kindOf = (k: string) => STYLES.find(s => s.id === k)!;
 export const style = (k: string): string => pick[k] ?? kindOf(k).opts[0].id;
 /** called after a choice changes; returns a function that stops listening */
 export function onStyle(k: string, f: (id: string) => void) { (ears[k] ??= []).push(f); return () => { ears[k] = ears[k].filter(x => x !== f); }; }
-export function setStyle(k: string, id: string) { const K = STYLES.find(s => s.id === k); if (!K || !K.opts.some(o => o.id === id) || style(k) === id) return; pick[k] = id; for (const f of ears[k] ?? []) f(id); }
+export function setStyle(k: string, id: string) { const K = STYLES.find(s => s.id === k); if (!K || !K.opts.some(o => o.id === id)) return; const was = style(k); pick[k] = id; if (was !== id) for (const f of ears[k] ?? []) f(id); }
+/** only what the player really chose: this is what gets saved, so that a better default still reaches everybody else */
+export const chosen = () => ({ ...pick });
 export const picks = () => Object.fromEntries(STYLES.map(s => [s.id, style(s.id)]));
 export const picksText = () => 'Roadunworthy style picks\n' + STYLES.map(s => `${s.name}: ${s.opts.find(o => o.id === style(s.id))!.name} (${s.id}=${style(s.id)})`).join('\n');
 /** reads text made by picksText, or any text holding kind=id pairs */
