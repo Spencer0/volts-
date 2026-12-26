@@ -187,3 +187,36 @@ R.hop = (p, b) => {
   for (const s of [-1, 1]) { b.col(C.brass, M.CHROME).cyl(.09, .24, s * .16, -.02, -.13, 'y', 10, .02); p.node(s < 0 ? 'ramL' : 'ramR', 'piston', [s * .16, .1, -.13], [0, 1, 0], g => { g.col(C.steel, M.CHROME).cy(.05, .26, 0, .02, 0, 'y', 8); g.paint2(C.mustard).cyl(.1, .06, 0, .18, 0, 'y', 10, .015).col(C.steel, M.CHROME).coil(.078, .13, 2, .016, 0, 0, 0, 7, 3); }, .16); } b.col(C.red, M.RUBBER).bend([[-.2, .0, .14], [-.24, .12, .06], [-.24, .06, -.1]], .02, 4).col(C.sky).bend([[.2, .0, .2], [.25, .12, .06], [.24, .06, -.1]], .02, 4); b.paint(C.plum).box(.4, .06, .1, 0, .05, .2, .015); b.col(C.steel, M.METAL).bx(.03, .3, .03, 0, .08, .3).bx(.03, .03, .1, 0, .22, .27);
   p.node('dice', 'bob', [0, .21, .23], [1, 0, 0], g => { for (const [s, r] of [[-1, .4], [1, -.3]]) g.col(C.white, M.CLOTH).rod([0, 0, 0], [s * .085, -.07, 0], .008, 3).in(s * .1, -.13, 0, r, s * .5, .2, () => { g.col(C.pink, M.CLOTH).rb(.12, .12, .12, 0, 0, 0, .025).col(C.white, M.PLASTIC); for (const f of ['+z', '-z', '+x', '+y'] as Dir[]) { const v: number[] = { '+x': [.06, 0, 0], '+y': [0, .06, 0], '+z': [0, 0, .06], '-z': [0, 0, -.06] }[f as '+x']!; g.on(f, v[0], v[1], v[2], q => q.disc(.014, -.028, -.028, .006, 5).disc(.014, .028, .028, .006, 5).disc(.014, 0, 0, .006, 5)); } }); }, .4, 3);
 };
+
+// A spring-mounted dead blow head. The striped striking face is local -Z.
+R.hammer = (_, b) => {
+  b.mount(.62,.58);
+  b.col(C.dark,M.METAL).box(.55,.43,.18,0,0,.235,.045);
+  for(const x of [-.17,.17]) {
+    b.col(C.steel,M.METAL).cyl(.075,.34,x,0,.06,'z',12);
+    for(let i=0;i<5;i++) b.col(C.brass,M.METAL).torus(.088,.016,x,0,-.04+i*.046,'z',12,5);
+  }
+  b.paint(0xf59b18).box(.63,.48,.21,0,0,-.155,.055);
+  b.col(C.dark,M.METAL).box(.68,.5,.11,0,0,-.297,.03);
+  for(const x of [-.22,-.11,0,.11,.22]) for(const y of [-.15,-.05,.05,.15])
+    b.col(C.steel,M.METAL).cyl(.048,.038,x,y,-.36,'z',6,.005);
+  for(const x of [-.23,0,.23]) b.col(C.dark,M.RUBBER).in(x,.241,-.155,0,.42,0,()=>b.box(.077,.01,.16));
+  for(const s of [-1,1]) b.col(C.brass,M.METAL).cyl(.082,.04,s*.31,0,-.15,'x',6);
+};
+R.thaw = (_, b) => {
+  b.mount(.62,.6);
+  b.col(C.dark,M.METAL).box(.54,.17,.49,0,-.19,.04,.03);
+  for(const s of [-1,1]){
+    b.paint(0xd13e29).cyl(.105,.45,s*.216,.012,.082,'z',14,.05);
+    for(const z of [-.045,.19]) b.col(C.brass,M.METAL).cyl(.113,.035,s*.216,.012,z,'z',12);
+    b.col(C.steel,M.METAL).cyl(.041,.08,s*.216,.012,.318,'z',6);
+  }
+  b.col(C.dark,M.METAL).cyl(.151,.57,0,.035,-.015,'z',16);
+  for(let i=0;i<6;i++) b.col(i%2?C.brass:C.steel,M.METAL).cyl(.165,.024,0,.035,.22-i*.067,'z',16);
+  b.col(C.brass,M.METAL).cy(.20,.15,0,.035,-.272,'z',14,.149);
+  b.col(C.dark,M.METAL).cyl(.147,.02,0,.035,-.352,'z',16);
+  b.col(0xff6317,M.GLOW).torus(.091,.023,0,.035,-.37,'z',16,6);
+  b.col(0xffde68,M.GLOW).cyl(.046,.035,0,.035,-.368,'z',10);
+  b.col(C.red,M.PAINT).torus(.088,.018,0,.264,.123,'y',12,5);
+  b.col(C.brass,M.METAL).cyl(.023,.115,0,.218,.123,'y',8);
+};

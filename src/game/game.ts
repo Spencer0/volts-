@@ -4,6 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { Gfx } from '../render/gfx';
 import { Governor, knobs, PRESET } from '../render/governor';
 import { Bench } from './bench';
+import { dressDriver } from '../render/characters';
 import { setStyle } from '../core/style';
 import { VehicleView } from '../render/vehicleView';
 import { Character } from '../render/characters';
@@ -57,6 +58,7 @@ export class Game {
   private freshSet() { const g = this; const S = new Set<string>(this.s.fresh); const del = S.delete.bind(S); S.delete = (x: string) => { const r = del(x); g.s.fresh = [...S]; g.store.mark(); return r; }; this.fresh = S; return S; } fresh!: Set<string>;
   applyMaps() { for (const [k, m] of Object.entries(this.s.maps)) if (this.input.map[k]) this.input.map[k] = { kb: [...m.kb], pad: [...m.pad] }; }
   applySettings() {
+    dressDriver(this.s.wearing);
     const s = this.set, I = this.input; this.audio.setVolumes({ master: s.master, music: s.music, sfx: s.sfx, engine: s.engine, voice: s.voice, radio: s.radio }); I.sens = s.sens; I.padSens = s.padSens; I.invY = s.invY; I.dead = s.dead; I.rumble = s.rumble; this.cam.shakeK = s.shake; this.cam.motionK = s.motion; this.cam.baseFov = s.fov; this.cam.follow = s.follow ? 1 : 0; this.cam.mode = s.camera as any; for (const [k, v] of Object.entries(s.style ?? {})) setStyle(k, v); this.gov.goal = s.goal; if (this.gov.auto !== s.autoQ || !s.autoQ && this.gov.level !== PRESET[s.quality]) { this.gov.auto = s.autoQ; this.gov.set(s.autoQ ? clamp(s.level, .1, 1) : PRESET[s.quality]); } this.detail(true); this.ui.subs = s.subs; document.documentElement.style.setProperty('--k', String(s.text)); document.body.dataset.cb = String(s.cb); this.gfx.colourBlind(s.cb); this.hud?.redraw(); this.store.mark();
   }
   // ---------- sound

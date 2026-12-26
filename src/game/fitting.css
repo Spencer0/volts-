@@ -1,0 +1,26 @@
+#fitting{position:fixed;inset:0;z-index:90;pointer-events:auto;background:#271932;color:#311c34;display:grid;place-items:center;font:800 14px Nunito,sans-serif}
+#fitting *{box-sizing:border-box}
+#fitting section{display:grid;width:min(100%,640px);height:100%;min-height:0;grid-template-rows:auto minmax(140px,1.4fr) auto auto minmax(95px,1fr) auto;background:#fff4da;padding: max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));gap:8px;overflow:auto}
+#fitting header,#fitting footer,#fitting nav{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#fitting h1{font:400 34px/1 'Lilita One';margin:0;color:#ca2846}
+#fitting small{font-size:10px;letter-spacing:1.5px}
+#fitting button{font:900 14px/1.12 Nunito,sans-serif;color:inherit;border:2px solid;border-radius:12px;background:#fffaf0;min-height:44px;padding:6px 10px;cursor:pointer;touch-action:manipulation}
+#fitting button[aria-pressed=true]{background:#35203e;color:#fff;border-color:#35203e}
+#fitting .studio{position:relative;min-height:0;border:3px solid;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 43%,#fffcc8,#ffa233 77%);}
+#fitting canvas{width:100%;height:100%;touch-action:none;cursor:grab}
+#fitting .studio span,#fitting .pose{position:absolute;bottom:10px;left:10px}
+#fitting .studio span{left:auto;right:12px;font-size:12px;pointer-events:none}
+#fitting nav button{flex:1;white-space:nowrap;padding:4px 2px;font-size:clamp(11px,3.25vw,15px)}
+#fitting .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow-y:auto;align-content:start;padding:2px;overscroll-behavior:contain}
+#fitting .choices button{display:flex;align-items:center;gap:7px;text-align:left;padding:6px;font-size:13px}
+#fitting .choices button:before{content:'';background:var(--swatch,#f4dfb4);width:25px;height:25px;border-radius:8px;border:2px solid;flex:none}
+#fitting .caption{font-size:13px;line-height:1.25}
+#fitting .action,#fitting .drive{background:#ce2745;color:white;border-color:#341c32;box-shadow:0 3px #341c32;flex:1;font:400 21px 'Lilita One'}
+#fitting .choices .drive{grid-column:1/-1;justify-content:center;font-size:18px;margin-bottom:4px}
+#fitting .choices .drive:before{display:none}
+@media(min-aspect-ratio:6/5){
+#fitting section{width:min(100%,990px);max-height:760px;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(60px,1fr) auto}
+#fitting .studio{grid-column:1;grid-row:1/6}
+#fitting nav button{font-size:12px}
+}
+#fitting .zoom{position:absolute;top:10px;right:10px}

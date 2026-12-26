@@ -1,4 +1,6 @@
 /** Cartoon people. One skinned mesh (one draw call) each; every pose is procedural: keyed targets, eased with overshoot, then loosened by damped springs. */
+import { wearing, changeLook } from './clothes';
+import { garment, type Lookbook } from '../sim/wardrobe';
 import { Bone, BufferGeometry, Color, DataUtils, DirectionalLight, Group, HalfFloatType, HemisphereLight, Matrix4, NoToneMapping, PerspectiveCamera, Quaternion, Euler, Scene, Skeleton, SkinnedMesh, Sphere, Vector3, WebGLRenderer, WebGLRenderTarget } from 'three';
 import { uber, G } from './material';
 import { M } from './kit';
@@ -18,7 +20,13 @@ const v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3(), v3 = new Vecto
 interface Rig { geo: BufferGeometry; sk: Sk; cast: Cast; sec: Sec[]; look: Look | null; users: number }
 const rigs = new Map<string, Rig>(); let mat: ReturnType<typeof uber> | null = null;
 function rig(id: string): Rig {
-  const key = style('people') + ' ' + id; let r = rigs.get(key); if (r) return r; const look = LOOKS[style('people')] ?? null, cast = CAST[id] ?? CAST.goon; let b: Body = { ...BODY, ...cast.body }; if (look) b = { ...b, ...look.body(b, id) }; const sk = new Sk(b, look?.pal ? look.pal(cast.pal, id) : cast.pal, look); cast.build(sk);
+  const key = style('people') + ' ' + id + (id==='player'?JSON.stringify(wearing):''); let r = rigs.get(key); if (r) return r; const look = LOOKS[style('people')] ?? null, cast = CAST[id] ?? CAST.goon; let b: Body = { ...BODY, ...cast.body }; if (look) b = { ...b, ...look.body(b, id) }; let pal=cast.pal;
+  if(id==='player'){
+    const suit=garment(wearing.Outfits), shirt=garment(wearing.Shirts)??suit;
+    if(shirt) pal={...pal,top:shirt.color,sleeve:shirt.model==='tide'?0x24233e:shirt.color,cuff:shirt.trim};
+    if(suit) pal={...pal,low:suit.model==='sky'?0x22304d:0x533043,shoe:suit.color,glove:suit.model==='grove'?0x9a5034:suit.trim};
+  }
+  const sk = new Sk(b, look?.pal ? look.pal(pal, id) : pal, look); cast.build(sk);
   const R = wheelR(b); sk.bone(B.wheel).col(0x3a3040, M.RUBBER).torus(R, .017, 0, 0, 0, 'z', 14, 6).col(0xd8442f, M.PLASTIC).cyl(.038, .035, 0, 0, .006, 'z', 9, .01).col(0xc8ccd4, M.METAL); for (const a of [.35, PI - .35, -PI / 2]) sk.rod([0, 0, 0], [cos(a) * R, sin(a) * R, 0], .011, 4); sk.rod([0, 0, 0], [0, 0, -.22], .02, 5);
   r = { geo: sk.geom(), sk, cast, sec: cast.sec(sk), look, users: 0 }; rigs.set(key, r); return r;
 }
@@ -26,6 +34,13 @@ const wheelR = (b: Body) => min(.17, .11 + b.sw * .16);
 /** triangle count of a character (for budgets) */
 export const charTris = (id: CharId) => rig(id).geo.index!.count / 3;
 export const charHeight = (id: CharId) => { const { sk: s, look } = rig(id), n = s.B.hip + s.B.neck; return n + (s.hc + s.B.hh - n) * (look?.hk ?? 1); };
+export function dressDriver(next:Lookbook){
+  if(JSON.stringify(next)===JSON.stringify(wearing)) return;
+  changeLook(next);
+  cache.clear();
+  for(const c of alive) if(c.id==='player') c.dress();
+  for(const [key,r] of rigs) if(!r.users && r.cast===CAST.player){ r.geo.dispose(); rigs.delete(key); }
+}
 const alive = new Set<Character>();
 /** a new design was picked: everybody changes at once, then the old shapes are thrown away */
 onStyle('people', () => { cache.clear(); for (const c of alive) c.dress(); for (const [k, r] of rigs) if (!r.users) { r.geo.dispose(); rigs.delete(k); } });

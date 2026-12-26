@@ -8,10 +8,12 @@ const sites: [string, number, number][] = [
   ['lawnchair', -200, -134], ['slick', -585, 150], ['donut', 150, 182],
   ['rocket', 540, -425], ['chute', -280, -448], ['keg', -210, 566],
   ['studded', 400, 368],
+  ['hammer', -278, 62], ['thaw', -207, 68],
 ];
 
 export function partSites(roads: Roads) {
   return sites.map(([id, x, z]) => {
+    if(id==='hammer'||id==='thaw') return {id,pos:new Vector3(x,5,z)};
     const p = roads.nearest(x, z, undefined, k => k === 'street' || k === 'avenue');
     return { id, pos: new Vector3(p.x, p.y, p.z) };
   });

@@ -11,6 +11,7 @@ export interface Ctl { thr: number; steer: number; brake: number; hand: boolean;
 export const ctl = (): Ctl => ({ thr: 0, steer: 0, brake: 0, hand: false, up: 0, act: [false, false, false, false, false], ax: 0, ay: 0, az: -1 });
 export interface Grp { i: number; body: RAPIER.RigidBody; com: Vector3; mass: number; I: Vector3; p: Vector3; q: Quaternion; v: Vector3; w: Vector3; cw: Vector3; F: Vector3; T: Vector3; dead: boolean; chunk: boolean; ttl: number }
 export class PartRt {
+  jetTrace?: {origin:Vector3; dir:Vector3; tick:number};
   hp: number; max: number; alive = true; on = false; t = 0; cd = 0; x = 0; v = 0; ammo: number; spool = 0; spin = 0; spinV = 0; comp = 0; steer = 0; touch = false; slip = 0; fire = 0; frozen = 0; zap = 0; acid = 0; glue = 0; load = 0; heat = 0; cols: RAPIER.Collider[] = []; joint: RAPIER.ImpulseJoint | null = null; jg = -1; hook: any = null; store: Thing[] = []; sub = 0; loose = 0; mat: Mat | null; surf = 0; nf = 0; fx = 0; low = false; lastHit = 0;
   /** 1 = its nose meets the water, less = something in front breaks the wave */ sh = 1;
   /** local axes in the design frame */ F: Vector3; U: Vector3; R: Vector3; hs: Vector3; mass: number; pax = 0; boost = 0;
