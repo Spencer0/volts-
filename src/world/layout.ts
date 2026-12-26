@@ -24,7 +24,7 @@ export function buildLayout(): World {
   for (const f of b.late) f();
   aprons(b);
   for (const e of b.edges) if (!e.deck && e.kind !== 'drain') for (const p of e.pts) p[1] = b.hAt(p[0], p[2]); b.nodes.forEach((n, i) => { const e = b.edges.find(e => (e.a === i || e.b === i)); if (e && !b.edges.some(q => (q.a === i || q.b === i) && q.deck)) n.y = b.hAt(n.x, n.z); });
-  return { n: N, heights: b.H, m: MS, surf: b.surf, boxes: b.boxes, meshes: b.meshes, cyls: b.cyls, propTypes: b.propTypes, props: b.props, spots: b.spots, pools: b.pools, nodes: b.nodes, edges: b.edges, lamps: b.lamps, ramps: b.ramps, crates: b.crates, districts: DISTRICTS, items: b.items, signs: b.signs, paints: b.paints, drain: b.drain, barriers: b.barriers, bulbs: b.bulbs, areas: b.areas, roadLock: b.lock, lampProp: new Int32Array(b.lampProp), nodeIds: b.nid, ...D };
+  return { n: N, heights: b.H, m: MS, surf: b.surf, boxes: b.boxes, meshes: b.meshes, cyls: b.cyls, propTypes: b.propTypes, props: b.props, spots: b.spots, pools: b.pools, nodes: b.nodes, edges: b.edges, lamps: b.lamps, ramps: b.ramps, crates: b.crates, spikes: b.spikes, districts: DISTRICTS, items: b.items, signs: b.signs, paints: b.paints, drain: b.drain, barriers: b.barriers, bulbs: b.bulbs, areas: b.areas, roadLock: b.lock, lampProp: new Int32Array(b.lampProp), nodeIds: b.nid, ...D };
 }
 /** Terrain height: exact match for Rapier's heightfield (cells split along the x+1,z -> x,z+1 diagonal). Drain and pools have their own floor meshes above it. */
 export const heightAt = (L: Layout, x: number, z: number) => gridH(L.heights, x, z);

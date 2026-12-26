@@ -12,6 +12,7 @@ export const ctl = (): Ctl => ({ thr: 0, steer: 0, brake: 0, hand: false, up: 0,
 export interface Grp { i: number; body: RAPIER.RigidBody; com: Vector3; mass: number; I: Vector3; p: Vector3; q: Quaternion; v: Vector3; w: Vector3; cw: Vector3; F: Vector3; T: Vector3; dead: boolean; chunk: boolean; ttl: number }
 export class PartRt {
   jetTrace?: {origin:Vector3; dir:Vector3; tick:number};
+  /** a balloon or blimp that met a spike: still bolted on, lifts nothing */ popped = false;
   hp: number; max: number; alive = true; on = false; t = 0; cd = 0; x = 0; v = 0; ammo: number; spool = 0; spin = 0; spinV = 0; comp = 0; steer = 0; touch = false; slip = 0; fire = 0; frozen = 0; zap = 0; acid = 0; glue = 0; load = 0; heat = 0; cols: RAPIER.Collider[] = []; joint: RAPIER.ImpulseJoint | null = null; jg = -1; hook: any = null; store: Thing[] = []; sub = 0; loose = 0; mat: Mat | null; surf = 0; nf = 0; fx = 0; low = false; lastHit = 0;
   /** 1 = its nose meets the water, less = something in front breaks the wave */ sh = 1;
   /** local axes in the design frame */ F: Vector3; U: Vector3; R: Vector3; hs: Vector3; mass: number; pax = 0; boost = 0;
@@ -62,7 +63,7 @@ export class Vehicle {
   /** cached facts about what kind of vehicle this still is */
   survey() {
     let r = 1; const zs: number[] = []; let hw = 0; this.kwMax = 0; this.dynE = false; this.lifter = 0; this.ctrlA = 0; this.gyro = 0; this.hasRotor = this.hasWing = false; this.nWheel = 0; let act = false;
-    for (const p of this.parts) { if (!p.alive || !this.att(p)) continue; r = Math.max(r, t1.copy(p.c).sub(this.com).length() + p.hs.length() * .7); if (p.d.wheel) { this.nWheel++; if (!p.d.wheel.free) zs.push(p.c.z); hw = Math.max(hw, Math.abs(p.c.x - this.com.x) + p.hs.x * .5); } if (p.d.water && ['ski', 'hover'].includes(p.d.water.kind)) { this.nWheel++; hw = Math.max(hw, Math.abs(p.c.x - this.com.x) + p.hs.x * .8); } if (p.d.engine) { this.kwMax += p.d.engine.kw; if (p.d.engine.use === 'charge') this.dynE = true; } if (p.d.prop?.up && p.d.prop.n && Math.abs(p.U.y) > .5) this.hasRotor = true; if (p.d.wing && p.d.wing.lift && !p.d.wing.down) { this.hasWing = true; this.ctrlA += p.d.wing.lift * .35; } if (p.d.wing?.ctrl) this.ctrlA += p.d.wing.ctrl * 7; if (p.d.wing?.yaw) this.ctrlA += 4; if (p.d.balloon) this.lifter += p.d.balloon; if (p.d.joint?.kind === 'gyro') this.gyro++; if (p.d.weapon) act = true; }
+    for (const p of this.parts) { if (!p.alive || !this.att(p)) continue; r = Math.max(r, t1.copy(p.c).sub(this.com).length() + p.hs.length() * .7); if (p.d.wheel) { this.nWheel++; if (!p.d.wheel.free) zs.push(p.c.z); hw = Math.max(hw, Math.abs(p.c.x - this.com.x) + p.hs.x * .5); } if (p.d.water && ['ski', 'hover'].includes(p.d.water.kind)) { this.nWheel++; hw = Math.max(hw, Math.abs(p.c.x - this.com.x) + p.hs.x * .8); } if (p.d.engine) { this.kwMax += p.d.engine.kw; if (p.d.engine.use === 'charge') this.dynE = true; } if (p.d.prop?.up && p.d.prop.n && Math.abs(p.U.y) > .5) this.hasRotor = true; if (p.d.wing && p.d.wing.lift && !p.d.wing.down) { this.hasWing = true; this.ctrlA += p.d.wing.lift * .35; } if (p.d.wing?.ctrl) this.ctrlA += p.d.wing.ctrl * 7; if (p.d.wing?.yaw) this.ctrlA += 4; if (p.d.balloon && !p.popped) this.lifter += p.d.balloon; if (p.d.joint?.kind === 'gyro') this.gyro++; if (p.d.weapon) act = true; }
     let low = 9; for (const p of this.parts) if (p.alive && this.att(p)) low = Math.min(low, p.c.y - p.hs.y); this.depth = Math.max(.3, this.com.y - low); { let ex = .3, ez = .3, y1 = -9; for (const p of this.parts) if (p.alive && this.att(p)) { ex = Math.max(ex, Math.abs(p.c.x - this.com.x) + p.hs.x); ez = Math.max(ez, Math.abs(p.c.z - this.com.z) + p.hs.z); y1 = Math.max(y1, p.c.y + p.hs.y); } this.extent = { x: ex, z: ez, y0: low - this.com.y, y1: y1 - this.com.y }; } this.radius = r; this.halfW = hw || .5; this.armed = act; if (zs.length) { const a = Math.min(...zs), b = Math.max(...zs); this.wheelMid = (a + b) / 2; this.steerLen = Math.max(1, (b - a) * .85); if (b - a < .3) this.wheelMid = a + 9; }
   }
   att(p: PartRt) { return !this.grp[p.g].chunk; }
@@ -75,7 +76,7 @@ export class Vehicle {
   works(p: PartRt) { return p.alive && p.frozen <= 0 && (this.att(p) || this.remote); }
   /** is this part's button active? group 0 = automatic behaviour */
   /** a blimp's valve: full for up, mostly shut for down, and left alone it holds the height it is at */
-  private gas(up: number, full: number) { if (up > .1) return 1; if (this.grounded > 0) return .5; let n = 0; for (const q of this.parts) if (q.alive && q.d.balloon! > 3000 && this.att(q)) n++; return clamp(this.mass * GRAV * (1 - (this.vel.y - Math.min(0, up) * 8) * .12) / Math.max(1, n * full * clamp(1.15 - this.pos.y / 420)), .1, 1); }
+  private gas(up: number, full: number) { if (up > .1) return 1; if (this.grounded > 0) return .5; let n = 0; for (const q of this.parts) if (q.alive && !q.popped && q.d.balloon! > 3000 && this.att(q)) n++; return clamp(this.mass * GRAV * (1 - (this.vel.y - Math.min(0, up) * 8) * .12) / Math.max(1, n * full * clamp(1.15 - this.pos.y / 420)), .1, 1); }
   btn(p: PartRt) { return p.q.g ? this.tog[p.q.g] : false; }
   edge(p: PartRt) { return p.q.g ? this.ctl.act[p.q.g] && !this.prev[p.q.g] : false; }
   pre(dt: number) {
@@ -96,18 +97,34 @@ export class Vehicle {
     for (const p of this.parts) {
       if (!p.alive) continue; const g = this.grp[p.g]; const d = p.d; if (d.wheel || d.water?.kind === 'ski') { if (this.att(p) || this.remote) { if (this.wheel(p, g, dt, this.remote && !g.chunk ? 0 : thr, brake, c.hand, steer, kwW, driven, share, vf, lo)) touch++; if (p.slip > .3) { slipS++; this.skid = Math.max(this.skid, p.slip); } } }
       this.fluid(p, g, wl, dt); if (!this.works(p)) { if (d.gadget?.kind === 'boom' && p.frozen <= 0) this.gadgetTick(p, g, dt); p.spinV *= .985; p.spin += p.spinV * dt; continue; }
-      if (d.prop) this.prop(p, g, pr, steer, dt); if (d.jet) this.jet(p, g, dt, thr, c.up); if (d.wing) this.wing(p, g, dt, c); if (d.balloon) { this.wp(p, p.c, PP); const k = d.balloon * (d.balloon > 3000 ? this.gas(c.up, d.balloon) : 1) * clamp(1.15 - PP.y / 420) * (p.hp / p.max * .4 + .6) * clamp(1 - p.sub); const f = t1.set(0, k, 0); this.velAt(g, PP, PV); f.addScaledVector(PV.sub(ph.wind), -k * .018); this.force(g, f, PP); }
+      if (d.prop) this.prop(p, g, pr, steer, dt); if (d.jet) this.jet(p, g, dt, thr, c.up); if (d.wing) this.wing(p, g, dt, c); if (d.balloon && !p.popped) { this.wp(p, p.c, PP); const k = d.balloon * (d.balloon > 3000 ? this.gas(c.up, d.balloon) : 1) * clamp(1.15 - PP.y / 420) * (p.hp / p.max * .4 + .6) * clamp(1 - p.sub); const f = t1.set(0, k, 0); this.velAt(g, PP, PV); f.addScaledVector(PV.sub(ph.wind), -k * .018); this.force(g, f, PP); }
       if (d.sail) { this.wp(p, p.c, PP); const W = ph.wind.length(), al = Math.abs(ph.wind.dot(this.right)) / (W + .01); const F = d.sail * W * W / 60 * (.45 + .55 * al) * clamp(1.6 - vf / (W * 2 + .1)) * (p.on || !p.q.g ? 1 : 0); this.force(g, t1.copy(this.fwd).multiplyScalar(F * (thr < 0 ? .1 : 1)), t2.copy(g.cw)); }
       if (d.gen) { const k = d.gen; if (k.kind === 'solar') { this.charge = Math.min(this.chargeMax, this.charge + k.rate * dt * ph.L_day()); } else if (k.kind === 'fryer') this.fuel = Math.min(this.fuelMax, this.fuel + k.rate * dt * clamp(hot / 30)); else { const P = clamp(this.speed / 14) * (thr > .1 ? .35 : 1.4); let q = k.rate * P * dt; if (thr > .1 && this.dynE) { /* no perpetual motion: under electric power it only wins some of it back */ q = Math.min(q, this.dynB); this.dynB -= q; } this.charge = Math.min(this.chargeMax, this.charge + q); if (this.speed > 1) g.F.addScaledVector(g.v, -mt * .012); p.spinV = this.speed * 3; } }
       if (d.joint) this.jointTick(p, g, dt); if (d.weapon) { p.cd -= dt; if (d.weapon.cd === 0 || ['flame', 'beam', 'saw'].includes(d.weapon.kind)) meleeTick(ph, this, p, g, dt); else { const fire = d.act === 'hold' ? this.btn(p) || (this.bot && !p.q.g && c.act[1]) : this.edge(p) || (this.btn(p) && p.cd < -1.2); if (fire && p.cd <= 0) fireWeapon(ph, this, p, g); } } if (d.util) this.utilTick(p, g, dt); if (d.def) this.defTick(p, g, dt); if (d.gadget) this.gadgetTick(p, g, dt); if (d.water) this.waterTick(p, g, dt, wl); if (d.seat?.eject && this.edge(p)) { this.wp(p, p.c, PP); ph.emit('eject', PP.x, PP.y, PP.z, '', 0, this); this.ejected = true; } if (d.id === 'recliner' && this.edge(p)) this.kick(p, g, 1500, 1.6);
       p.spin += p.spinV * dt;
     }
+    if (ph.L.spikes) this.spikes();
     this.grounded = this.nWheel ? touch / this.nWheel : 0; this.airT = touch || this.near(1.2) ? 0 : this.airT + dt; this.flying = this.airT > .25; this.rpm = lerp(this.rpm, clamp(Math.max(Math.abs(vf) / 30, any * (touch ? .55 : .95))), .1); if (wl > this.pos.y + .2 && !this.root.d.seat?.sealed) this.uwT += dt; else this.uwT = Math.max(0, this.uwT - dt * 3); this.dist += this.speed * dt;
     this.assists(g0, dt, steer, thr, c, vf, wl); this.drag(dt);
     for (let i = 1; i <= 4; i++) this.prev[i] = c.act[i];
     for (const g of this.grp) { if (g.dead) continue; const m = g.mass, fl = g.F.length(), mx = m * 160; if (fl > mx) g.F.multiplyScalar(mx / fl); if (!Number.isFinite(g.F.x + g.F.y + g.F.z + g.T.x + g.T.y + g.T.z)) { g.F.set(0, 0, 0); g.T.set(0, 0, 0); } const tm = Math.max(g.I.x, g.I.y, g.I.z) * 90, tl = g.T.length(); if (tl > tm) g.T.multiplyScalar(tm / tl); g.body.applyImpulse(g.F.multiplyScalar(dt), true); g.body.applyTorqueImpulse(g.T.multiplyScalar(dt), true); if (g.chunk && (g.ttl -= dt) < 0) this.dropChunk(g); }
   }
   ejected = false;
+  /** ticks to the next bang; -1 while nothing is popping */ private popT = -1;
+  /** Spiky ceilings. Touch one with any part of a balloon vehicle and every balloon goes, one bang at a time. */
+  private spikes() {
+    if (this.popT < 0) {
+      if (this.ph.tick % 4) return; const S = this.ph.L.spikes!.find(s => this.pos.x > s.x0 && this.pos.x < s.x1 && this.pos.z > s.z0 && this.pos.z < s.z1 && this.pos.y + this.radius + 1 > s.y && this.pos.y < s.top); if (!S || !this.inflated()) return;
+      // the bunches stand well above the bracket they are tied to
+      if (!this.parts.some(p => p.alive && this.att(p) && this.wp(p, p.c, PP).y + (p.d.balloon && p.d.balloon <= 3000 ? .95 * Math.max(0, this.up.y) : p.hs.y) >= S.y)) return;
+      this.popT = 0; this.popNo = 0;
+    }
+    if (this.popT-- > 0) return; const p = this.inflated(); if (!p) { this.popT = -1; return; }
+    p.popped = true; this.wp(p, p.c, PP); this.ph.emit('pop', PP.x, PP.y + .8, PP.z, p.d.id, this.popNo++, this); this.invuln = Math.max(this.invuln, 2.2); /* the drop is the joke, not a repair bill */
+    this.survey(); const left = this.parts.filter(q => q.alive && !q.popped && q.d.balloon && this.att(q)).length; this.popT = clamp(Math.floor(48 / Math.max(1, left)), 2, 8);
+  }
+  private popNo = 0;
+  private inflated() { return this.parts.find(p => p.alive && !p.popped && !!p.d.balloon && this.att(p)); }
   /** speeds just before the solver runs: contacts may stop a vehicle dead, but they may not fire it like a pip */
   private v0: number[] = []; private sq = 0; brace() { for (let i = 0; i < this.grp.length; i++) { const g = this.grp[i]; if (!g.dead) { const v = g.body.linvel(); this.v0[i] = Math.hypot(v.x, v.y, v.z); } } }
   post() { // tame anything that got silly

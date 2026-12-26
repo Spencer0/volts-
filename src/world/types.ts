@@ -25,7 +25,12 @@ export interface Lamp { x: number; y: number; z: number; col: number; r: number 
 export interface Ramp { x: number; y: number; z: number; yaw: number; name: string }
 /** Hiding place for one of the parts crates. how = how it can be reached. */
 export interface CrateSpot { id: string; x: number; y: number; z: number; how: 'ground' | 'smash' | 'height' | 'air' | 'water' | 'deep' | 'moving' | 'tight' | 'push'; stage: number; hint: string }
+/** A ceiling that does not care for balloons: anything reaching y inside this footprint loses them. */
+export interface Spikes { x0: number; x1: number; z0: number; z1: number; y: number; /** the ceiling: anything above it is over the roof, not under the spikes */ top: number }
+/** how far the workshop spikes hang above its floor, and how far they reach from its middle */
+export const SPIKE_TIP = 7.2, SPIKE_HX = 28, SPIKE_HZ = 16;
 export interface Layout {
+  spikes?: Spikes[];
   /** square height grid covering -HALF..HALF, (n x n) samples, row-major by z then x. Must equal the visible terrain exactly (bilinear cells split along the same diagonal as the Rapier heightfield is not guaranteed, so keep roads gently sloped). */
   n: number; heights: Float32Array;
   /** surface id per terrain cell of the finer (m x m) grid */

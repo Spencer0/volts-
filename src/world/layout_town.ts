@@ -1,6 +1,6 @@
 /** Hand-placed Standstill, part one: garage, the Mile, Estates, Too Much. Local frames: the front of a building faces local -Z. */
 import { Builder, Item } from './layout_core';
-import { Surf, District } from './types';
+import { Surf, District, SPIKE_TIP, SPIKE_HX, SPIKE_HZ } from './types';
 import { ROOFS } from './roofs';
 const PI = Math.PI, H = PI / 2;
 export type Fr = { x: number; y: number; z: number; yaw: number; rx?: number; rz?: number };
@@ -34,6 +34,7 @@ export function garage(b: Builder) {
   const Y = 5; b.pad(-250, 116, 0, 176, 152, Y, 12, .99); b.area(-250, 87, 0, 124, 88, Surf.Concrete, 0xb5b0a6); b.area(-250, 148, 0, 60, 36, Surf.Concrete, 0x9a938a); b.reserve(-250, 100, 0, 128, 150);
   b.item('garage', -250, 148, 0, 60, 9, 36, { abs: Y, c: 0, s: 14 }); const f = { x: -250, y: Y, z: 148, yaw: 0 }; const W = (x: number, y: number, z: number, hx: number, hy: number, hz: number) => b.lbox(f, x, y, z, hx, hy, hz);
   W(0, 4.5, 18.4, 30.8, 4.7, .4); W(-30.4, 4.5, 0, .4, 4.7, 18.4); W(30.4, 4.5, 0, .4, 4.7, 18.4); W(-24.2, 4.5, -18.2, 6.6, 4.7, .4); W(24.2, 4.5, -18.2, 6.6, 4.7, .4); W(0, 8.6, -18.2, 17.6, .8, .4); W(0, 9.7, 0, 31.4, .5, 19);
+  b.spikes.push({ x0: -250 - SPIKE_HX, x1: -250 + SPIKE_HX, z0: 148 - SPIKE_HZ, z1: 148 + SPIKE_HZ, y: Y + SPIKE_TIP, top: Y + 9.2 });
   // furniture along the side walls only
   W(-28.4, .6, 2, 1.2, .6, 5); W(-28.8, 1.6, -10.5, .9, 1.6, 4); W(28.8, 1.6, 4, .9, 1.6, 6); W(-22.4, .5, -15.8, 3.4, .5, 1); W(25, .35, -9.5, 3, .35, 3); W(28.9, 1.4, -14.6, .8, 1.4, 2.4);
   b.spot('buildpad', -250, 140, 0, { r: 7, y: Y }); for (let i = 0; i < 5; i++) b.spot('bay' + i, -250 - (i - 2) * 9.6, 157.6, 0, { r: 4.5, y: Y }); b.spot('garage_door', -240.5, 128.5, 0, { y: Y }); b.spot('mechanic', -272.5, 142, -H, { y: Y }); b.spot('npc_odile', -274.5, 139, -H, { y: Y }); b.spot('wreck', -225, 138.5, 0, { r: 3, y: Y + .7 }); b.spot('trophies', -223.6, 152, H, { y: Y }); b.spot('garage', -250, 122, 0, { y: Y });

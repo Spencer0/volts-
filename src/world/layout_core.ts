@@ -1,6 +1,6 @@
 /** World builder core: terrain, splined roads, decks, the storm drain, collision helpers. Pure data, runs in Node. */
 import { Vector3, Quaternion, Euler } from 'three';
-import { HALF, Surf, Layout, District, ColBox, ColMesh, ColCyl, Prop, PropType, Spot, Pool, RoadNode, RoadEdge, Lamp, Ramp, CrateSpot } from './types';
+import { HALF, Surf, Layout, District, ColBox, ColMesh, ColCyl, Prop, PropType, Spot, Pool, RoadNode, RoadEdge, Lamp, Ramp, CrateSpot, Spikes } from './types';
 import { Rng, clamp, lerp, smooth, noise2, fbm } from '../core/math';
 import type { Act, Folk } from './dense_pen';
 export interface Sight { k: string; x: number; z: number; h: number; r: number }
@@ -78,7 +78,7 @@ const pchip = (S: number[], Y: number[], s: number) => { let i = 0; while (i < S
 export const yawOf = (dx: number, dz: number) => Math.atan2(-dx, -dz);
 export class Builder {
   rng = new Rng(1871); H = new Float32Array(N * N); lock = new Float32Array(N * N); surf = new Uint8Array(MS * MS).fill(Surf.Grass); occ = new Uint8Array(MS * MS);
-  boxes: ColBox[] = []; meshes: LookMesh[] = []; cyls: ColCyl[] = []; propTypes: PropType[] = []; props: (Prop & { v?: number })[] = []; spots: Spot[] = []; pools: Pool[] = []; nodes: RoadNode[] = []; edges: RoadEdge[] = []; lamps: Lamp[] = []; ramps: Ramp[] = []; crates: CrateSpot[] = [];
+  boxes: ColBox[] = []; meshes: LookMesh[] = []; cyls: ColCyl[] = []; propTypes: PropType[] = []; props: (Prop & { v?: number })[] = []; spots: Spot[] = []; pools: Pool[] = []; nodes: RoadNode[] = []; edges: RoadEdge[] = []; lamps: Lamp[] = []; ramps: Ramp[] = []; crates: CrateSpot[] = []; spikes: Spikes[] = [];
   items: Item[] = []; signs: SignPlace[] = []; paints: Paint[] = []; areas: World['areas'] = []; drain: DrainStation[] = []; barriers: World['barriers'] = {}; bulbs: { n: number; r: number }[] = []; nid: Record<string, number> = {}; ptIx: Record<string, number> = {}; lampProp: number[] = [];
   late: (() => void)[] = []; /** roof edges that run on a building top: no deck mesh */ noMesh = new Set<number>();
   constructor() { const H = this.H; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) H[j * N + i] = baseHeight(-HALF + i * CS, -HALF + j * CS); }
