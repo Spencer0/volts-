@@ -10,6 +10,7 @@ import { Layout, Spot } from '../world/types';
 import { ITEMS } from '../data/items';
 import { FOES } from '../data/foes';
 import type { Variance } from './variance';
+import type { Rider } from './riders';
 export type Medal = 0 | 1 | 2 | 3;
 export interface Brief { goal: string; terrain: string; conditions: string; opposition: string }
 export interface Line { who: string; text: string }
@@ -36,7 +37,7 @@ export function mission(o: Def0): MissionDef { const kind = o.kind ?? 'main', V 
 export class MissionRun {
   L: Layout; player!: Vehicle; state: 'count' | 'run' | 'won' | 'lost' = 'count'; t = 0; medal: Medal = 0; why = ''; rng = new Rng(1); design: Design; assist: number; bot: boolean; carry: Carry | null;
   hud: { goal: string; timer?: { t: number; down?: boolean; par?: number }; count?: { n: number; of: number; what: string }; bars: { name: string; v: number; foe?: boolean }[]; place?: [number, number]; note?: string } = { goal: '', bars: [] };
-  markers: Marker[] = []; actors: Actor[] = []; items: Thing[] = []; ev: MEv[] = []; decals: Decal[] = []; /** the finale machine, when there is one: the view copies its state */ variance: Variance | null = null;
+  markers: Marker[] = []; actors: Actor[] = []; riders: Rider[] = []; items: Thing[] = []; ev: MEv[] = []; decals: Decal[] = []; /** the finale machine, when there is one: the view copies its state */ variance: Variance | null = null;
   /** things that happened during the last ph.step(): kernels read these */ hits: Ev[] = []; touch: Contact[] = []; /** survives restarts: finale checkpoint and vehicle damage */ save: any = {}; attempts = 0; /** final score for score missions */ score = 0; /** finale: the movement reached, 0..4. Kept across restart() */ leg = 0;
   private ticks: (() => void)[] = []; private aimFn: (() => Target | null) | null = null; private wait = 0; private mid = 1; private keepT: Set<Thing>; private keepZ: Set<any>; private oldHit: any; private old: { rain: number; wx: number; wy: number; wz: number }; private hidden: number[] = []; private wreckT = -1; private limitT = 0; private onLimit: (() => void) | null = null; private endFns: (() => void)[] = []; private said = new Set<string>(); wreckOk = false; private spawnAt = { x: 0, y: 0, z: 0, yaw: 0 };
   constructor(public ph: Phys, public def: MissionDef, design: Design, opt: { bot?: boolean; assist?: number; carry?: Carry | Design[] | null } = {}) {
@@ -107,7 +108,7 @@ export class MissionRun {
   /** run f when the countdown ends */
   onStart(f: () => void) { this.startFns.push(f); }
   private sweepUp() {
-    const ph = this.ph; for (const f of this.endFns) f(); this.endFns = []; for (const a of this.actors) a.v.remove(); if (this.player && !this.player.dead) this.player.remove(); this.player = null as any; for (const t of [...ph.things]) if (t.prop < 0 && !this.keepT.has(t)) ph.kill(t); const S = (ph as any).shots; if (S) S.length = 0; for (const z of [...ph.zones]) if (!this.keepZ.has(z)) ph.dropZone(z); this.actors = []; this.items = []; this.markers = []; this.decals = []; this.ticks = []; this.startFns = []; this.aimFn = null; this.variance = null; this.touch.length = 0; this.hidden = []; ph.resetProps();
+    const ph = this.ph; for (const f of this.endFns) f(); this.endFns = []; for (const a of this.actors) a.v.remove(); if (this.player && !this.player.dead) this.player.remove(); this.player = null as any; for (const t of [...ph.things]) if (t.prop < 0 && !this.keepT.has(t)) ph.kill(t); const S = (ph as any).shots; if (S) S.length = 0; for (const z of [...ph.zones]) if (!this.keepZ.has(z)) ph.dropZone(z); this.actors = []; this.riders = []; this.items = []; this.markers = []; this.decals = []; this.ticks = []; this.startFns = []; this.aimFn = null; this.variance = null; this.touch.length = 0; this.hidden = []; ph.resetProps();
   }
   private go: string | null = null;
   /** finale: clear the stage and set up the next movement at the end of this step. The attempt goes on; `save` and `leg` stay. */

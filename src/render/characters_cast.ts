@@ -14,7 +14,24 @@ function specs(k: Sk, y: number, r: number, x: number, col: number, lens?: numbe
 /** peaked cap */
 function peak(k: Sk, T: number, col: number, brim: number, band: number, h = .12, lean = .05, wide = 1.12, badge = 0xe8b84a) { const b = k.B, E = k.he > 3 ? 4.6 : 2.3, y = k.hc + b.hh * T, w = b.hw * k.hr(T) + .02, d = b.hd * k.hr(T) + .02; k.bone(B.head).col(band, M.CLOTH).loft([[y - .02, w * .9, d * .9, 0, 0, .6], [y - .018, w * 1.01, d * 1.01], [y + .045, w, d], [y + .05, w * .9, d * .9]], 14, E); k.col(col, M.CLOTH).loft([[y + .04, w * .98, d * .98, 0, 0, .8], [y + .04 + h * .5, w * wide, d * wide, 0, -.01], [y + .04 + h * .85, w * wide * .97, d * wide * .97, 0, -.012, 1.06], [y + .04 + h, w * .6, d * .6, 0, 0, 1.03], [y + .036 + h, 0, 0, 0, 0]], 14, E); k.col(brim, M.PLASTIC).in(0, y - .004, -d * .42, .22 + lean, 0, 0, g => (g as Sk).loft([[-.012, w * .8, d * .92, 0, 0, .7], [.0, w * .88, d * .98], [.012, w * .8, d * .9], [.013, 0, 0]], 14, 2.2)); if (badge) k.col(badge, M.METAL).in(0, y + .05, -d - .006, F, 0, 0, g => g.lathe([[.036, 0], [.03, .012], [.016, .012], [.012, .02], [0, .022]], 6)); return y; }
 const clipboard = (k: Sk, col = 0xb78fd6) => { const [x, y, z] = handP(k, -1); k.bone(B.prop).in(x + .03, y - .02, z - .1, 0, 0, 0, g => { g.col(col, M.PLASTIC).box(.2, .28, .018, 0, .02, 0, .008).col(0xfffaf0, M.PLASTIC).box(.17, .23, .008, 0, .005, .012, .002); g.col(0x9a86a8, M.MATTE); for (let i = 0; i < 4; i++) g.box(.12 - i % 2 * .03, .009, .004, -.008 - i % 2 * .014, .07 - i * .04, .018, 0); g.col(0xe8b84a, M.METAL).box(.08, .035, .024, 0, .145, .006, .008); g.col(0xfff4e0, M.PLASTIC).box(.13, .1, .004, 0, .03, -.011, 0).col(0xd8332a, M.PLASTIC).box(.1, .022, .004, 0, .05, -.014, 0).box(.1, .012, .004, 0, .018, -.014, 0).box(.07, .012, .004, .015, -.002, -.014, 0); }); };
+/** six to a school run: one blazer, six heads of hair */
+function pupil(skin: number, hr: number, bag: number, style: number): Cast {
+  return {
+    body: { hip: .36, thigh: .15, shin: .145, foot: .065, sh: .27, neck: .315, waist: .1, sw: .155, chestW: .135, waistW: .13, hipW: .13, depth: .1, belly: .01, armU: .125, armF: .125, armR: .045, foreR: .04, hand: .058, legR: .058, legX: .068, footL: .12, hw: .215, hh: .22, hd: .205, jaw: .04, eyeR: .084, eyeX: .086, eyeY: -.012, browY: .11, browT: .016, mouthY: -.13, mouthW: .065 },
+    pal: { skin, hair: hr, top: 0x7a45b0, low: 0x565a6e, shoe: 0x3a3040, iris: 0x7a5030, blush: mix(skin, 0xd8504a, .35), brow: hr },
+    build(k) {
+      const b = k.B, y = b.hip, hc = k.hc; legs(k, .55, .2, 0xfaf6ec, .01); k.torso(.03, { flare: .05 }); arms(k, .95, .14, 1.15); k.suit(0xffffff, 0xf3b52f, { v: .11, w: .05, lapel: 0x54307e }); buttons(k, 0, [.07, .025], 0xf3b52f, .012);
+      k.head().face({ ears: .95, freckles: style === 1 }).nose(.04, .034, .042, -.052);
+      k.bone(B.head).col(hr, M.CLOTH).cap(.022, a => .55 * front(a) ** .7 - .5 * (1 - front(a)), 14, 4);
+      if (style === 1) for (const s of [-1, 1]) k.puff(.11, s * .23, hc + .17, .03, 31 + s, .11, 9, 6, 1); else if (style === 2) k.puff(.15, 0, hc + .22, .05, 7, .18, 9, 6);
+      // the rucksack, with its L
+      k.bone(B.chest).col(bag, M.CLOTH).box(.24, .25, .12, 0, y + .14, b.depth + .065, .045); k.col(0xfdf6e6, M.PLASTIC).box(.11, .11, .012, 0, y + .14, b.depth + .13, .006).col(0xd8332a, M.PLASTIC).box(.02, .065, .008, .018, y + .14, b.depth + .138, .002).box(.052, .02, .008, .002, y + .118, b.depth + .138, .002);
+    },
+    sec: () => [], rest: 'neutral', slouch: 0, energy: 1.5, arms: 'side',
+  };
+}
 export const CAST: Record<string, Cast> = {
+  pupil0: pupil(0xf0c8ac, 0x4a2c1a, 0x2fa39a, 0), pupil1: pupil(0xd29a6c, 0xd8762a, 0xf08a2a, 1), pupil2: pupil(0x6e4430, 0x221c28, 0x3f7fd0, 2), pupil3: pupil(0xf0b898, 0xe8c25a, 0xe0406a, 0), pupil4: pupil(0x9a6242, 0x2c1a14, 0x6fae3a, 1), pupil5: pupil(0xc88e68, 0x7a4a28, 0xf3b52f, 2),
   // ---------------------------------------------------------------- the new owner
   player: {
     body: { hip: .58, sh: .39, neck: .43, waist: .14, chestW: .205, waistW: .2, hipW: .195, depth: .15, sw: .222, hw: .25, hh: .25, hd: .235, eyeX: .094, eyeR: .092, eyeY: -.018, eyeH: 1.14, browY: .102, browT: .019, mouthY: -.16, mouthW: .088, armR: .066, foreR: .064, hand: .084, footL: .165, jaw: .03 },

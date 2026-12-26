@@ -1,4 +1,5 @@
 /** Style Lab stages for wheels, buildings and light: a camera on something worth judging, and an hour slider. Everything is put back when the stage closes. */
+import { MarkerView } from '../render/markers';
 import { PickupView } from '../render/pickups';
 import * as T from 'three';
 import { PAD, PADYAW, type Game } from './game'; import { el, html } from './ui'; import { STAGES } from './lab'; import { GB, M } from '../render/kit'; import { uber } from '../render/material'; import { VehicleView } from '../render/vehicleView'; import { BLUE } from '../sim/blueprints'; import type { Item } from '../world/layout_core'; import type { Design } from '../sim/design';
@@ -91,4 +92,39 @@ STAGES.desk = g => {
     down = () => { g.bui.show(false); g.b.close(); g.shotCam = was.s; g.under = was.u; C.yaw = was.yaw; C.pitch = was.pitch; C.dist = was.dist; C.look.copy(was.look); };
   }
   return () => { for (const e of still) e.inert = false; down(); };
+};
+
+// Use the same markers as free roam, independent of mission availability.
+STAGES.oddjobs = (g,box)=>{
+  const preview=new MarkerView(), previous={camera:g.shotCam,under:g.under};
+  const x=-262,z=74,y=g.ph.height(x,z)+.03;
+  const jobs=[{m:{kind:'side'},s:{x,y,z:z-6}},{m:{kind:'main'},s:{x,y,z:z+6}}];
+  g.gfx.scene.add(preview.group);
+  const singleJob=jobs.slice(0,1);
+  const row=el('div','labplay');
+  let shot=0;
+  const aim=()=>{
+    const width=Math.max(.25,(innerWidth-Math.min(374,innerWidth*.46))/innerHeight);
+    const d=shot===1?Math.max(9,8/width):Math.max(15,(shot===2?56:36)/width);
+    const at=shot===1?z-6:z;
+    g.shotCam=aside({p:[x+d,y+4+d*.22,at],l:[x,y+3.2,at],f:40});
+  };
+  ['Compare','Close up','Far away'].forEach((name,i)=>{
+    const b=html(i?'':'on',name,'button');
+    b.onclick=()=>{shot=i;aim();for(const item of row.children)item.classList.toggle('on',item===b);};
+    row.append(b);
+  });
+  box.append(row);
+  g.under=false;
+  aim();addEventListener('resize',aim);
+  let frame=0;
+  const tick=(t:number)=>{
+    preview.jobs(shot===1?singleJob:jobs,g.gfx.cam.position,t/1000);
+    frame=requestAnimationFrame(tick);
+  };
+  frame=requestAnimationFrame(tick);
+  return ()=>{
+    removeEventListener('resize',aim);cancelAnimationFrame(frame);
+    preview.dispose();g.shotCam=previous.camera;g.under=previous.under;
+  };
 };
