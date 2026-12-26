@@ -103,7 +103,7 @@ export function fittingRoom(g?:Game) {
         choices.append(button(inspect?'See crate':kind==='Ice'?'See flamer':'See hammer',inspect,()=>{
           inspect=!inspect;demo=-1;angle=-.55;draw();
         }));
-        caption.textContent+=kind==='Ice'?' Find F by the wind tunnel.':' Find H by the crash wall.';
+        caption.textContent+=kind==='Ice'?' Find F on a Civic Quarter roof.':' Find H on the bait shop roof.';
       }
       const start=button(box?(kind==='Ice'?'Melt ice':kind==='Armored'?'Hammer strike':'Ram timber'):'Pull in & change',false,()=>{
         inspect=false;broken=false;demo=performance.now();start.disabled=true;

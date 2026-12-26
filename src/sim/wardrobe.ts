@@ -1,3 +1,4 @@
+import { heightAt } from '../world/layout';
 import { crateKind } from './freight';
 import { Vector3 } from 'three';
 import type { Roads } from './driver';
@@ -51,19 +52,14 @@ export function unlock(s:{skins:string[]},id:string) {
 
 // Stable road anchors. The reward ID doubles as the save key.
 export function boxes(roads:Roads) {
-  const anchors = [
-    [-250,77],[-334,21],[-165,28],[-400,-53],[-402,173],[-478,26],[0,39],[198,33],
-    [430,13],[-295,-129],[-96,-141],[94,-143],[275,-72],[0,-218],[0,-356],[0,-554],
-    [-410,-232],[-363,-363],[251,-251],[284,-363],[4,102],[76,179],[238,172],[287,98],
-    [332,272],[-9,280],[-40,395],[-558,30],[-603,300],[-581,425],[-484,537],[-332,582],
-    [-70,520],[67,464],[197,410],[300,388],[529,270],[552,126],[560,-110],[562,-244],
-    [551,-339],[400,-443],[260,-457],[119,-466],[-91,-460],[-461,-417],[-589,-240],[-577,-102]
+  // Every crate is on grass or paving, in a park or a yard or beside one: never on a road.
+  const spots = [
+    [-250,77],[-418,-126],[-109,-89],[-448,-119],[-880,350],[-622,-58],[46,13],[199,57],
+    [431,35],[-286,-153],[-89,-124],[93,-170],[305,-94],[-41,-215],[-25,-355],[-26,-531],
+    [-395,-239],[-377,-383],[271,-243],[297,-346],[91,62],[146,144],[240,208],[312,90],
+    [346,259],[180,218],[670,415],[-594,-72],[-890,530],[-960,385],[-805,635],[-790,-105],
+    [295,335],[212,370],[212,432],[355,404],[517,257],[582,126],[582,-100],[585,-244],
+    [541,-337],[401,-431],[261,-435],[117,-437],[-92,-485],[-450,-412],[-632,-222],[-623,-88]
   ];
-  return skins.map((skin,i)=>{
-    const [x,z]=anchors[i];
-    const p=roads.nearest(x,z,undefined,k=>k==='street'||k==='avenue');
-    const pos=new Vector3(p.x,p.y,p.z);
-    if(!i) pos.set(x,5,z);
-    return {skin,pos,kind:crateKind(i),heat:0,bumped:-10};
-  });
+  return skins.map((skin,i)=>{ const [x,z]=spots[i]; const pos=new Vector3(x,i?heightAt(roads.L,x,z):5,z); return {skin,pos,kind:crateKind(i),heat:0,bumped:-10}; });
 }

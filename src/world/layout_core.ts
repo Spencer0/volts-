@@ -30,7 +30,24 @@ export interface PathOpt { kind: RoadEdge['kind']; w: number; lanes: number; spe
 export const LAKE = { x: 380, z: 800, r: 340 };
 export const MOUNT = { x: 920, z: -940, r: 186, y: 95, b: 12 }, QUARRY = { x: 880, z: -560, r: 100, y: 14, f: -12, rb: 44 }, FALLS = { x: -35, z: 850, r: 76, y: 42, b: 5 };
 /** Shore distance (metres, positive = land) */
-export function shore(x: number, z: number) { const dx = x - LAKE.x, dz = z - LAKE.z, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx); let R = LAKE.r * (1 + .045 * Math.sin(3 * a + 1) + .03 * Math.sin(5 * a - .5)); R -= 34 * Math.pow(Math.max(0, Math.sin(a)), 3); return d - R; }
+export function lakeShore(x: number, z: number) { const dx = x - LAKE.x, dz = z - LAKE.z, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx); let R = LAKE.r * (1 + .045 * Math.sin(3 * a + 1) + .03 * Math.sin(5 * a - .5)); R -= 34 * Math.pow(Math.max(0, Math.sin(a)), 3); return d - R; }
+/** The newer, smaller lake, out past the Ring Road. */
+export const MERE = { x: 745, z: -300, r: 126 };
+export function mereShore(x: number, z: number) { const dx = x - MERE.x, dz = z - MERE.z, a = Math.atan2(dz, dx); return Math.hypot(dx, dz) - MERE.r * (1 + .06 * Math.sin(3 * a + 2) + .045 * Math.sin(5 * a)); }
+/** Where the west coast runs: dead straight along the boardwalk, wandering elsewhere, stepping back for the end of Interstate 0. */
+export function coastX(z: number) { const off = smooth(0, 120, Math.max(-240 - z, z - 420)); return -1112 + off * (14 * Math.sin(z * .012) + 7 * Math.sin(z * .029 + 2)) - 30 * Math.exp(-(((z + 475) / 70) ** 2)); }
+export const seaShore = (x: number, z: number) => x - coastX(z);
+/** Distance to the nearest water's edge: positive on land, negative in the lake, the other lake, or the sea. */
+export const shore = (x: number, z: number) => Math.min(lakeShore(x, z), mereShore(x, z), seaShore(x, z));
+/** The rock the lighthouse stands on. */
+export const SKERRY = { x: -1164, z: -330 };
+/** Lake Superfluous and the sea are dug after the town is laid out, so that everything else stays exactly where it was. */
+export function dug(x: number, z: number, y: number) {
+  const fine = fbm(x * .03, z * .03, 2);
+  { const s = mereShore(x, z); if (s < 60) { if (s >= 0) y = Math.min(y, Math.max(s * .115 + smooth(0, 4, s) * .15, lerp(s * .115, y, smooth(24, 60, s)))); else y = -10 * Math.pow(clamp(-s / 75), 1.1) - Math.min(1, -s * .05) * fine; const I = Math.hypot(x - MERE.x, z - MERE.z); if (I < 46) y = Math.max(y, 2.8 - Math.pow(I / 26, 4) * 2.6); } }
+  { const s = seaShore(x, z); if (s < 60) { if (s >= 0) y = Math.min(y, Math.max(s * .09 + smooth(0, 4, s) * .15, lerp(s * .09, y, smooth(22, 60, s)))); else y = -Math.min(9, -s * .16) - Math.min(1, -s * .05) * fine * .8; const R = Math.hypot(x - SKERRY.x, z - SKERRY.z); if (R < 26) y = Math.max(y, 2.6 - Math.pow(R / 15, 4) * 2.4); } }
+  return y;
+}
 export const mountY = (d: number) => MOUNT.b + (MOUNT.y - MOUNT.b) * Math.pow(clamp(1 - (d - 38) / (MOUNT.r - 38)), 1.12);
 export const mountR = (y: number) => 38 + (MOUNT.r - 38) * (1 - Math.pow(clamp((y - MOUNT.b) / (MOUNT.y - MOUNT.b)), 1 / 1.12));
 /** Natural ground before roads and buildings. */
@@ -50,7 +67,7 @@ export function baseHeight(x: number, z: number) {
   // Mount Liability (fibreglass)
   { const d = Math.hypot(x - FALLS.x, z - FALLS.z); if (d < FALLS.r) { const t = 1 - clamp((d - 13) / (FALLS.r - 13)); y = Math.max(y, FALLS.b + (FALLS.y - FALLS.b) * Math.pow(t, 1.05)); } }
   // Lake
-  { const s = shore(x, z); if (s < 60) { if (s >= 0) y = Math.min(y, Math.max(s * .115 + smooth(0, 4, s) * .15, lerp(s * .115, y, smooth(30, 60, s)))); else { const q = -s; y = -26 * Math.pow(clamp(q / 235), 1.12) - Math.min(1, q * .05) * (fine) * 1.6; y -= 3.5 * Math.exp(-((x - 440) ** 2 + (z - 770) ** 2) / 1800); }
+  { const s = lakeShore(x, z); if (s < 60) { if (s >= 0) y = Math.min(y, Math.max(s * .115 + smooth(0, 4, s) * .15, lerp(s * .115, y, smooth(30, 60, s)))); else { const q = -s; y = -26 * Math.pow(clamp(q / 235), 1.12) - Math.min(1, q * .05) * (fine) * 1.6; y -= 3.5 * Math.exp(-((x - 440) ** 2 + (z - 770) ** 2) / 1800); }
       const I = Math.hypot(x - 520, z - 905); if (I < 130) y = Math.max(y, 5.2 - Math.pow(I / 30, 1.7) * 4.4);
       const B = Math.hypot((x - 285) * .45 + (z - 655) * .12, (z - 655) * .9 - (x - 285) * .2); y = Math.max(y, .32 - Math.pow(B / 20, 1.7) * 1.7 + fine * .2); } }
   // World edge: hills nobody bothers to climb
