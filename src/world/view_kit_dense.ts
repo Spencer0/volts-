@@ -6,7 +6,7 @@ import type { Ctx, Kit } from './view_kit_base';
 import { Pen, V3, O, Spin, M, ears, PLACES, Place } from './dense_pen';
 import type { SignStyle } from './signs';
 import { GROUNDS } from './dense_ground';
-const PI = Math.PI; const by = new Map<string, Place>(); const of = (id: string) => { if (!by.size) for (const p of [...PLACES, ...Object.values(GROUNDS)]) by.set(p.id, p); return by.get(id); };
+const PI = Math.PI; const by = new Map<string, Place>(); const of = (id: string) => { if (!by.size) for (const p of [...PLACES, ...Object.values(GROUNDS)]) by.set(p.id, p); return by.get(id) ?? GROUNDS[id]; };
 export interface Move { x: number; y: number; z: number; how: Spin; speed: number; amp: number; m: T.Matrix4; geo: WB }
 class DrawPen extends Pen {
   /** the ground between places: plainer edges, there is a lot of it */ plain = false; n = 0; col = 0xffffff; mat = 0; moves: Move[] | null = null;

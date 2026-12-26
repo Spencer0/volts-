@@ -70,3 +70,4 @@ Found by playing the built page in a headless browser, by bots, or by reading th
 | Story order | 300 random orders of play: never fewer than 3 main jobs open before the last few, finale opens after 24 wins, no dead ends | the real job list |
 | On foot | out of the vehicle, walk, jump, pick up a crate, carry it, put it down, get back in | the real game, real keys |
 | Hedge disguise | parked under a hedge the pursuit gives up in 5 s; parked in the open it fines you after 16 to 27 s | the real game, 3 tries each |
+| Denser map | every job run by the test drivers on the old and new map: all still winnable, victory lap harder (12 wins of 49, was 18). Numbers in `docs/DENSITY.md` | simulation and software drawing, not played by a person |
