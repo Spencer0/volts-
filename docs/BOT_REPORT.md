@@ -1,24 +1,24 @@
 # Bot report
 
-Written by `node tools/run.mjs bots/suite.ts report` from 2817 runs over 60 of the 60 missions that exist.
+Written by `node tools/run.mjs bots/suite.ts report` from 2862 runs over 60 of the 60 missions that exist.
 
 ## Targets of section 14
 
 | Measure | Target | Measured | |
 |---|---|---|---|
-| Functionally different types that can win each mission | at least 3 | 56 of 59 missions; short: schoolrun (2), dropoff (2), trolley500 (1). Counting first tries only: 54; short: schoolrun (2), rushhour (2), dropoff (2), takeover (2), trolley500 (1) | **missed** |
+| Functionally different types that can win each mission | at least 3 | 56 of 59 missions; short: schoolrun (2), dropoff (2), trolley500 (1). Counting first tries only: 55; short: schoolrun (1), quarryclimb (2), dropoff (2), trolley500 (1) | **missed** |
 | Missions winnable with parts available then | 100% | 100% | met |
-| Won by any single unchanged vehicle, basic | max 40% | 39.7% (Gentle Persuasion, 23 of 58; 39.7% of the 58 it could enter) | met |
-| Won by any single unchanged vehicle, gold | max 15% | 13.8% (Shade & Regret, 8 of 58) | met |
-| Won just by adding engines to an early car | max 15% | 32.8% (gold 6.9%). In 3 of them the engines made the difference; the rest the early car wins as it is | **missed** |
-| Parts in at least one gold-winning design | all 150 | 150. Without the runs made to test neglected parts: 122 | met |
+| Won by any single unchanged vehicle, basic | max 40% | 41.4% (bruiser, 24 of 58; 41.4% of the 58 it could enter) | **missed** |
+| Won by any single unchanged vehicle, gold | max 15% | 15.5% (Shade & Regret, 9 of 58) | **missed** |
+| Won just by adding engines to an early car | max 15% | 37.9% (gold 3.4%). In 4 of them the engines made the difference; the rest the early car wins as it is | **missed** |
+| Parts in at least one gold-winning design | all 150 | 149; not: blimp. Without the runs made to test neglected parts: 120 | **missed** |
 | Parts in every winning design of a mission, beyond seat and basic power (engine, jerry can, plain cubes) | none | divebar: battery, ballast, screw; boss_gazebo: egger | **missed** |
 | Beginner builds that drive controllably | over 95% | 97.3% of 480 | met |
 | Finale with unmodified blueprints | under 10% | 0% of 40 tries | met |
 | Finale with five well-designed vehicles | 40-60% | 52.5% of 40 tries | met |
-| Main story length | 8-10 h | 10 h 55 min for the 40 main missions alone, 14 h 34 min with 17 side missions (model) | **missed** |
+| Main story length | 8-10 h | 10 h 53 min for the 40 main missions alone, 14 h 32 min with 17 side missions (model) | **missed** |
 | Average gap between unlocks | 6-8 min | 6.7 min over 131 unlocks (model); longest 35 min after finale | met |
-| Explosions, tunnelling, lost vehicles, crashes, leaks | zero | 0 in 2817 runs | met |
+| Explosions, tunnelling, lost vehicles, crashes, leaks | zero | 0 in 2862 runs | met |
 
 ## Method, and what it cannot show
 
@@ -41,97 +41,97 @@ Bots are not people. They prove that something is possible; they say nothing abo
 
 | # | Mission | Stage | Tag | Runs | Won | Gold | Types | Ways of moving | Engineers | Blueprints | Beginners | Median win |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | bins | 1 | push | 24 | 54.2% | 8.3% | 6 | car, blown | 75% | 80% | 0% | 92 s |
-| 2 | burgers | 1 | balance | 24 | 45.8% | 37.5% | 4 | car | 100% | 40% | 50% | 19 s |
+| 1 | bins | 1 | push | 24 | 58.3% | 12.5% | 7 | car, blown, amphibian | 75% | 60% | 0% | 80 s |
+| 2 | burgers | 1 | balance | 24 | 45.8% | 41.7% | 4 | car | 100% | 40% | 50% | 19 s |
 | 3 | speedlimit | 1 | race | 26 | 96.2% | 34.6% | 6 | car, blown | 100% | 100% | 50% | 21 s |
-| 4 | mediumdrink | 1 | tow | 24 | 100% | 25% | 7 | car, blown | 100% | 100% | 100% | 23 s |
-| 5 | schoolrun | 1 | passengers | 25 | 32% | 12% | 2 | car | 100% | 33.3% | 50% | 66 s |
-| 6 | lawn_enforcement | 1 | mow | 24 | 70.8% | 8.3% | 8 | car, blown, amphibian | 100% | 83.3% | 50% | 95 s |
-| 7 | trolleys | 1 | tow | 24 | 91.7% | 16.7% | 7 | car, blown | 100% | 83.3% | 100% | 70 s |
-| 8 | mattresses | 1 | catch | 25 | 80% | 20% | 5 | car | 100% | 83.3% | 50% | 54 s |
-| 9 | quarryclimb | 1 | climb | 24 | 25% | 8.3% | 3 | car, amphibian | 100% | 16.7% | 0% | 65 s |
-| 10 | boss_mower (boss) | 1 | fight | 24 | 75% | 12.5% | 6 | car, blown | 100% | 83.3% | 100% | 69 s |
-| 11 | pedalos | 2 | tow | 35 | 40% | 8.6% | 6 | car, amphibian, airship | 54.5% | 50% | 100% | 175 s |
+| 4 | mediumdrink | 1 | tow | 24 | 100% | 20.8% | 7 | car, blown | 100% | 100% | 100% | 23 s |
+| 5 | schoolrun | 1 | passengers | 25 | 24% | 12% | 1 | car | 100% | 33.3% | 0% | 73 s |
+| 6 | lawn_enforcement | 1 | mow | 24 | 70.8% | 16.7% | 7 | car, blown, amphibian | 100% | 66.7% | 100% | 94 s |
+| 7 | trolleys | 1 | tow | 24 | 87.5% | 8.3% | 7 | car, blown | 100% | 100% | 100% | 64 s |
+| 8 | mattresses | 1 | catch | 25 | 88% | 12% | 6 | car, blown | 75% | 83.3% | 100% | 54 s |
+| 9 | quarryclimb | 1 | climb | 24 | 25% | 8.3% | 2 | car, amphibian | 100% | 0% | 0% | 69 s |
+| 10 | boss_mower (boss) | 1 | fight | 24 | 62.5% | 4.2% | 6 | car, blown | 100% | 50% | 100% | 70 s |
+| 11 | pedalos | 2 | tow | 35 | 42.9% | 8.6% | 7 | car, amphibian, airship | 54.5% | 62.5% | 50% | 183 s |
 | 12 | regatta | 2 | race | 9 | 100% | 22.2% | 3 | boat, airship | 100% | 100% | 0% | 61 s |
-| 13 | flume | 2 | survive | 35 | 100% | 22.9% | 14 | car, boat, blown, amphibian, airship, tracks | 100% | 100% | 100% | 13 s |
-| 14 | toll | 2 | destroy | 31 | 67.7% | 9.7% | 11 | car, tracks, amphibian | 50% | 66.7% | 0% | 23 s |
-| 15 | rushhour | 2 | balance | 32 | 18.8% | 9.4% | 2 | car | 42.9% | 22.2% | 0% | 49 s |
-| 16 | noengine | 2 | race | 44 | 84.1% | 4.5% | 8 | soapbox, tracks, other, blown, amphibian | 81% | 0% | 100% | 113 s |
-| 17 | sumo | 2 | fight | 30 | 23.3% | 20% | 5 | car, tracks | 60% | 22.2% | 0% | 12 s |
+| 13 | flume | 2 | survive | 35 | 97.1% | 22.9% | 14 | car, blown, boat, amphibian, airship, tracks | 100% | 88.9% | 100% | 15 s |
+| 14 | toll | 2 | destroy | 31 | 71% | 6.5% | 10 | car, tracks, amphibian | 66.7% | 77.8% | 50% | 22 s |
+| 15 | rushhour | 2 | balance | 32 | 18.8% | 15.6% | 3 | car, tracks | 57.1% | 11.1% | 0% | 46 s |
+| 16 | noengine | 2 | race | 44 | 84.1% | 6.8% | 8 | blown, soapbox, tracks, other, amphibian | 85.7% | 0% | 100% | 118 s |
+| 17 | sumo | 2 | fight | 30 | 16.7% | 13.3% | 4 | car, tracks | 60% | 11.1% | 0% | 9 s |
 | 18 | lightning | 2 | height | 32 | 18.8% | 18.8% | 4 | car, tracks, blown | 57.1% | 11.1% | 0% | 32 s |
-| 19 | boss_sprungs (boss) | 2 | fight | 30 | 80% | 6.7% | 11 | car, boat, blown, tracks, amphibian | 40% | 100% | 100% | 112 s |
+| 19 | boss_sprungs (boss) | 2 | fight | 30 | 76.7% | 6.7% | 11 | car, boat, blown, tracks, amphibian | 40% | 88.9% | 100% | 86 s |
 | 20 | firstflight | 3 | fly | 42 | 14.3% | 7.1% | 3 | copter, plane, airship | 45.5% | 7.7% | 0% | 82 s |
-| 21 | airlift | 3 | lift | 44 | 11.4% | 6.8% | 3 | copter, airship | 33.3% | 7.1% | 0% | 85 s |
-| 22 | pigeon | 3 | chase | 44 | 15.9% | 2.3% | 7 | car, copter, tracks, amphibian | 8.3% | 21.4% | 50% | 133 s |
+| 21 | airlift | 3 | lift | 44 | 6.8% | 4.5% | 3 | copter, airship | 16.7% | 7.1% | 0% | 85 s |
+| 22 | pigeon | 3 | chase | 44 | 13.6% | 2.3% | 6 | plane, copter, tracks, car | 8.3% | 28.6% | 0% | 133 s |
 | 23 | divebar | 3 | dive | 49 | 10.2% | 10.2% | 3 | sub | 25% | 6.7% | 0% | 37 s |
-| 24 | theplug | 3 | pull | 46 | 30.4% | 4.3% | 10 | amphibian, boat, copter, airship, car | 53.8% | 20% | 50% | 48 s |
+| 24 | theplug | 3 | pull | 46 | 30.4% | 4.3% | 11 | amphibian, boat, copter, airship, car | 53.8% | 20% | 50% | 53 s |
 | 25 | dropoff | 3 | bomb | 45 | 8.9% | 8.9% | 2 | copter, airship | 25% | 6.7% | 0% | 81 s |
-| 26 | monsterjam | 3 | jump | 45 | 37.8% | 8.9% | 8 | car, plane, copter, blown, amphibian | 33.3% | 40% | 50% | 65 s |
-| 27 | geese | 3 | herd | 56 | 80.4% | 16.1% | 15 | blown, car, copter, amphibian, tracks | 75% | 75% | 100% | 37 s |
-| 28 | ribbon | 3 | race | 45 | 17.8% | 6.7% | 4 | car, copter, blown | 25% | 13.3% | 50% | 37 s |
-| 29 | boss_dredger (boss) | 3 | fight | 45 | 48.9% | 11.1% | 14 | car, boat, amphibian, plane, copter, airship | 61.5% | 40% | 50% | 66 s |
+| 26 | monsterjam | 3 | jump | 45 | 33.3% | 8.9% | 9 | car, copter, plane, blown, amphibian | 33.3% | 33.3% | 0% | 53 s |
+| 27 | geese | 3 | herd | 56 | 83.9% | 16.1% | 14 | car, copter, amphibian, tracks, airship, blown | 79.2% | 75% | 50% | 38 s |
+| 28 | ribbon | 3 | race | 45 | 20% | 8.9% | 3 | car, amphibian, blown | 25% | 20% | 0% | 36 s |
+| 29 | boss_dredger (boss) | 3 | fight | 45 | 53.3% | 13.3% | 14 | car, boat, amphibian, sub, plane, copter, airship | 61.5% | 60% | 50% | 63 s |
 | 30 | escape | 4 | fly | 47 | 19.1% | 10.6% | 3 | plane, copter, airship | 50% | 18.8% | 0% | 28 s |
 | 31 | movinghouse | 4 | heavy | 44 | 18.2% | 15.9% | 6 | tracks, car | 44.4% | 12.5% | 0% | 15 s |
-| 32 | takeover | 4 | defend | 44 | 6.8% | 4.5% | 2 | car | 20% | 0% | 0% | 145 s |
-| 33 | undercover | 4 | stealth | 53 | 81.1% | 28.3% | 9 | car, tracks, plane, walker | 80% | 0% | 100% | 61 s |
-| 34 | chain | 4 | chase | 47 | 57.4% | 6.4% | 14 | car, tracks, copter, plane, walker, amphibian | 75% | 43.8% | 50% | 86 s |
-| 35 | bridge | 4 | bridge | 49 | 32.7% | 32.7% | 10 | amphibian, tracks, car, walker | 57.1% | 18.8% | 50% | 94 s |
+| 32 | takeover | 4 | defend | 44 | 6.8% | 2.3% | 3 | tracks, car | 0% | 6.3% | 0% | 142 s |
+| 33 | undercover | 4 | stealth | 53 | 84.9% | 18.9% | 9 | car, tracks, plane, walker | 80% | 0% | 100% | 62 s |
+| 34 | chain | 4 | chase | 47 | 57.4% | 6.4% | 15 | plane, copter, car, amphibian, blown | 33.3% | 62.5% | 0% | 83 s |
+| 35 | bridge | 4 | bridge | 49 | 32.7% | 32.7% | 10 | amphibian, tracks, car, walker | 57.1% | 18.8% | 50% | 95 s |
 | 36 | amphib | 4 | race | 52 | 15.4% | 9.6% | 5 | amphibian, copter, airship, blown | 29.4% | 12.5% | 0% | 109 s |
-| 37 | statue | 4 | defend | 45 | 26.7% | 8.9% | 6 | car, tracks, walker, amphibian, copter | 40% | 5.9% | 50% | 17 s |
-| 38 | boss_gazebo (boss) | 4 | fight | 46 | 26.1% | 8.7% | 7 | tracks, car, hover, airship, walker, amphibian, copter | 60% | 5.9% | 0% | 58 s |
-| 39 | evidence | 5 | chase | 47 | 14.9% | 4.3% | 4 | car, walker, amphibian | 40% | 5.3% | 0% | 138 s |
-| 41 | signs (side) | 1 | billboards | 24 | 95.8% | 12.5% | 6 | car, blown | 100% | 83.3% | 100% | 20 s |
-| 42 | backwards (side) | 1 | race | 26 | 88.5% | 34.6% | 5 | car | 80% | 83.3% | 100% | 46 s |
-| 43 | trolley500 (side) | 1 | race | 3 | 100% | 100% | 1 | blown | 100% | 0% | 100% | 85 s |
-| 44 | ducks (side) | 1 | herd | 25 | 100% | 24% | 6 | car, blown | 100% | 100% | 100% | 18 s |
-| 45 | goalkick (side) | 2 | ball | 31 | 61.3% | 12.9% | 8 | car, blown, tracks | 66.7% | 77.8% | 50% | 120 s |
-| 46 | domino (side) | 3 | destroy | 42 | 69% | 26.2% | 17 | car, amphibian, tracks, copter, sub, blown, airship, plane | 66.7% | 80% | 100% | 25 s |
-| 47 | loop (side) | 2 | race | 35 | 42.9% | 8.6% | 10 | car, airship, copter, blown, tracks | 50% | 44.4% | 0% | 39 s |
-| 48 | couch (side) | 2 | herd | 41 | 63.4% | 7.3% | 9 | car, tracks, amphibian | 47.1% | 100% | 100% | 48 s |
-| 49 | draingp (side) | 2 | race | 21 | 85.7% | 9.5% | 4 | car, tracks, blown | 81.8% | 100% | 0% | 37 s |
-| 50 | weight (side) | 2 | precision | 38 | 94.7% | 68.4% | 7 | car, tracks, blown, soapbox, other | 94.4% | 0% | 100% | 12 s |
+| 37 | statue | 4 | defend | 45 | 26.7% | 6.7% | 6 | tracks, car, walker, amphibian, copter | 40% | 5.9% | 0% | 17 s |
+| 38 | boss_gazebo (boss) | 4 | fight | 46 | 21.7% | 6.5% | 5 | tracks, car, hover, airship, walker | 60% | 5.9% | 0% | 57 s |
+| 39 | evidence | 5 | chase | 47 | 14.9% | 2.1% | 5 | car, tracks, amphibian | 40% | 0% | 0% | 157 s |
+| 41 | signs (side) | 1 | billboards | 24 | 95.8% | 16.7% | 6 | car, blown | 100% | 83.3% | 100% | 22 s |
+| 42 | backwards (side) | 1 | race | 26 | 88.5% | 34.6% | 5 | car | 80% | 83.3% | 100% | 47 s |
+| 43 | trolley500 (side) | 1 | race | 3 | 100% | 100% | 1 | blown | 100% | 0% | 100% | 77 s |
+| 44 | ducks (side) | 1 | herd | 25 | 100% | 12% | 6 | car, blown | 100% | 100% | 100% | 18 s |
+| 45 | goalkick (side) | 2 | ball | 31 | 61.3% | 16.1% | 9 | car, blown, tracks | 66.7% | 66.7% | 100% | 123 s |
+| 46 | domino (side) | 3 | destroy | 42 | 85.7% | 21.4% | 18 | car, tracks, plane, copter, sub, boat, amphibian, blown | 66.7% | 100% | 50% | 30 s |
+| 47 | loop (side) | 2 | race | 35 | 57.1% | 17.1% | 12 | car, blown, airship, copter, tracks | 50% | 66.7% | 0% | 37 s |
+| 48 | couch (side) | 2 | herd | 41 | 56.1% | 7.3% | 8 | car, tracks, amphibian | 41.2% | 100% | 50% | 47 s |
+| 49 | draingp (side) | 2 | race | 21 | 90.5% | 9.5% | 4 | car, tracks, blown | 90.9% | 100% | 0% | 37 s |
+| 50 | weight (side) | 2 | precision | 38 | 94.7% | 68.4% | 7 | car, tracks, blown, soapbox, other | 94.4% | 0% | 100% | 18 s |
 | 51 | layover (side) | 3 | fly | 45 | 17.8% | 8.9% | 3 | plane, copter, airship | 50% | 13.3% | 0% | 120 s |
-| 52 | cropcircles (side) | 3 | precision | 19 | 78.9% | 5.3% | 8 | plane, car, tracks, copter, amphibian | 77.8% | 100% | 0% | 47 s |
-| 53 | cannonball (side) | 3 | catch | 41 | 65.9% | 7.3% | 12 | car, sub, tracks, boat, amphibian, blown | 33.3% | 66.7% | 100% | 48 s |
-| 54 | funeral (side) | 2 | gentle | 43 | 18.6% | 18.6% | 4 | car, tracks | 21.1% | 0% | 0% | 34 s |
-| 55 | bowling (side) | 2 | ball | 32 | 75% | 40.6% | 10 | car, blown, tracks, copter | 85.7% | 66.7% | 100% | 141 s |
-| 56 | balloonanimals (side) | 3 | destroy | 42 | 21.4% | 11.9% | 5 | tracks, copter, car, plane | 44.4% | 20% | 0% | 13 s |
+| 52 | cropcircles (side) | 3 | precision | 20 | 85% | 15% | 10 | amphibian, plane, car, tracks, copter | 77.8% | 100% | 100% | 40 s |
+| 53 | cannonball (side) | 3 | catch | 41 | 58.5% | 2.4% | 10 | car, sub, boat, amphibian, plane, tracks | 44.4% | 53.3% | 100% | 48 s |
+| 54 | funeral (side) | 2 | gentle | 43 | 20.9% | 20.9% | 4 | car, tracks | 21.1% | 0% | 50% | 34 s |
+| 55 | bowling (side) | 2 | ball | 32 | 78.1% | 18.8% | 10 | car, blown, tracks, copter | 85.7% | 88.9% | 50% | 106 s |
+| 56 | balloonanimals (side) | 3 | destroy | 42 | 19% | 11.9% | 4 | tracks, copter, car | 33.3% | 20% | 0% | 13 s |
 | 57 | parallel (side) | 2 | precision | 25 | 64% | 0% | 5 | car, blown, tracks | 44.4% | 100% | 100% | 34 s |
 | 58 | tugofwar (side) | 3 | pull | 42 | 19% | 9.5% | 7 | car, tracks, blown, airship | 22.2% | 20% | 0% | 88 s |
 | 59 | fiveparts (side) | 4 | race | 24 | 87.5% | 16.7% | 4 | blown, car, tracks, copter | 81.8% | 100% | 0% | 22 s |
-| 60 | victorylap (side) | 5 | race | 49 | 24.5% | 6.1% | 6 | car, copter, blown | 30.8% | 21.1% | 50% | 295 s |
+| 60 | victorylap (side) | 5 | race | 49 | 26.5% | 2% | 4 | car, copter, blown | 46.2% | 21.1% | 0% | 302 s |
 
 ## One vehicle for everything
 
 | Vehicle | Could enter | Won | Gold | Share of all, basic | gold |
 |---|---|---|---|---|---|
-| Gentle Persuasion | 58 | 23 | 3 | 39.7% | 5.2% |
-| Van Ordinary | 58 | 23 | 5 | 39.7% | 8.6% |
-| Bed & Bored | 58 | 23 | 4 | 39.7% | 6.9% |
-| First Attempt | 58 | 22 | 3 | 37.9% | 5.2% |
-| bruiser | 58 | 21 | 6 | 36.2% | 10.3% |
-| runabout | 58 | 17 | 5 | 29.3% | 8.6% |
-| Fare Enough | 56 | 17 | 1 | 29.3% | 1.7% |
-| Planning Permission | 45 | 17 | 6 | 29.3% | 10.3% |
-| Bare Minimum | 58 | 15 | 3 | 25.9% | 5.2% |
-| Shade & Regret | 28 | 14 | 8 | 24.1% | 13.8% |
-| Zoning Dispute | 28 | 10 | 6 | 17.2% | 10.3% |
-| amphib | 28 | 9 | 3 | 15.5% | 5.2% |
-| Weekend Warrior | 45 | 8 | 3 | 13.8% | 5.2% |
+| bruiser | 58 | 24 | 5 | 41.4% | 8.6% |
+| Van Ordinary | 58 | 22 | 6 | 37.9% | 10.3% |
+| Gentle Persuasion | 58 | 21 | 3 | 36.2% | 5.2% |
+| First Attempt | 58 | 21 | 5 | 36.2% | 8.6% |
+| Bed & Bored | 58 | 20 | 3 | 34.5% | 5.2% |
+| runabout | 58 | 19 | 5 | 32.8% | 8.6% |
+| Fare Enough | 56 | 19 | 2 | 32.8% | 3.4% |
+| Bare Minimum | 58 | 16 | 2 | 27.6% | 3.4% |
+| Planning Permission | 45 | 16 | 4 | 27.6% | 6.9% |
+| Shade & Regret | 28 | 14 | 9 | 24.1% | 15.5% |
+| Weekend Warrior | 45 | 11 | 2 | 19% | 3.4% |
+| Zoning Dispute | 28 | 9 | 7 | 15.5% | 12.1% |
+| amphib | 28 | 9 | 2 | 15.5% | 3.4% |
+| Amphibious Regret | 28 | 8 | 1 | 13.8% | 1.7% |
+| Late for Work | 28 | 7 | 1 | 12.1% | 1.7% |
 | Mostly Buoyant | 44 | 6 | 0 | 10.3% | 0% |
-| Late for Work | 28 | 5 | 2 | 8.6% | 3.4% |
-| Amphibious Regret | 28 | 5 | 1 | 8.6% | 1.7% |
-| Garage Sale Airways | 27 | 5 | 2 | 8.6% | 3.4% |
-| Down to Business | 25 | 3 | 1 | 5.2% | 1.7% |
-| chopper | 12 | 2 | 0 | 3.4% | 0% |
-| Laundry Day | 12 | 1 | 1 | 1.7% | 1.7% |
+| Garage Sale Airways | 27 | 6 | 1 | 10.3% | 1.7% |
+| Down to Business | 25 | 4 | 2 | 6.9% | 3.4% |
+| Laundry Day | 12 | 2 | 1 | 3.4% | 1.7% |
+| chopper | 12 | 1 | 0 | 1.7% | 0% |
 | Strongly Worded Letter | 2 | 1 | 1 | 1.7% | 1.7% |
 | Birthday Hazard | 5 | 0 | 0 | 0% | 0% |
 | Slow News Day | 2 | 0 | 0 | 0% | 0% |
 
 ## Story, by the model
 
-Minutes per act: 168, 224, 277, 161, 46. 136 attempts in all. Shop visits with nothing affordable: 10.
+Minutes per act: 168, 223, 276, 160, 45. 136 attempts in all. Shop visits with nothing affordable: 10.
 
 ## Things that should never happen
 
@@ -142,150 +142,150 @@ None seen.
 | Garage | Kind | Result | Movement reached | Why |
 |---|---|---|---|---|
 | showroom 1 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 2 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 2 | blueprint | lost | 5 | You have been validated. Please pay at the machine. |
 | showroom 3 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 4 | blueprint | lost | 5 | Your stay has exceeded the maximum period. |
-| showroom 5 | blueprint | lost | 5 | The Variance has parked. On you. |
+| showroom 4 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 5 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 6 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 7 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 7 | blueprint | lost | 1 | Your stay has exceeded the maximum period. |
 | showroom 8 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 9 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 10 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 11 | blueprint | lost | 5 | Your stay has exceeded the maximum period. |
-| showroom 12 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 13 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 11 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 12 | blueprint | lost | 5 | You have been validated. Please pay at the machine. |
+| showroom 13 | blueprint | lost | 1 | Your stay has exceeded the maximum period. |
 | showroom 14 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 15 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 16 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 16 | blueprint | lost | 5 | The Variance has parked. On you. |
 | showroom 17 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 18 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 19 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 19 | blueprint | lost | 5 | Your stay has exceeded the maximum period. |
 | showroom 20 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 21 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 22 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 21 | blueprint | lost | 5 | The Variance has parked. On you. |
+| showroom 22 | blueprint | lost | 5 | You have been validated. Please pay at the machine. |
 | showroom 23 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 24 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 25 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 26 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 27 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 27 | blueprint | lost | 5 | The Variance has parked. On you. |
 | showroom 28 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 29 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 30 | blueprint | lost | 5 | Your stay has exceeded the maximum period. |
+| showroom 30 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 31 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 32 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 32 | blueprint | lost | 5 | Your stay has exceeded the maximum period. |
 | showroom 33 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 34 | blueprint | lost | 5 | The Variance has parked. On you. |
+| showroom 34 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 35 | blueprint | lost | 5 | Your stay has exceeded the maximum period. |
 | showroom 36 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 37 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
-| showroom 38 | blueprint | lost | 5 | You have been validated. Please pay at the machine. |
-| showroom 39 | blueprint | lost | 5 | You have been validated. Please pay at the machine. |
+| showroom 38 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
+| showroom 39 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | showroom 40 | blueprint | lost | 2 | Your stay has exceeded the maximum period. |
 | garage 1 | engineer | lost | 1 | Your stay has exceeded the maximum period. |
 | garage 2 | engineer | won S | 5 |  |
-| garage 3 | engineer | lost | 5 | The Variance has parked. On you. |
-| garage 4 | engineer | won S | 5 |  |
-| garage 5 | engineer | won G | 5 |  |
-| garage 6 | engineer | lost | 5 | The Variance has parked. On you. |
-| garage 7 | engineer | lost | 2 | Your stay has exceeded the maximum period. |
+| garage 3 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
+| garage 4 | engineer | lost | 2 | Your stay has exceeded the maximum period. |
+| garage 5 | engineer | won S | 5 |  |
+| garage 6 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
+| garage 7 | engineer | won G | 5 |  |
 | garage 8 | engineer | won S | 5 |  |
-| garage 9 | engineer | lost | 5 | The Variance has parked. On you. |
-| garage 10 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
-| garage 11 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
-| garage 12 | engineer | won G | 5 |  |
-| garage 13 | engineer | won S | 5 |  |
-| garage 14 | engineer | lost | 5 | The Variance has parked. On you. |
+| garage 9 | engineer | lost | 5 | Your stay has exceeded the maximum period. |
+| garage 10 | engineer | won G | 5 |  |
+| garage 11 | engineer | lost | 5 | Your stay has exceeded the maximum period. |
+| garage 12 | engineer | won S | 5 |  |
+| garage 13 | engineer | lost | 2 | The Variance has parked. On you. |
+| garage 14 | engineer | lost | 2 | Your stay has exceeded the maximum period. |
+| garage 16 | engineer | won S | 5 |  |
 | garage 15 | engineer | won S | 5 |  |
-| garage 16 | engineer | lost | 5 | The Variance has parked. On you. |
 | garage 17 | engineer | won S | 5 |  |
 | garage 18 | engineer | won S | 5 |  |
-| garage 19 | engineer | lost | 5 | The Variance has parked. On you. |
-| garage 20 | engineer | lost | 2 | You have been validated. Please pay at the machine. |
-| garage 21 | engineer | lost | 4 | Your stay has exceeded the maximum period. |
-| garage 22 | engineer | lost | 2 | The Variance has parked. On you. |
+| garage 19 | engineer | won G | 5 |  |
+| garage 20 | engineer | lost | 5 | The Variance has parked. On you. |
+| garage 21 | engineer | lost | 5 | Your stay has exceeded the maximum period. |
+| garage 22 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
 | garage 23 | engineer | won S | 5 |  |
 | garage 24 | engineer | won G | 5 |  |
-| garage 25 | engineer | won S | 5 |  |
-| garage 26 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
+| garage 25 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
+| garage 26 | engineer | lost | 4 | Your stay has exceeded the maximum period. |
+| garage 28 | engineer | lost | 2 | Your stay has exceeded the maximum period. |
 | garage 27 | engineer | won S | 5 |  |
-| garage 28 | engineer | won S | 5 |  |
-| garage 29 | engineer | lost | 2 | The Variance has parked. On you. |
-| garage 31 | engineer | lost | 2 | You have been validated. Please pay at the machine. |
-| garage 30 | engineer | won S | 5 |  |
-| garage 32 | engineer | won G | 5 |  |
+| garage 29 | engineer | lost | 2 | You have been validated. Please pay at the machine. |
+| garage 30 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
+| garage 31 | engineer | won S | 5 |  |
+| garage 32 | engineer | won S | 5 |  |
 | garage 33 | engineer | won S | 5 |  |
-| garage 34 | engineer | won S | 5 |  |
 | garage 35 | engineer | won S | 5 |  |
+| garage 34 | engineer | won B | 5 |  |
 | garage 36 | engineer | won B | 5 |  |
-| garage 37 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
+| garage 37 | engineer | won G | 5 |  |
+| garage 39 | engineer | lost | 2 | The Variance has parked. On you. |
 | garage 38 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
-| garage 40 | engineer | lost | 5 | The Variance has parked. On you. |
-| garage 39 | engineer | won S | 5 |  |
+| garage 40 | engineer | lost | 5 | You have been validated. Please pay at the machine. |
 
 ## Parts: pick rate, win rate, outliers
 
-Pick rate: share of all 2102 runs with the part on board. Expected: the win rate of the same missions over all vehicles. z: how many standard deviations the part is off that. It is a correlation: a part also gets credit for the vehicles bots like to put it on. 14 of 104 parts with 12 or more runs are outliers (beyond 2.5).
+Pick rate: share of all 2103 runs with the part on board. Expected: the win rate of the same missions over all vehicles. z: how many standard deviations the part is off that. It is a correlation: a part also gets credit for the vehicles bots like to put it on. 12 of 106 parts with 12 or more runs are outliers (beyond 2.5).
 
 | Part | Pick rate | Win rate | Expected | Gold | z |
 |---|---|---|---|---|---|
-| skis | 3.1% | 56.1% | 33.5% | 22.7% | 4.6 |
-| monster | 1.5% | 64.5% | 37.3% | 32.3% | 3.6 |
-| egger | 10.5% | 52% | 42.9% | 18.1% | 3.4 |
-| firework | 0.9% | 55.6% | 23.4% | 16.7% | 3.3 |
-| parasol | 3.9% | 54.2% | 39.6% | 20.5% | 3.3 |
-| fridge | 6% | 59.5% | 48.2% | 28.6% | 3.2 |
-| bin | 7.6% | 52.2% | 42.1% | 19.5% | 3.1 |
-| espresso | 7.4% | 41.3% | 31.1% | 21.9% | 3.0 |
-| track | 8.5% | 57.3% | 48.8% | 28.1% | 2.8 |
-| diesel | 10.9% | 54.8% | 47.8% | 23% | 2.7 |
-| ducttape | 3.7% | 42.9% | 31.9% | 18.2% | 2.3 |
-| jerry | 77.2% | 45.5% | 43.4% | 14.3% | 2.1 |
+| firework | 0.9% | 61.1% | 21.8% | 11.1% | 4.2 |
+| skis | 3% | 51.6% | 33% | 25% | 3.7 |
+| monster | 1.5% | 64.5% | 39.4% | 22.6% | 3.5 |
+| fridge | 6% | 59.5% | 47.9% | 27% | 3.3 |
+| diesel | 10.9% | 56.5% | 48.4% | 21.7% | 3.2 |
+| bin | 7.7% | 52.2% | 42.6% | 19.3% | 3.1 |
+| track | 8.5% | 58.4% | 49.6% | 28.1% | 3.0 |
+| egger | 10.7% | 50% | 42.9% | 15.9% | 2.7 |
+| parasol | 3.9% | 50.6% | 40% | 21.7% | 2.4 |
+| espresso | 7.4% | 40% | 32.1% | 18.7% | 2.4 |
+| jerry | 77.2% | 45.7% | 43.5% | 13.4% | 2.2 |
+| spoiler | 2.8% | 39.7% | 29.2% | 6.9% | 2.0 |
 | ... | | | | | |
-| fanprop | 4.5% | 22.1% | 27.6% | 7.4% | -1.3 |
-| dynamo | 2.4% | 22% | 30.3% | 10% | -1.5 |
-| winch | 2.4% | 24% | 32.6% | 6% | -1.5 |
-| babyseat | 1.7% | 42.9% | 54.2% | 17.1% | -1.7 |
-| keel | 3.4% | 33.8% | 41.6% | 4.2% | -1.7 |
-| hop | 4.3% | 26.7% | 34.3% | 8.9% | -1.8 |
-| panel | 11.4% | 42.1% | 48.1% | 7.1% | -2.3 |
-| plate | 8.9% | 46.8% | 53.8% | 10.6% | -2.4 |
-| balloon | 6.3% | 34.1% | 44.8% | 15.2% | -3.1 |
-| pram | 14.6% | 35.3% | 42.6% | 6.2% | -3.2 |
-| wedge | 10.2% | 36.9% | 45.8% | 6.5% | -3.3 |
-| leafblower | 13.7% | 39.7% | 48.5% | 12.9% | -3.7 |
+| rocket | 1.6% | 17.6% | 26% | 0% | -1.2 |
+| gunner | 1.2% | 28% | 40.7% | 8% | -1.6 |
+| dome | 0.8% | 5.9% | 21.1% | 0% | -1.6 |
+| keel | 3.4% | 33.8% | 42.1% | 4.2% | -1.8 |
+| winch | 2.4% | 22% | 32.3% | 2% | -1.9 |
+| pontoon | 4.4% | 35.5% | 43.1% | 9.7% | -1.9 |
+| plate | 9.2% | 49.2% | 54.7% | 8.8% | -2.0 |
+| panel | 11.4% | 42.3% | 48.1% | 7.5% | -2.3 |
+| wedge | 10.2% | 38.8% | 45.8% | 6.5% | -2.6 |
+| balloon | 6.3% | 34.1% | 45% | 13.6% | -3.3 |
+| pram | 14.4% | 35.1% | 42.6% | 6% | -3.3 |
+| leafblower | 13.6% | 40.8% | 48.7% | 11.1% | -3.4 |
 
-Never in a win: caster (1 runs), rail (2 runs), omni (1 runs), gecko (1 runs), blimp (2 runs), anchor (2 runs), hydrofoil (1 runs), dock (1 runs), salsa (1 runs), dish (1 runs), mirror (0 runs), remote (2 runs), destruct (0 runs), helium (0 runs).
+Never in a win: rail (2 runs), omni (1 runs), gecko (1 runs), blimp (2 runs), anchor (2 runs), hydrofoil (1 runs), dock (1 runs), dish (1 runs), mirror (0 runs), remote (2 runs), destruct (0 runs), helium (0 runs).
 
 ## Kinds of vehicle: is one dominant?
 
 | Kind | Runs | Win rate | Share of all wins | Missions won |
 |---|---|---|---|---|
-| car/plain | 561 | 42.2% | 24.6% | 35 |
-| car/carrier | 227 | 49.8% | 11.7% | 31 |
-| car/guns | 127 | 57.5% | 7.6% | 28 |
-| blown/plain | 139 | 48.2% | 7% | 27 |
-| car/plough | 109 | 56.9% | 6.4% | 26 |
-| car/melee | 109 | 51.4% | 5.8% | 30 |
-| tracks/plain | 54 | 83.3% | 4.7% | 12 |
-| copter/plain | 49 | 65.3% | 3.3% | 19 |
-| soapbox/plain | 23 | 91.3% | 2.2% | 2 |
-| car/grab | 61 | 32.8% | 2.1% | 15 |
-| car/tall | 39 | 48.7% | 2% | 17 |
-| tracks/guns | 40 | 45% | 1.9% | 14 |
-| plane/plain | 71 | 23.9% | 1.8% | 7 |
-| amphibian/plain | 49 | 32.7% | 1.7% | 10 |
+| car/plain | 555 | 44% | 25.2% | 35 |
+| car/carrier | 229 | 48% | 11.4% | 31 |
+| car/guns | 133 | 56.4% | 7.7% | 28 |
+| car/plough | 110 | 64.5% | 7.3% | 29 |
+| blown/plain | 141 | 49.6% | 7.2% | 28 |
+| car/melee | 107 | 48.6% | 5.4% | 28 |
+| tracks/plain | 54 | 81.5% | 4.5% | 12 |
+| copter/plain | 49 | 63.3% | 3.2% | 18 |
+| soapbox/plain | 23 | 95.7% | 2.3% | 2 |
+| tracks/guns | 40 | 52.5% | 2.2% | 15 |
+| plane/plain | 71 | 26.8% | 2% | 10 |
+| amphibian/plain | 48 | 37.5% | 1.9% | 13 |
+| car/tall | 39 | 46.2% | 1.9% | 16 |
+| tracks/plough | 35 | 48.6% | 1.8% | 12 |
 
-By way of moving alone (car, boat, plane...), 37 of 59 missions are won in three or more ways, and 8 in only one.
+By way of moving alone (car, boat, plane...), 38 of 59 missions are won in three or more ways, and 5 in only one.
 
 ## Difficulty curve
 
 | Act | Missions | Win rate, blueprints and heroes | Win rate, engineers and specialists | Win rate, beginners |
 |---|---|---|---|---|
-| 1 | 10 | 67.9% | 97.2% | 55% |
-| 2 | 9 | 53.2% | 69.2% | 50% |
-| 3 | 10 | 19.8% | 41.6% | 35% |
-| 4 | 9 | 18.4% | 53.8% | 27.8% |
-| 5 | 1 | 8.7% | 40% | 0% |
+| 1 | 10 | 62.8% | 94.4% | 60% |
+| 2 | 9 | 50.6% | 73.1% | 50% |
+| 3 | 10 | 22.2% | 40.9% | 15% |
+| 4 | 9 | 20.2% | 47.9% | 16.7% |
+| 5 | 1 | 4.3% | 40% | 0% |
 
 ## Pareto frontier: price against result
 
@@ -293,90 +293,90 @@ Price is the shop price of every different part used. Only vehicles that no chea
 
 | Mission | Frontier, cheapest first |
 |---|---|
-| bins | 0 V: 66 (car/plain); 970 V: 59 (car/melee) |
+| bins | 0 V: 66 (car/plain); 440 V: 58 (car/carrier) |
 | burgers | 0 V: 8 (car/carrier) |
 | speedlimit | 0 V: 16 (blown/plain) |
-| mediumdrink | 0 V: 25 (car/carrier); 120 V: 20 (car/tow); 260 V: 14 (car/plain); 1620 V: 14 (car/melee) |
-| schoolrun | 0 V: 98 (car/carrier); 420 V: 61 (car/carrier); 490 V: 54 (car/carrier) |
+| mediumdrink | 0 V: 27 (car/plain); 120 V: 19 (car/tow); 260 V: 14 (car/plain); 1620 V: 14 (car/melee) |
+| schoolrun | 420 V: 62 (car/carrier); 490 V: 60 (car/carrier) |
 | lawn_enforcement | 0 V: 73 (car/carrier) |
-| trolleys | 0 V: 37 (car/plain); 120 V: 37 (car/tow); 350 V: 31 (car/plain) |
+| trolleys | 0 V: 41 (car/carrier); 120 V: 36 (car/tow); 350 V: 31 (car/plain) |
 | mattresses | 0 V: 10 (car/plain); 260 V: 11 (car/plain) |
-| quarryclimb | 260 V: 34 (car/plain); 500 V: 12 (car/plain) |
-| boss_mower | 0 V: 59 (car/carrier); 980 V: 51 (car/guns) |
-| pedalos | 0 V: 145 (car/plain); 230 V: 96 (airship/plain) |
-| regatta | 110 V: 79 (airship/plain); 230 V: 61 (airship/plain); 780 V: 47 (boat/plain); 1560 V: 35 (boat/plain) |
+| quarryclimb | 260 V: 33 (car/plain); 500 V: 12 (car/plain) |
+| boss_mower | 0 V: 67 (car/plain); 420 V: 67 (car/carrier); 910 V: 65 (car/carrier); 970 V: 61 (car/melee); 980 V: 50 (car/guns) |
+| pedalos | 0 V: 154 (car/plain); 230 V: 96 (airship/plain) |
+| regatta | 110 V: 69 (airship/plain); 230 V: 61 (airship/plain); 780 V: 39 (boat/plain); 1560 V: 36 (boat/plain) |
 | flume | 0 V: 100 (car/plain) |
-| toll | 0 V: 23 (car/plain); 90 V: 20 (car/melee); 320 V: 17 (car/plain); 540 V: 16 (car/plough); 780 V: 12 (car/plain); 1050 V: 10 (amphibian/plain) |
-| rushhour | 0 V: 2 (car/carrier); 440 V: 5 (car/carrier) |
-| noengine | 0 V: 96 (soapbox/plain); 100 V: 95 (soapbox/plain); 340 V: 90 (soapbox/plain) |
-| sumo | 570 V: 13 (car/tall); 1500 V: 9 (car/guns) |
+| toll | 0 V: 26 (car/carrier); 90 V: 22 (car/melee); 320 V: 16 (car/plain); 420 V: 16 (car/plain); 780 V: 12 (car/plain); 1050 V: 10 (amphibian/plain) |
+| rushhour | 440 V: 5 (car/carrier) |
+| noengine | 0 V: 85 (soapbox/plain); 340 V: 84 (soapbox/plain) |
+| sumo | 970 V: 211 (car/melee); 1500 V: 9 (car/guns); 1530 V: 6 (car/melee) |
 | lightning | 70 V: 38 (blown/tall); 570 V: 33 (car/tall); 850 V: 32 (car/tall); 1610 V: 26 (tracks/tall) |
-| boss_sprungs | 0 V: 129 (car/plain); 90 V: 75 (car/melee); 440 V: 58 (car/carrier); 1500 V: 55 (car/guns) |
+| boss_sprungs | 0 V: 122 (car/plain); 90 V: 86 (car/melee); 110 V: 80 (blown/plain); 420 V: 75 (car/carrier); 970 V: 68 (car/melee); 1210 V: 61 (car/plough) |
 | firstflight | 230 V: 82 (airship/plain); 1280 V: 50 (copter/plain) |
-| airlift | 650 V: 131 (airship/grab); 670 V: 67 (airship/grab) |
-| pigeon | 570 V: 134 (car/tall); 1100 V: 118 (car/plain); 2780 V: 8 (tracks/guns) |
+| airlift | 670 V: 63 (airship/grab) |
+| pigeon | 570 V: 89 (car/tall); 1100 V: 87 (car/plain); 2780 V: 8 (tracks/guns) |
 | divebar | 2560 V: 36 (sub/grab) |
-| theplug | 350 V: 48 (airship/tow); 780 V: 41 (boat/plain); 1280 V: 37 (copter/plain); 1400 V: 34 (copter/tow); 2760 V: 32 (boat/grab) |
+| theplug | 350 V: 48 (airship/tow); 780 V: 42 (boat/plain); 1280 V: 35 (copter/plain); 2760 V: 32 (boat/grab) |
 | dropoff | 230 V: 5 (airship/plain) |
 | monsterjam | 0 V: 50 (blown/plain); 1260 V: 62 (plane/plain) |
-| geese | 0 V: 27 (car/plain); 1020 V: 24 (tracks/plain) |
-| ribbon | 0 V: 26 (car/plain); 320 V: 24 (car/plain) |
-| boss_dredger | 0 V: 52 (car/plain); 540 V: 40 (car/plain) |
-| escape | 230 V: 239 (airship/plain); 720 V: 250 (plane/plain) |
-| movinghouse | 570 V: 15 (car/tall); 1780 V: 14 (tracks/tow); 2780 V: 13 (tracks/guns); 8940 V: 12 (car/grab) |
-| takeover | 3920 V: 16 (car/guns); 4660 V: 32 (car/guns); 9560 V: 94 (car/grab) |
-| undercover | 320 V: 44 (car/plain); 430 V: 41 (car/plain) |
+| geese | 0 V: 27 (car/plain); 1020 V: 25 (tracks/plain) |
+| ribbon | 0 V: 23 (car/plain) |
+| boss_dredger | 0 V: 52 (car/carrier); 370 V: 46 (car/carrier); 2560 V: 40 (sub/grab) |
+| escape | 230 V: 244 (airship/plain); 720 V: 250 (plane/plain) |
+| movinghouse | 570 V: 16 (car/tall); 1780 V: 15 (tracks/tow); 2780 V: 13 (tracks/guns); 8940 V: 12 (car/grab) |
+| takeover | 410 V: 6 (car/melee); 2780 V: 54 (tracks/guns) |
+| undercover | 320 V: 45 (car/plain); 560 V: 42 (car/plain) |
 | chain | 0 V: 33 (car/plain); 580 V: 22 (car/plain); 620 V: 21 (car/plain) |
 | bridge | 320 V: 8 (car/plain) |
 | amphib | 0 V: 113 (blown/plain); 230 V: 109 (airship/plain); 860 V: 89 (amphibian/plain); 1280 V: 83 (copter/plain) |
-| statue | 1220 V: 77 (car/guns); 1710 V: 88 (tracks/guns) |
-| boss_gazebo | 1220 V: 45 (car/guns); 1710 V: 43 (tracks/guns); 2780 V: 41 (tracks/guns) |
-| evidence | 440 V: 2 (car/carrier); 1800 V: 3 (car/carrier) |
-| signs | 0 V: 17 (car/plain); 260 V: 17 (car/plain); 540 V: 16 (car/plough); 780 V: 15 (car/plain); 1220 V: 14 (car/guns); 1500 V: 12 (car/guns) |
+| statue | 1220 V: 77 (car/guns); 1710 V: 88 (tracks/guns); 1770 V: 92 (walker/guns) |
+| boss_gazebo | 1220 V: 45 (car/guns); 1710 V: 44 (tracks/guns); 2780 V: 41 (tracks/guns) |
+| evidence | 1220 V: 2 (car/guns); 7920 V: 3 (tracks/guns) |
+| signs | 0 V: 21 (car/plain); 400 V: 20 (car/plough); 420 V: 18 (car/carrier); 540 V: 15 (car/plough); 780 V: 15 (car/plain); 1220 V: 14 (car/guns) |
 | backwards | 0 V: 37 (car/plain) |
-| trolley500 | 260 V: 72 (blown/plain) |
-| ducks | 0 V: 18 (car/carrier); 260 V: 18 (car/plain); 740 V: 17 (car/plough) |
-| goalkick | 0 V: 82 (car/plain); 110 V: 69 (blown/plain); 540 V: 64 (car/plough) |
-| domino | 0 V: 23 (car/carrier); 540 V: 19 (car/plough); 570 V: 12 (car/tall) |
-| loop | 0 V: 33 (blown/plain); 970 V: 32 (car/melee) |
-| couch | 160 V: 50 (car/carrier); 420 V: 34 (car/carrier); 860 V: 34 (car/carrier) |
+| trolley500 | 260 V: 74 (blown/plain) |
+| ducks | 0 V: 18 (car/plain); 260 V: 18 (car/plain); 740 V: 17 (car/plough) |
+| goalkick | 0 V: 101 (car/plain); 110 V: 69 (blown/plain); 260 V: 65 (car/plain); 540 V: 64 (car/plough); 1030 V: 48 (car/plough) |
+| domino | 0 V: 23 (car/carrier); 410 V: 22 (car/melee); 540 V: 18 (car/plough); 640 V: 16 (car/plain); 1280 V: 13 (copter/plain); 2590 V: 13 (tracks/melee) |
+| loop | 0 V: 32 (car/plain); 420 V: 32 (car/carrier); 970 V: 32 (car/melee) |
+| couch | 160 V: 47 (car/carrier); 420 V: 34 (car/carrier); 860 V: 34 (car/carrier) |
 | draingp | 0 V: 27 (blown/plain) |
-| weight | 0 V: 19 (car/plain); 110 V: 5 (blown/plain); 260 V: 1 (car/plain) |
+| weight | 0 V: 19 (car/plain); 110 V: 5 (blown/plain); 320 V: 3 (car/plain); 940 V: 1 (other/plain) |
 | layover | 230 V: 77 (airship/plain) |
-| cropcircles | 0 V: 64 (car/plain); 570 V: 89 (car/tall); 2860 V: 97 (car/guns) |
-| cannonball | 0 V: 4 (car/carrier); 440 V: 6 (car/carrier); 2340 V: 7 (amphibian/grab) |
+| cropcircles | 0 V: 64 (car/plain); 280 V: 94 (car/plain); 760 V: 97 (tracks/plain) |
+| cannonball | 0 V: 4 (car/plain); 1960 V: 5 (tracks/plough); 6330 V: 7 (tracks/plough) |
 | funeral | 160 V: 100 (car/carrier) |
-| bowling | 0 V: 9 (car/carrier); 110 V: 10 (blown/plain) |
+| bowling | 0 V: 10 (car/carrier) |
 | balloonanimals | 570 V: 31 (car/tall); 1220 V: 13 (car/guns); 3860 V: 12 (car/guns) |
-| parallel | 0 V: 33 (car/plain); 260 V: 33 (car/plain) |
+| parallel | 0 V: 33 (car/plain); 260 V: 33 (car/plain); 350 V: 33 (car/plain) |
 | tugofwar | 0 V: 131 (car/carrier); 110 V: 88 (blown/plain); 1520 V: 53 (tracks/tow); 2780 V: 41 (tracks/guns); 6240 V: 32 (car/grab); 6390 V: 30 (tracks/grab) |
 | fiveparts | 110 V: 22 (blown/plain); 260 V: 19 (car/plain); 580 V: 18 (car/plain) |
-| victorylap | 0 V: 236 (blown/plain) |
+| victorylap | 0 V: 324 (blown/plain); 320 V: 300 (car/plain); 540 V: 279 (car/plough); 620 V: 270 (car/plain); 5420 V: 245 (copter/guns) |
 
 ## Heat map: where runs that did not win ended
 
 | 50 m square from x, z | Runs | Missions |
 |---|---|---|
-| 650, -600 | 66 | monsterjam 27, tugofwar 25, sumo 14 |
-| 0, 0 | 41 | takeover 26, burgers 7, pigeon 4 |
-| 700, 50 | 35 | balloonanimals 23, domino 8, parallel 4 |
+| 650, -600 | 64 | monsterjam 25, tugofwar 25, sumo 14 |
+| 0, 0 | 42 | takeover 32, burgers 4, pigeon 3 |
 | -500, -850 | 34 | firstflight 34 |
-| 300, 750 | 31 | divebar 30, theplug 1 |
-| -700, 800 | 30 | ribbon 29, statue 1 |
-| -100, 0 | 29 | funeral 15, mattresses 5, boss_sprungs 4 |
-| -650, 0 | 28 | movinghouse 26, victorylap 2 |
-| 300, 500 | 26 | boss_dredger 10, theplug 7, amphib 7 |
+| 300, 750 | 32 | divebar 32 |
+| 700, 50 | 31 | balloonanimals 22, parallel 5, domino 4 |
+| 50, 0 | 28 | pigeon 26, burgers 1, couch 1 |
+| 300, 500 | 28 | boss_dredger 10, theplug 8, amphib 8 |
 | -450, 250 | 26 | bridge 26 |
+| -800, 500 | 24 | boss_gazebo 11, goalkick 7, boss_mower 6 |
 | 650, 200 | 24 | lightning 24 |
-| -500, 700 | 23 | airlift 23 |
-| -800, 500 | 22 | boss_gazebo 8, goalkick 8, boss_mower 6 |
-| 50, 0 | 22 | pigeon 22 |
+| -700, 800 | 24 | ribbon 24 |
+| -50, 0 | 23 | couch 8, victorylap 4, pigeon 3 |
+| -650, 0 | 23 | movinghouse 23 |
+| -100, 0 | 22 | funeral 14, mattresses 3, couch 2 |
 
 ## Cheese and degenerate wins
 
-Wins in under 40% of the gold time, which usually means the job was skipped and not done: 30. weight by Motor Only (1 s, car/plain); weight by Chair Lift (1 s, other/plain); weight by Motor Only (1 s, car/plain); weight by Chair Lift (1 s, other/plain); weight by Placebo (1 s, car/plain); weight by Reasonable Force (3 s, car/plough); weight by Second Opinion (3 s, car/plough); weight by Mouse (3 s, tracks/plain); weight by Left Field (3 s, car/plough); weight by One Tonne (3 s, car/plain); weight by Metric Tonne (3 s, tracks/plain); weight by Mole (3 s, tracks/plain).
+Wins in under 40% of the gold time, which usually means the job was skipped and not done: 27. weight by Chair Lift (1 s, other/plain); weight by Chair Lift (1 s, other/plain); weight by Placebo (1 s, car/plain); weight by Reasonable Force (3 s, car/plough); weight by Second Opinion (3 s, car/plough); weight by Mouse (3 s, tracks/plain); weight by Left Field (3 s, car/plough); weight by One Tonne (3 s, car/plain); weight by Metric Tonne (3 s, tracks/plain); weight by Mole (3 s, tracks/plain); weight by Stoat (3 s, tracks/plain); weight by Vole (3 s, tracks/plain).
 
-Gold by a random clumsy build: mediumdrink, trolleys, ribbon, boss_dredger, undercover, bridge, trolley500, ducks, bowling.
+Gold by a random clumsy build: burgers, lawn_enforcement, pedalos, boss_sprungs, boss_dredger, undercover, bridge, trolley500, goalkick, cropcircles, funeral.
 
 ## Seed sweep (Monte Carlo)
 

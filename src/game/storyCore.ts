@@ -1,4 +1,6 @@
 /** Jobs, crates and residents: everything between the open town and a mission in progress. */
+import { impactChoice } from './impactChoice';
+import { strikeArmor } from '../sim/impact';
 import { breach, openFreight, meltTicks, hints } from '../sim/freight';
 import { boxes, stall, unlock, skins } from '../sim/wardrobe';
 import { Fragments } from '../render/freight';
@@ -35,6 +37,7 @@ export class Story {
   run: MissionRun | null = null; pending: MissionDef | null = null; private mv: MarkerView; private dv: DecalView; private gh: Ghost; private crates = new Map<string, Thing>(); private folk = new Map<string, Character>(); private t = 0; private rt: [number, number][] | null = null; private rtT = 0; private rtK = ''; private roads: Roads; private endT = -1; private endDone = false; private way: { x: number; z: number } | null = null; private cnt = ''; private lastFail = 0; private bannerEl: HTMLElement | null = null; private openCache: MissionDef[] = []; private openN = -1; private hintCd = 0; carrying: Thing | null = null; private dropped = false; private failLine = '';
   private splinters:Fragments;
   private freightHint=0;
+  private impact=impactChoice();
   private gifts: ReturnType<typeof boxes>;
   private boutique:BoutiqueView;
   private pickups: ReturnType<typeof partSites>;
@@ -126,11 +129,19 @@ export class Story {
     for(const box of this.gifts) {
       const {skin,pos,kind}=box;
       if(this.s.skins.includes(skin.id)) continue;
-      if(!openFreight(v,box)){
+      const armored=kind==='Armored';
+      const hit=armored?strikeArmor(v,pos,this.impact):null;
+      const opened=armored ? hit?.broken : openFreight(v,box);
+      if(!opened){
         if(box.heat) continue;
-        const bump=this.t-box.bumped>1 && breach(v,pos,'Bump');
+        const bump=this.t-box.bumped>.4 && (armored?(hit?.speed??0)>1:breach(v,pos,'Bump'));
         if(bump){
           box.bumped=this.t;
+          if(hit){
+            this.splinters.start(pos,kind,this.t,hit);
+            g.fx.addShake(Math.min(.6,hit.speed*.04),pos.x,pos.y,pos.z);
+            g.sfx('crash_metal',pos.x,pos.y+1,pos.z,.55,hit.style.pitch);
+          }
           g.sfx(kind==='Armored'?'part_clunk':kind==='Ice'?'crash_stone':'crash_small',pos.x,pos.y+.8,pos.z,.7);
           g.input.buzz(.18,.25,80);
         }
@@ -141,7 +152,11 @@ export class Story {
         continue;
       }
       if(!unlock(this.s,skin.id)) continue;
-      this.splinters.start(pos,kind,this.t);
+      this.splinters.start(pos,kind,this.t,hit??undefined);
+      if(hit){
+        g.fx.addShake(Math.min(.95,.38+hit.speed*.03),pos.x,pos.y,pos.z);
+        g.sfx('crash_big',pos.x,pos.y+1,pos.z,.85,hit.style.pitch);
+      }
       g.sfx(kind==='Armored'?'crash_metal':kind==='Ice'?'crash_glass':'crash_wood');
       g.input.buzz(.55,.8,190);
       if(kind==='Armored') g.fx.sparks(pos.x,pos.y+1,pos.z,24);

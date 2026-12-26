@@ -5,6 +5,7 @@ import { propTypes } from './layout_props';
 import { buildRoads } from './layout_roads';
 import { garage, mile, estates, toomuch } from './layout_town';
 import { lake, knot, heap, layover, downtown, country } from './layout_town2';
+import { waters } from './layout_coast';
 import { fill, crates, boundary } from './layout_fill';
 import { dense, Was } from './layout_dense';
 export type { World, Item, SignPlace };
@@ -14,7 +15,7 @@ function aprons(b: Builder) { for (const e of b.edges) { if (!e.deck || e.kind =
 /** everything up to and including the filler buildings; `was` remembers what the map looked like before the filler, for the dense layer and its site finder */
 export function groundwork() {
   const b = new Builder(); propTypes(b); buildRoads(b); b.flatten(); b.carveDrain(); b.finishRoads();
-  garage(b); toomuch(b); downtown(b); mile(b); estates(b); lake(b); knot(b); heap(b); layover(b); country(b); const was: Was = { items: b.items.length, boxes: b.boxes.length, cyls: b.cyls.length, props: b.props.length, paints: b.paints.length, occ: b.occ.slice() }; fill(b); boundary(b); crates(b); return { b, was };
+  garage(b); toomuch(b); downtown(b); mile(b); estates(b); lake(b); knot(b); heap(b); layover(b); country(b); const was: Was = { items: b.items.length, boxes: b.boxes.length, cyls: b.cyls.length, props: b.props.length, paints: b.paints.length, occ: b.occ.slice() }; fill(b); boundary(b); crates(b); waters(b, was); return { b, was };
 }
 export function buildLayout(): World {
   const { b, was } = groundwork(); const D = dense(b, was);
@@ -28,7 +29,7 @@ export function buildLayout(): World {
 /** Terrain height: exact match for Rapier's heightfield (cells split along the x+1,z -> x,z+1 diagonal). Drain and pools have their own floor meshes above it. */
 export const heightAt = (L: Layout, x: number, z: number) => gridH(L.heights, x, z);
 export function surfAt(L: Layout, x: number, z: number): Surf { const i = Math.floor((x + HALF) / SS), j = Math.floor((z + HALF) / SS); return i < 0 || j < 0 || i >= L.m || j >= L.m ? Surf.Grass : L.surf[j * L.m + i]; }
-export function waterLevel(L: Layout, x: number, z: number): number { for (const p of L.pools) if (Math.abs(x - p.x) <= p.hx && Math.abs(z - p.z) <= p.hz) return p.level; return x > -20 && z > 430 && shore(x, z) < 42 && heightAt(L, x, z) < 0 ? 0 : -Infinity; }
+export function waterLevel(L: Layout, x: number, z: number): number { for (const p of L.pools) if (Math.abs(x - p.x) <= p.hx && Math.abs(z - p.z) <= p.hz) return p.level; return shore(x, z) < 42 && heightAt(L, x, z) < 0 ? 0 : -Infinity; }
 /** Which district is this? Nearest centre by radius; null in open country. */
 export function districtAt(L: Layout, x: number, z: number): District | null { let b: District | null = null, k = 1.12; for (const d of L.districts) { const q = Math.hypot(x - d.x, z - d.z) / d.r; if (q < k) { k = q; b = d.id; } } return b; }
 

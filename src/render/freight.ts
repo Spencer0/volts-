@@ -1,3 +1,4 @@
+import type {Strike} from '../sim/impact';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -116,10 +117,25 @@ export class Fragments {
     this.group.add(bit);
     return bit;
   });
+  private strike?:Strike;
+  private pulse=new T.Mesh(new T.RingGeometry(.89,1,40),new T.MeshBasicMaterial({
+    side:T.DoubleSide,transparent:true,depthWrite:false
+  }));
   private born=-10;
   private kind:Freight='Timber';
-  constructor(parent:T.Object3D){parent.add(this.group);this.group.visible=false;}
-  start(pos:T.Vector3,kind:Freight,t:number){
+  constructor(parent:T.Object3D){this.group.add(this.pulse);parent.add(this.group);this.group.visible=false;}
+  start(pos:T.Vector3,kind:Freight,t:number,strike?:Strike){
+    this.strike=strike;
+    this.pulse.visible=!!strike;
+    if(strike){
+      this.pulse.material.color.set(strike.style.color);
+      this.pulse.position.set(0,.87,0);
+      this.pulse.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),strike.normal);
+      if(strike.style.name==='Shockwave'){
+        this.pulse.rotation.set(-Math.PI/2,0,0);
+        this.pulse.position.y=.12;
+      }
+    }
     this.kind=kind;this.born=t;this.group.position.copy(pos);
     this.bits.forEach((m,i)=>{
       m.material.color.set(kind==='Timber'?(i%2?0xe49c49:0x965625):kind==='Ice'?(i%2?0x99eaff:0xf4ffff):i%3?steel:brass);
@@ -129,9 +145,32 @@ export class Fragments {
     const age=t-this.born;
     this.group.visible=age>=0&&age<.8;
     if(!this.group.visible)return;
+    const hit=this.strike;
+    if(hit){
+      this.pulse.scale.setScalar(.55+age*(hit.style.name==='Shockwave'?14:7));
+      this.pulse.material.opacity=Math.max(0,1-age*2.9);
+    }
     this.bits.forEach((m,i)=>{
       const a=i*2.4,r=(.48+age*(1.2+i%4)),s=Math.min(1,(.8-age)*3);
       m.position.set(Math.cos(a)*r,Math.max(.09,.75+age*(2+i%5)-10*age*age),Math.sin(a)*r);
+      if(hit){
+        const n=hit.normal, sparks=!hit.broken||i%3===0;
+        const [bounce,lift,slide]=hit.broken?hit.style.smash:hit.style.block;
+        const power=Math.min(1.4,.5+hit.speed/23);
+        const fly=age*power;
+        const out=(hit.broken?bounce*5:2)*fly;
+        const across=(Math.sin(a)*r-slide*hit.side*fly*7);
+        const along=Math.cos(a)*r+out;
+        m.position.set(n.x*along+n.z*across,Math.max(.09,.86+fly*(2+i%6+lift*7)-12*age*age),n.z*along-n.x*across);
+        m.rotation.set(i+age*12,a+age*7,age*i);
+        if(sparks){
+          m.material.color.set(i%2?hit.style.color:0xffed9e);
+          m.scale.set(.032,.032,.34).multiplyScalar(Math.max(0,1-age*2.4));
+        }else{
+          m.scale.set(i%2?.68:.29,.165,.102).multiplyScalar(s);
+        }
+        return;
+      }
       m.rotation.set(i+age*6,a+age*4,age*i);
       m.scale.set(this.kind==='Timber'?.46:.21,.12,this.kind==='Ice'?.2:.062).multiplyScalar(s);
     });
