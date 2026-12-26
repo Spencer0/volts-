@@ -40,6 +40,12 @@ export const STYLES: StyleKind[] = [
     { id: 'story', name: 'Storybook', note: 'Timber frames, lattice windows, flower boxes, fat curved tiles and lanterns.' }, { id: 'lido', name: 'Seaside modern', note: 'Smooth white walls, ribbon windows, portholes, metal roofs and neon that lights at night.' }] },
   { id: 'light', name: 'Light', hint: 'Sun, sky, shade and colour.', def: 'neon', opts: [{ id: 'film', name: 'Golden hour', note: 'A low warm sun all day, long blue shadows and a little film grain.' }, { id: 'postcard', name: 'Postcard', note: 'As first made: bright, blue and sunny.' },
     { id: 'table', name: 'Tabletop', note: 'Like a model under a studio lamp: crisp, deep shade, the distance slightly out of focus.' }, { id: 'comic', name: 'Ink and paint', note: 'Two flat tones, black pen lines, printed dots in the shade.' }, { id: 'neon', name: 'Neon dusk', note: 'It is always nearly dark. Windows stay lit and the roads shine.' }, { id: 'pastel', name: 'Picture book', note: 'Thin washes of colour on paper with a pencil line.' }] },
+  { id: 'desk', name: 'Workshop panels', hint: 'The parts bin, readings and buttons, shown at their real size.', opts: [
+    { id: 'now', name: 'As it is', note: 'As first made: compact panels, small print.' },
+    { id: 'big', name: 'Bigger', note: 'Same layout, everything larger. The smallest print grows most.' },
+    { id: 'huge', name: 'Much bigger', note: 'Further again, if the window has room. Less view of the vehicle.' },
+    { id: 'names', name: 'Big names', note: 'One part to a row, with a large name beside its picture.' },
+    { id: 'plain', name: 'Clear print', note: 'A bit larger. No handwriting, no speckles, darker lettering.' }] },
 ];
 const pick: Record<string, string> = {}; const ears: Record<string, ((id: string) => void)[]> = {};
 export const kindOf = (k: string) => STYLES.find(s => s.id === k)!;
