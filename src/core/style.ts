@@ -1,9 +1,9 @@
 /** Looks the player can choose between. Anything that draws or plays asks `style(kind)` and listens with `onStyle`.
- *  The first option of each kind is the one a new player gets; notes that begin "As first made" mark what the game first shipped with. Add options here; put the work where it belongs (render, audio). */
+ *  New players get the explicit default or the first option; notes that begin "As first made" mark what the game first shipped with. Add options here; put the work where it belongs (render, audio). */
 export interface StyleOpt { id: string; name: string; /** one plain line: what is different about it */ note: string; /** who made it, when it was not made for this game */ credit?: string }
 export interface StyleKind { id: string; name: string; /** what to look at while choosing */ hint: string; /** the option new players get, when it is not the first */ def?: string; opts: StyleOpt[] }
 export const STYLES: StyleKind[] = [
-  { id: 'people', name: 'People', hint: 'The whole cast, the crowd and whoever is driving.', opts: [
+  { id: 'people', name: 'People', hint: 'The whole cast, the crowd and whoever is driving.', def: 'mini', opts: [
     { id: 'button', name: 'Button', note: 'Smooth round heads, two dot eyes, no nose.' },
     { id: 'mini', name: 'Minis', note: 'Square heads, short legs, tiny smiles.', credit: 'Models by Kenney (Mini Characters, CC0)' },
     { id: 'bobble', name: 'Bobbleheads', note: 'Big heads on small round bodies.', credit: 'Models by Kay Lousberg (KayKit, CC0)' },
@@ -12,16 +12,23 @@ export const STYLES: StyleKind[] = [
     { id: 'felt', name: 'Puppets', note: 'Felt skin, ping-pong eyes, thin arms.' },
     { id: 'paper', name: 'Paper', note: 'Flat cut-outs with a white card edge.' },
     { id: 'clay', name: 'Clay', note: 'As first made: big glassy eyes, round noses.' }] },
-  { id: 'wheels', name: 'Wheels', hint: 'Every wheel on your vehicle.', opts: [{ id: 'hotrod', name: 'Hot rod', note: 'White bands, chrome rings and shiny moon caps.' }, { id: 'maker', name: 'As made', note: 'As first made: each wheel looks like the thing it came from.' },
+  { id: 'wheels', name: 'Wheels', hint: 'Every wheel on your vehicle.', def: 'wood', opts: [{ id: 'hotrod', name: 'Hot rod', note: 'White bands, chrome rings and shiny moon caps.' }, { id: 'maker', name: 'As made', note: 'As first made: each wheel looks like the thing it came from.' },
     { id: 'toy', name: 'Toy box', note: 'Fat round tyres, bowl hubs and one big button in the middle.' }, { id: 'wire', name: 'Wire spoke', note: 'Thin tyres and laced wires you can see through.' }, { id: 'lug', name: 'Off-road', note: 'Deep tread, bolted rings and names moulded in the rubber.' }, { id: 'disc', name: 'Solid disc', note: 'One smooth cover with a painted swirl, no spokes.' }, { id: 'wood', name: 'Wagon', note: 'Painted wood spokes in an iron band. No rubber at all.' }] },
-  { id: 'effects', name: 'Effects', hint: 'Smoke, dust, sparks, fire, explosions, splashes, boost and confetti, going off in turn.', opts: [
+  { id: 'pickups', name: 'Pickups', hint: 'Choose how collectible parts look on the road. Try different parts on the right.', def: 'marquee', opts: [
+    { id: 'bubble', name: 'Bubble gum', note: 'A pink soap bubble with a pearly rim and drifting bubbles.' },
+    { id: 'marquee', name: 'Showtime', note: 'A striped prize podium with chasing carnival lights.' },
+    { id: 'beam', name: 'Tractor beam', note: 'A blue column of light with scan rings rising through it.' },
+    { id: 'atom', name: 'Atomic', note: 'Three tilted orbits with bright little satellites.' },
+    { id: 'burst', name: 'Jackpot', note: 'A comic sunburst with a chunky ink outline and gold sparks.' },
+    { id: 'mint', name: 'Mint ring', note: 'Original look. A soft glow and a pulsing mint circle.' }] },
+  { id: 'effects', name: 'Effects', hint: 'Smoke, dust, sparks, fire, explosions, splashes, boost and confetti, going off in turn.', def: 'signal', opts: [
     { id: 'puffs', name: 'Puffs', note: 'As first made: soft round smoke.' },
     { id: 'comic', name: 'Comic book', note: 'Flat colour, thick ink outlines, speed lines, and the noise written out.' },
     { id: 'blocks', name: 'Blocks', note: 'Everything is a solid tumbling cube, lit by the sun.' },
     { id: 'film', name: 'Film', note: 'Drifting smoke, fireballs that darken, embers and heat.' },
     { id: 'signal', name: 'Signal', note: 'Clean glowing rings, streaks and triangles. No smoke to hide the road.' },
     { id: 'paper', name: 'Cut paper', note: 'Torn card shapes that flap and flutter, with a shadow under each.' }] },
-  { id: 'music', name: 'Music', hint: 'Each soundtrack has its own garage, day, night, job, boss and finale tune.', def: 'twang', opts: [
+  { id: 'music', name: 'Music', hint: 'Each soundtrack has its own garage, day, night, job, boss and finale tune.', def: 'exotica', opts: [
     { id: 'house', name: 'House band', note: 'As first made: played live by the game.' },
     { id: 'twang', name: 'Twang', note: 'Surf guitar and garage rock.', credit: 'Mr Smith, Kevin MacLeod, Lemon Knife. CC BY 4.0' },
     { id: 'funk', name: 'Funk', note: 'Wah guitar, fat bass, slow swagger.', credit: 'Mr Smith, Kevin MacLeod. CC BY 4.0' },
@@ -29,9 +36,9 @@ export const STYLES: StyleKind[] = [
     { id: 'brass', name: 'Ska and brass', note: 'Horns, brisk drums and late-night sax.', credit: 'Kevin MacLeod. CC BY 4.0' },
     { id: 'synth', name: 'Synthwave', note: 'Neon synths and drum machines.', credit: '1000 Handz. CC BY 4.0' },
     { id: 'none', name: 'No music', note: 'Engines, birds and regret. The short fanfares stay.' }] },
-  { id: 'town', name: 'Buildings', hint: 'Walls, windows, roofs and colours.', opts: [{ id: 'kit', name: 'Model railway', note: 'Brick and slate, sash windows, gutters, chimney pots and shop lamps.' }, { id: 'toy', name: 'Toy town', note: 'As first made: clean painted blocks.' },
+  { id: 'town', name: 'Buildings', hint: 'Walls, windows, roofs and colours.', def: 'story', opts: [{ id: 'kit', name: 'Model railway', note: 'Brick and slate, sash windows, gutters, chimney pots and shop lamps.' }, { id: 'toy', name: 'Toy town', note: 'As first made: clean painted blocks.' },
     { id: 'story', name: 'Storybook', note: 'Timber frames, lattice windows, flower boxes, fat curved tiles and lanterns.' }, { id: 'lido', name: 'Seaside modern', note: 'Smooth white walls, ribbon windows, portholes, metal roofs and neon that lights at night.' }] },
-  { id: 'light', name: 'Light', hint: 'Sun, sky, shade and colour.', def: 'postcard', opts: [{ id: 'film', name: 'Golden hour', note: 'A low warm sun all day, long blue shadows and a little film grain.' }, { id: 'postcard', name: 'Postcard', note: 'As first made: bright, blue and sunny.' },
+  { id: 'light', name: 'Light', hint: 'Sun, sky, shade and colour.', def: 'neon', opts: [{ id: 'film', name: 'Golden hour', note: 'A low warm sun all day, long blue shadows and a little film grain.' }, { id: 'postcard', name: 'Postcard', note: 'As first made: bright, blue and sunny.' },
     { id: 'table', name: 'Tabletop', note: 'Like a model under a studio lamp: crisp, deep shade, the distance slightly out of focus.' }, { id: 'comic', name: 'Ink and paint', note: 'Two flat tones, black pen lines, printed dots in the shade.' }, { id: 'neon', name: 'Neon dusk', note: 'It is always nearly dark. Windows stay lit and the roads shine.' }, { id: 'pastel', name: 'Picture book', note: 'Thin washes of colour on paper with a pencil line.' }] },
 ];
 const pick: Record<string, string> = {}; const ears: Record<string, ((id: string) => void)[]> = {};

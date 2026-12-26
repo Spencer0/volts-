@@ -38,7 +38,29 @@ mark('codes and saves');
 const run = async () => { const p = await yard(); const v = new Vehicle(p, BLUE.racer.d, 0, 0, 0, 0), e = new Vehicle(p, BLUE.van.d, 0, 0, -40, 1.5, { team: 1, empty: true }); for (let i = 0; i < 360; i++) { v.ctl.thr = 1; v.ctl.steer = Math.sin(i / 60) * .2; p.step(); p.ev.length = 0; } return [v.pos.x, v.pos.y, v.pos.z, v.health, e.pos.x, e.pos.z].map(n => n.toPrecision(12)).join(); }; const r1 = await run(), r2 = await run(); ck('deterministic', r1 === r2, r1 + ' v ' + r2);
 mark('determinism');
 // ---- every job sets up, runs three seconds and tidies up after itself
-const W = await world(); const cnt = () => [W.things.filter(t => t.prop < 0).length, W.vehicles.length, W.zones.length, W.w.bodies.len() - W.propLive.size]; ck('missions unique', new Set(MISSIONS.map(m => m.id)).size === MISSIONS.length); for (const m of MISSIONS) { ck(m.id + ' gives real parts', m.parts.every(p => PART[p]), m.parts.filter(p => !PART[p]).join()); ck(m.id + ' prerequisites exist', [...m.after, ...(m.afterAny ?? [])].every(a => MISSIONS.some(o => o.id === a))); }
+const W = await world();
+{
+  const { Roads } = await import('../src/sim/driver');
+  const { partSites, pickupProgress, touchesPickup } = await import('../src/sim/pickups');
+  const { fresh, migrate } = await import('../src/game/save');
+  const save = fresh(), sites = partSites(Roads.of(W.L));
+  const ids = new Set(sites.map(s => s.id));
+  ck('one road spot per pickup', ids.size === sites.length && PARTS.filter(p => p.src === 'pickup').length === sites.length);
+  for (const { id, pos } of sites) {
+    ck('road pickup ' + id, PART[id].src === 'pickup' && !save.owned.includes(id) && Number.isFinite(pos.y) && pos.y > W.water(pos.x, pos.z));
+  }
+  for (const id of ['first', 'hauler']) ck(id + ' still buildable', BLUE[id].d.parts.every(p => save.owned.includes(p.id)));
+  const v = new Vehicle(await yard(), BLUE.first.d, 0, 0, 0, 0);
+  v.ph.step();
+  const point = v.pos.clone();
+  ck('part contact', touchesPickup(v, point));
+  ck('part below bridge missed', !touchesPickup(v, point.clone().setY(-10)));
+  ck('part next street missed', !touchesPickup(v, point.clone().setX(20)));
+  save.owned.push(sites[0].id);
+  const loaded = migrate(JSON.parse(JSON.stringify(save)))!;
+  ck('pickup progress restored', pickupProgress(loaded.owned) === '1 out of ' + sites.length);
+}
+ const cnt = () => [W.things.filter(t => t.prop < 0).length, W.vehicles.length, W.zones.length, W.w.bodies.len() - W.propLive.size]; ck('missions unique', new Set(MISSIONS.map(m => m.id)).size === MISSIONS.length); for (const m of MISSIONS) { ck(m.id + ' gives real parts', m.parts.every(p => PART[p]), m.parts.filter(p => !PART[p]).join()); ck(m.id + ' prerequisites exist', [...m.after, ...(m.afterAny ?? [])].every(a => MISSIONS.some(o => o.id === a))); }
 const quickT = Math.max(.6, Math.min(3, (50 - (performance.now() - T0) / 1000) / MISSIONS.length / .12)); for (const def of MISSIONS) { const c0 = cnt(), wrongs = new Set<string>(); try { const d = ACT_BOTS(def); const m = new MissionRun(W, def, d, { bot: true, carry: def.kind === 'finale' ? { designs: ['racer', 'shover', 'boat', 'copter', 'tank'].map(k => BLUE[k].d), order: [0, 1, 2, 3, 4] } : null }); for (let i = 0; i < quickT * 60; i++) { focus(W, m); W.step(); m.step(); W.ev.length = 0; m.ev.length = 0; } wrong(W, m, wrongs); ck(def.id + ' is alive', m.state !== 'lost', m.why); m.dispose(); const c1 = cnt(); ck(def.id + ' tidies up', c1.every((c, i) => c <= c0[i]), `${c0} -> ${c1}`); ck(def.id + ' sane', !wrongs.size, [...wrongs].join()); } catch (e) { ck(def.id + ' runs', false, Fail(e)); } }
 mark(`${MISSIONS.length} missions, ${quickT.toFixed(1)} s each`);
 // ---- sound: proper speed when time is, lower when it is not; every recording present and credited

@@ -1,4 +1,5 @@
 /** Style Lab stages for wheels, buildings and light: a camera on something worth judging, and an hour slider. Everything is put back when the stage closes. */
+import { PickupView } from '../render/pickups';
 import * as T from 'three';
 import type { Game } from './game'; import { el, html } from './ui'; import { STAGES } from './lab'; import { GB, M } from '../render/kit'; import { uber } from '../render/material'; import { VehicleView } from '../render/vehicleView'; import { BLUE } from '../sim/blueprints'; import type { Item } from '../world/layout_core'; import type { Design } from '../sim/design';
 type P3 = [number, number, number]; type Shot = { p: P3; l: P3; f: number; /** the view is under the workshop roof */ in?: boolean };
@@ -36,4 +37,45 @@ STAGES.wheels = (g, box) => {
   const wide = Math.max(4.9, r * 1.15), f = 34, view = () => { const share = 1 - Math.min(374, innerWidth * .46) / innerWidth, D = wide / (Math.tan(f * Math.PI / 360) * innerWidth / innerHeight * share); g.shotCam = aside({ p: [X + D, Y + D * .16 + .9, Z - D * .1], l: [X - 1, Y + 1.55, Z], f }); }; view(); addEventListener('resize', view); g.under = false; g.gfx.hour = 10;
   let on = true, last = performance.now(); const tick = (t: number) => { if (!on) return; spin.rotation.y += Math.min(.05, (t - last) / 1000) * .55; last = t; requestAnimationFrame(tick); }; requestAnimationFrame(tick); void box;
   return () => { on = false; removeEventListener('resize', view); car.dispose(); row.dispose(); stand.geometry.dispose(); mat.dispose(); spin.removeFromParent(); g.shotCam = was.s; g.under = was.u; g.gfx.hour = was.h; };
+};
+
+// A display copy in the garage forecourt, independent of collected parts.
+STAGES.pickups = (g, box) => {
+  const previous = { camera: g.shotCam, under: g.under };
+  const preview = new PickupView(), pos = new T.Vector3(-262, g.ph.height(-262, 74) + .03, 74);
+  const samples = [['donut', 'Wheel'], ['lawnchair', 'Chair'], ['rocket', 'Rocket']];
+  const row = el('div', 'labplay');
+  let selected = samples[0][0];
+  for (const [id, label] of samples) {
+    const button = html(selected === id ? 'on' : '', label, 'button');
+    button.onclick = () => {
+      selected = id;
+      for (const b of row.children) b.classList.toggle('on', b === button);
+      g.ui.sfx('ui_click');
+    };
+    row.append(button);
+  }
+  box.append(row);
+  const aim = () => {
+    const share = 1 - Math.min(374, innerWidth * .46) / innerWidth;
+    const distance = 8 / Math.min(1, innerWidth * share / innerHeight);
+    g.shotCam = aside({ p: [pos.x + distance, pos.y + 2 + distance * .24, pos.z],
+      l: [pos.x, pos.y + 2, pos.z], f: 36 });
+  };
+  g.under = false;
+  aim();
+  addEventListener('resize', aim);
+  let frame: number;
+  const tick = (ms: number) => {
+    for (const [id] of samples) preview.update(g.gfx.scene, id, pos, id === selected, ms / 1000, g.gfx.cam);
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+  return () => {
+    cancelAnimationFrame(frame);
+    removeEventListener('resize', aim);
+    preview.dispose();
+    g.shotCam = previous.camera;
+    g.under = previous.under;
+  };
 };
