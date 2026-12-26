@@ -1,4 +1,9 @@
 /** Jobs, crates and residents: everything between the open town and a mission in progress. */
+import { breach, openFreight, meltTicks, hints } from '../sim/freight';
+import { boxes, stall, unlock, skins } from '../sim/wardrobe';
+import { Fragments } from '../render/freight';
+import { BoutiqueView } from '../render/boutique';
+import { fittingRoom } from './fitting';
 import { partSites, pickupProgress, touchesPickup } from '../sim/pickups';
 import { PickupView } from '../render/pickups';
 import { Ending } from './ending';
@@ -28,9 +33,13 @@ const MN = ['Not yet', 'Bronze', 'Silver', 'Gold'], MC = ['#b9c2c9', '#c97f45', 
 export interface HudObj { title: string; goal: string; timer?: { t: number; down?: boolean }; pace?: string; count?: { n: number; of: number; what: string }; place?: [number, number]; bars: { name: string; v: number; foe?: boolean }[]; note?: string; big?: string }
 export class Story {
   run: MissionRun | null = null; pending: MissionDef | null = null; private mv: MarkerView; private dv: DecalView; private gh: Ghost; private crates = new Map<string, Thing>(); private folk = new Map<string, Character>(); private t = 0; private rt: [number, number][] | null = null; private rtT = 0; private rtK = ''; private roads: Roads; private endT = -1; private endDone = false; private way: { x: number; z: number } | null = null; private cnt = ''; private lastFail = 0; private bannerEl: HTMLElement | null = null; private openCache: MissionDef[] = []; private openN = -1; private hintCd = 0; carrying: Thing | null = null; private dropped = false; private failLine = '';
+  private splinters:Fragments;
+  private freightHint=0;
+  private gifts: ReturnType<typeof boxes>;
+  private boutique:BoutiqueView;
   private pickups: ReturnType<typeof partSites>;
   private pickupView = new PickupView();
-  constructor(public g: Game) { this.mv = new MarkerView(); this.gh = new Ghost(g.gfx.scene); this.dv = new DecalView((x, z) => g.ph.height(x, z)); g.gfx.scene.add(this.mv.group, this.dv.group); this.roads = new Roads(g.L); this.pickups = partSites(this.roads); }
+  constructor(public g: Game) { this.mv = new MarkerView(); this.gh = new Ghost(g.gfx.scene); this.dv = new DecalView((x, z) => g.ph.height(x, z)); g.gfx.scene.add(this.mv.group, this.dv.group); this.roads = new Roads(g.L); this.pickups = partSites(this.roads); this.gifts=boxes(this.roads); this.boutique=new BoutiqueView(g.gfx.scene); this.splinters=new Fragments(g.gfx.scene); }
   get s() { return this.g.s; }
   mainWins() { let n = 0; for (const id in this.s.won) if (this.s.won[id] > 0 && MISSION[id] && MISSION[id].kind !== 'side') n++; return n; }
   /** medals from this time round and any earlier one */
@@ -57,12 +66,15 @@ export class Story {
   }
   chat(id: string) { const L = CHATTER[id]; const k = Math.min(4, this.g.stage); if (id === 'mab') { this.g.scr.say('mab', pick(MAB.greet), { now: true }); return; } if (id === 'odile') { this.g.scr.say('odile', pick(ODILE.idle), { now: true }); return; } if (!L) return; const n = this.s.seen['c_' + id + k] ?? 0; const A = L[Math.min(k, L.length - 1)]; this.s.seen['c_' + id + k] = n + 1; this.g.scr.say(id, A[n % A.length], { now: true }); }
   uses(): Use[] {
-    if (this.run) return []; const L: Use[] = []; for (const m of this.open()) { const s = this.spot(m.spot); if (s) L.push({ id: 'm_' + m.id, label: 'Job: ' + m.name, x: s.x, y: s.y, z: s.z, r: 7, go: () => this.brief(m) }); } for (const s of this.g.L.spots) if (s.id.startsWith('npc_') && s.id !== 'npc_odile' && NAMES_OF[s.id.slice(4)]) { const id = s.id.slice(4); L.push({ id: s.id, label: 'Talk to ' + NAMES_OF[id], x: s.x, y: s.y, z: s.z, r: 3.6, go: () => id === 'mab' ? this.g.scr.shop() : this.chat(id) }); } return L;
+    if (this.run) return [];
+    const L: Use[] = [{id:'fits',label:'Pit Fits · Change outfit',x:stall.x,y:stall.y,z:stall.z,r:5,go:()=>fittingRoom(this.g)}]; for (const m of this.open()) { const s = this.spot(m.spot); if (s) L.push({ id: 'm_' + m.id, label: 'Job: ' + m.name, x: s.x, y: s.y, z: s.z, r: 7, go: () => this.brief(m) }); } for (const s of this.g.L.spots) if (s.id.startsWith('npc_') && s.id !== 'npc_odile' && NAMES_OF[s.id.slice(4)]) { const id = s.id.slice(4); L.push({ id: s.id, label: 'Talk to ' + NAMES_OF[id], x: s.x, y: s.y, z: s.z, r: 3.6, go: () => id === 'mab' ? this.g.scr.shop() : this.chat(id) }); } return L;
   }
   // ---------- map things
   pins(all = false): Pin[] {
     const L: Pin[] = []; if (this.run) { const t = this.run.target(); if (t) L.push({ x: t.x, z: t.z, k: 'goal' }); for (const a of this.run.actors) if (a.foe && !a.v.dead) L.push({ x: a.v.pos.x, z: a.v.pos.z, k: 'foe' }); return L; } const g = this.g; L.push({ x: -250, z: 130, k: 'garage' }); const sh = this.spot('shop'); if (sh) L.push({ x: sh.x, z: sh.z, k: 'shop' }); for (const m of this.open()) { const s = this.spot(m.spot); if (s) L.push({ x: s.x, z: s.z, k: m.kind === 'side' ? 'side' : m.kind === 'main' ? 'main' : 'boss', id: m.id }); } if (all) { for (const m of MISSIONS) if (this.s.won[m.id]) { const s = this.spot(m.spot); if (s) L.push({ x: s.x, z: s.z, k: 'done', id: m.id }); } } for (const s of g.L.spots) if (s.id.startsWith('depot_')) L.push({ x: s.x, z: s.z, k: 'depot' }); if (this.way) L.push({ x: this.way.x, z: this.way.z, k: 'way' }); for (const [, t] of this.crates) { if (t.dead) continue; const q = t.body.translation(), p = g.pos(); if (Math.hypot(q.x - p.x, q.z - p.z) < 45) L.push({ x: q.x, z: q.z, k: 'crate' }); }
-    for (const { id, pos } of this.pickups) if (!this.s.owned.includes(id)) L.push({ x: pos.x, z: pos.z, k: 'pickup' });
+    for(const {skin,pos,kind} of this.gifts) if(!this.s.skins.includes(skin.id)) L.push({x:pos.x,z:pos.z,k:kind});
+    L.push({x:stall.x,z:stall.z,k:'fits'});
+    for (const { id, pos } of this.pickups) if (!this.s.owned.includes(id)) L.push({ x: pos.x, z: pos.z, k: id==='hammer'||id==='thaw'?id:'pickup' });
     return L;
   }
   setWay(w: { x: number; z: number } | null) { this.way = w; this.g.scr.way = w; this.rtK = ''; }
@@ -111,12 +123,41 @@ export class Story {
   private collectParts() {
     const g = this.g, v = g.v;
     if (!v || g.mode !== 'drive') return;
+    for(const box of this.gifts) {
+      const {skin,pos,kind}=box;
+      if(this.s.skins.includes(skin.id)) continue;
+      if(!openFreight(v,box)){
+        if(box.heat) continue;
+        const bump=this.t-box.bumped>1 && breach(v,pos,'Bump');
+        if(bump){
+          box.bumped=this.t;
+          g.sfx(kind==='Armored'?'part_clunk':kind==='Ice'?'crash_stone':'crash_small',pos.x,pos.y+.8,pos.z,.7);
+          g.input.buzz(.18,.25,80);
+        }
+        if(this.t>this.freightHint && (bump || (v.speed<5 && v.pos.distanceToSquared(pos)<49))){
+          this.freightHint=this.t+4;
+          g.ui.toast(hints[kind],'',3100);
+        }
+        continue;
+      }
+      if(!unlock(this.s,skin.id)) continue;
+      this.splinters.start(pos,kind,this.t);
+      g.sfx(kind==='Armored'?'crash_metal':kind==='Ice'?'crash_glass':'crash_wood');
+      g.input.buzz(.55,.8,190);
+      if(kind==='Armored') g.fx.sparks(pos.x,pos.y+1,pos.z,24);
+      g.store.flush();
+      g.audio.sting('unlock');
+      g.fx.confetti(pos.x,pos.y+1.4,pos.z,54);
+      g.ui.stamp('Skin unlocked',skin.name+' · '+this.s.skins.length+' / '+skins.length+'<br>Wear it at Pit Fits by the garage','good',3000);
+    }
     for (const { id, pos } of this.pickups) {
       if (this.s.owned.includes(id) || !touchesPickup(v, pos) || !g.give(id)) continue;
       g.store.flush();
       g.audio.sting('unlock');
       g.fx.confetti(pos.x, pos.y + 1.6, pos.z, 64);
-      g.ui.stamp('Part unlocked', esc(PART[id].name) + '<br>' + pickupProgress(this.s.owned), 'good', 3100);
+      const tool=id==='hammer'||id==='thaw';
+      const tip=tool?'<br>Fit it facing forward in Garage → Weapons':'';
+      g.ui.stamp('Part unlocked', esc(PART[id].name) + '<br>' + pickupProgress(this.s.owned)+tip, 'good', tool?4200:3100);
     }
   }
   step() { const r = this.run; if (!r) this.collectParts(); if (r) { r.step(); if (r.player !== this.g.v && this.g.mode === 'drive' && !r.player.dead) { this.g.own(r.player); } } }
@@ -131,6 +172,12 @@ export class Story {
   wrecked() { const r = this.run; if (!r) { this.g.ui.stamp('Written off', pick(ODILE.wreck), '', 2600); } }
   frame(dt: number) {
     const g = this.g; this.t += dt; this.hintCd -= dt; const live = (g.mode === 'drive' || g.mode === 'foot') && !g.paused; const eye = g.gfx.cam.position;
+    this.splinters.tick(this.t);
+    const explore = !this.run && ['drive','foot','photo'].includes(g.mode);
+    for(const {skin,pos,kind,heat,bumped} of this.gifts) {
+      const show=explore && pos.distanceToSquared(eye)<145**2 && !this.s.skins.includes(skin.id);
+      this.boutique.update(skin.id,kind,pos,show,heat/meltTicks,this.t-bumped);
+    }
     for (const { id, pos } of this.pickups) {
       const show = !this.run && (g.mode === 'drive' || g.mode === 'foot' || g.mode === 'photo') &&
         pos.distanceToSquared(eye) < 180 ** 2 && !this.s.owned.includes(id);

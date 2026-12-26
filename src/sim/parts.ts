@@ -1,4 +1,4 @@
-/** THE PARTS. 150 of them. Pure data: stats, job, drawback, surprising use, joke. No rendering or physics code here.
+/** THE PARTS. 152 of them. Pure data: stats, job, drawback, surprising use, joke. No rendering or physics code here.
  *  size is in grid cells (x = width, y = height, z = length), default orientation faces forward (-Z). 1 cell = 0.7 m. */
 export const CELL = 0.7;
 export type Family = 'body' | 'seat' | 'wheel' | 'engine' | 'energy' | 'air' | 'water' | 'motion' | 'cargo' | 'weapon' | 'defence' | 'gadget';
@@ -219,6 +219,9 @@ G('autopilot', 'Cruise-Control Brick', [1, 1, 1], 8, 40, 420, 3, 'crate', 'Holds
 G('helium', 'Helium Injector', [1, 1, 1], 12, 40, 780, 4, 'mission', 'Makes the whole vehicle weigh a third as much for five seconds.', 'Your wheels stop gripping, and your voice.', 'Fire it the moment a much bigger thing tries to push you: you will simply leave.', 'Everyone sounds like a mouse with a mortgage.', { gadget: { kind: 'helium', v: .33, cd: 14 }, act: 'tap' });
 G('hop', 'Lowrider Hydraulics', [1, 1, 1], 28, 90, 340, 2, 'shop', 'Hops the vehicle over kerbs, cars and small problems.', 'Lands harder than it leaves.', 'Hop as you reach the lip of a ramp for twice the distance.', 'Dances better than its owner.', { gadget: { kind: 'hop', v: 5.4, cd: 2.4 }, act: 'tap' });
 
+// Append to keep the numeric IDs in older blueprint codes stable.
+Q('hammer', 'Dead Blow Hammer', [1,1,1], 32, 220, 0, 0, 'pickup', 'Smashes armored cargo. No button needed.', 'Only the toothed face strikes.', 'Fit out front and hit at 8 km/h or more.', 'Percussive maintenance.', {weapon:{kind:'ram',dmg:3.8,cd:0},faces:'+z-y+y-x+x'});
+Q('thaw', 'Thaw Patrol Flamethrower', [1,1,1], 22, 75, 0, 0, 'pickup', 'Hold your action button to melt ice crates.', 'Short range. Limited fuel.', 'Point the glowing nozzle at the ice for half a second.', 'Defrost setting unavailable.', {weapon:{kind:'flame',dmg:22,cd:0,ammo:180,range:11},act:'hold',faces:'+z-y+y-x+x'});
 export const PARTS = P;
 export const PART: Record<string, PartDef> = Object.fromEntries(P.map(p => [p.id, p]));
 export const cells = (d: PartDef) => d.size[0] * d.size[1] * d.size[2];

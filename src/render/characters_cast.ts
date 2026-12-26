@@ -1,4 +1,5 @@
 /** The cast of Standstill: proportions, palettes and wardrobes. */
+import { uniform, headwear } from './clothes';
 import { M, GB } from './kit';
 import { B, Body, Pal, Sk, mix } from './characters_kit';
 export interface Sec { p: number[]; par: number; /** spring stiffness, damping ratio, how much it reacts, vertical stretch */ k?: number; d?: number; g?: number; s?: number }
@@ -20,6 +21,7 @@ export const CAST: Record<string, Cast> = {
     pal: { skin: 0xd79a6b, hair: 0x5a3320, top: 0xf2e6cc, sleeve: 0xf2e6cc, low: 0xe0a526, shoe: 0x7a4a34, glove: 0x8a5232, iris: 0x3f8f7a, blush: 0xe0785e, cuff: 0xd84a34, sole: 0x3c2c34 },
     build(k) {
       const b = k.B, y = b.hip, hc = k.hc, mus = 0xe0a526, must2 = mix(mus, 0x8a4a10, .28), red = 0xd8332a; legs(k, .93, .16, undefined, .03, 1.06); k.torso(.0); arms(k, .62, .16, 1.12);
+      if (!uniform(k)) {
       // dungarees: bib, straps, pocket with an L-learner badge and a pencil
       k.bend(B.pelvis, B.chest, y - .02, y + b.waist + .06).col(mus, M.CLOTH).loft([[y - .05, b.hipW * .9, b.depth * .9, 0, 0, .6], [y - .048, b.hipW + .02, b.depth + .022, 0, 0, .85], [y + .07, b.hipW + .024, b.depth + .034, 0, -.012], [y + .165, b.waistW + .02, b.depth + .034, 0, -.012, 1.04], [y + .172, b.waistW, b.depth + .01, 0, -.01, .8]], 13, 2.6);
       k.app([[-.13, .13], [.13, .13], [.112, .325], [-.112, .325]], .022).col(must2, M.CLOTH).app([[-.075, .17], [.075, .17], [.075, .262], [.062, .275], [-.062, .275], [-.075, .262]], .03); k.app([[-.16, .13], [.16, .13], [.16, .155], [-.16, .155]], .027);
@@ -30,9 +32,11 @@ export const CAST: Record<string, Cast> = {
       k.bend(B.chest, B.head, y + b.neck, y + b.neck + .08).col(red, M.CLOTH).loft([[y + b.neck - .055, .13, .12, 0, -.004, .75], [y + b.neck - .02, .135, .125, 0, -.008], [y + b.neck + .03, .1, .098, 0, .0, 1.05]], 10);
       // the L-plate
       k.bone(B.s1).in(0, y + .235, b.depth + .055, -.06, Math.PI, 0, g => { g.col(0xfdf6e6, M.PLASTIC).box(.33, .33, .022, 0, 0, 0, .02).col(red, M.PLASTIC).box(.065, .22, .014, .055, 0, -.014, .006).box(.16, .065, .014, .007, -.078, -.014, .006); g.col(0x9a948c, M.METAL).cyl(.012, .02, -.12, .135, -.012, 'z', 6).cyl(.012, .02, .12, .135, -.012, 'z', 6); });
+      }
       k.head(14, 9).face({ freckles: true }).nose(.05, .042, .058, -.066);
       // hair: a stubborn fringe escaping
       k.bone(B.head).col(0x5a3320, M.CLOTH); for (const [x, r] of [[-.12, .4], [-.04, .15], [.05, -.25], [.13, -.6]]) k.in(x, hc + .19, k.fz(x, .15) - .008, -.35, 0, r, g => (g as Sk).blob(.036, .055, .024, 0, -.02, 0, 6, 4)); for (const s of [-1, 1]) k.in(s * .235, hc - .09, .01, 0, 0, s * .2, g => (g as Sk).blob(.028, .075, .06, 0, 0, 0, 6, 4));
+      if (headwear(k)) return;
       // oversized helmet on its own spring
       const H = 0xfaf0dc; k.bone(B.s0); const hy = hc + .138; k.col(H, M.PAINT).loft([[hy - .012, .27, .262, 0, .012, .55], [hy - .014, .318, .308, 0, .014, .8], [hy + .06, .334, .328, 0, .016], [hy + .15, .315, .312, 0, .018], [hy + .235, .245, .246, 0, .018, 1.04], [hy + .29, .135, .138, 0, .016, 1.06], [hy + .306, 0, 0, 0, .015, 1.06]], 16, 2.15).loft([[hy - .2, .2, .2, 0, .02, .6], [hy - .205, .262, .25, 0, .022, .8], [hy - .1, .3, .285, 0, .018, .95], [hy, .312, .304, 0, .014]], 9, 2.2, .02, Math.PI - .02);
       k.col(red, M.PAINT); { const pr = [[0, .312], [.06, .328], [.15, .312], [.235, .246], [.29, .138], [.306, 0]], q = [...pr.map(p => [hy + p[0], .016 - p[1]]), ...pr.slice(0, -1).reverse().map(p => [hy + p[0], .018 + p[1]])], id = q.map((p, i) => { const A = q[Math.max(0, i - 1)], C = q[Math.min(q.length - 1, i + 1)], dy = C[0] - A[0], dz = C[1] - A[1], l = Math.hypot(dy, dz), ny = dz / l, nz = -dy / l; return [-.05, .05].map(x => k.v(x, p[0] + ny * .007 - .002, p[1] + nz * .007, 0, ny, nz)); }); for (let i = 0; i < id.length - 1; i++) k.quadI(id[i][0], id[i + 1][0], id[i + 1][1], id[i][1]); }

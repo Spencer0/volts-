@@ -895,7 +895,7 @@ export const ACHIEVEMENTS: { id: string; name: string; desc: string }[] = [
   { id: 'gnome_10', name: "He Was Here Before You", desc: "Wreck 10 compliance vehicles with a Garden-Gnome Ram." },
   { id: 'same_blueprint', name: "One Size Fits Nobody", desc: "Win a race, a delivery and a fight with the same vehicle, unaltered." },
   { id: 'all_crates', name: "I Did Not Lose Those", desc: "Find every crate in Standstill. Mab would like a word, somewhere quiet." },
-  { id: 'all_parts', name: "Complete Set, Some Screws Over", desc: "Own at least one of all 150 parts." },
+  { id: 'all_parts', name: "Complete Set, Some Screws Over", desc: "Own at least one of all 152 parts." },
   { id: 'full_garage', name: "Full Car Park", desc: "Win the final battle with all five vehicles still able to drive." },
   { id: 'final_win', name: "Vehicle Recognised", desc: "Win the final battle." },
 ];

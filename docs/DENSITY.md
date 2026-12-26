@@ -62,7 +62,7 @@ In eight test views the new build draws about 35% more triangles (0.9 to 3.1 mil
 
 ## Jobs
 
-The test drivers ran every job on both maps (`bots/suite.ts`, `bots/finale.ts`).
+The test drivers ran every job on both maps (`bots/suite.ts`, `bots/finale.ts`). This was before the Pit Fits and cargo update was merged in.
 
 - Every job is still won by somebody.
 - Across the same vehicles and jobs they won 987 attempts, against 1,007 before (2% fewer).

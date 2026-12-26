@@ -1,4 +1,4 @@
-/** Every one of the 150 parts as a hand-designed procedural model. Families live in partMeshes_*.ts. */
+/** Every part as a hand-designed procedural model. Families live in partMeshes_*.ts. */
 import { GB, M } from './kit';
 import { PM, PartMesh, AnimNode, AnimKind, Maker } from './partMeshes_kit';
 import body, { matLook } from './partMeshes_body';
