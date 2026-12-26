@@ -1,4 +1,7 @@
 /** npm test. Under a minute: every part placed and simulated, every blueprint moves, codes and saves survive a round trip, every job starts and stops cleanly, and the same inputs give the same crash. */
+import { kindOf, style } from '../src/core/style';
+import { oddModels } from '../src/render/oddJobs';
+import { GB } from '../src/render/kit';
 import { PARTS, PART } from '../src/sim/parts';
 import { BP, BLUEPRINTS, BLUE, UP, RIGHT } from '../src/sim/blueprints';
 import { Vehicle } from '../src/sim/vehicle';
@@ -13,6 +16,15 @@ import { TAPES, LICENCES, SLOTS } from '../src/audio/tape';
 import { readFileSync, existsSync } from 'fs';
 import { world, yard, focus, wrong, DT } from './lib';
 const T0 = performance.now(); let bad = 0, n = 0; const ck = (name: string, ok: boolean, why = '') => { n++; if (!ok) { bad++; console.log('FAIL ' + name + (why ? ': ' + why : '')); } }; const mark = (s: string) => console.log(`     ${s} (${((performance.now() - T0) / 1000).toFixed(1)} s)`);
+ck('Ask Around is the default odd job marker', style('oddjobs') === 'speech');
+const jobShapes = new Set<string>();
+for (const option of kindOf('oddjobs').opts) {
+  const model = new GB();
+  oddModels[option.id](model);
+  ck('odd job marker ' + option.id, model.ix.length > 0 && model.p.every(Number.isFinite) && model.n.every(Number.isFinite));
+  jobShapes.add(JSON.stringify(model.p));
+}
+ck('six distinct odd job silhouettes', jobShapes.size === 6);
 const ph = await yard(); const step = (v: Vehicle, sec: number, f?: (t: number) => void) => { for (let i = 0; i < sec * 60; i++) { f?.(i * DT); ph.step(); ph.ev.length = 0; } return Number.isFinite(v.pos.x + v.pos.y + v.pos.z + v.vel.lengthSq()); };
 const all = { own: new Set(PARTS.map(p => p.id)), mats: new Set(['ply', 'steel', 'foam']), stage: 5 };
 // ---- every part, alone, on a small car: it fits, it bolts on, it survives being driven and poked

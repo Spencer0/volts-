@@ -21,6 +21,13 @@ export const STYLES: StyleKind[] = [
     { id: 'atom', name: 'Atomic', note: 'Three tilted orbits with bright little satellites.' },
     { id: 'burst', name: 'Jackpot', note: 'A comic sunburst with a chunky ink outline and gold sparks.' },
     { id: 'mint', name: 'Mint ring', note: 'Original look. A soft glow and a pulsing mint circle.' }] },
+  { id: 'oddjobs', name: 'Odd Jobs', def: 'speech', hint: 'Compare the blue odd job with a gold story mission.', opts: [
+    { id: 'clipboard', name: 'To-do List', note: 'A tilting clipboard with one task left to tick off.' },
+    { id: 'toolbox', name: 'Fix It', note: 'A chunky toolbox with brass clasps and a white wrench.' },
+    { id: 'hotline', name: 'Hotline', note: 'A ringing phone with bright mint sound waves.' },
+    { id: 'letter', name: 'Air Mail', note: 'A winged envelope that swoops between beats.' },
+    { id: 'payday', name: 'Payday', note: 'A gold-edged Volts token rocking in the light.' },
+    { id: 'speech', name: 'Ask Around', note: 'A neon question mark inside a bouncing speech bubble.' }] },
   { id: 'effects', name: 'Effects', hint: 'Smoke, dust, sparks, fire, explosions, splashes, boost and confetti, going off in turn.', def: 'signal', opts: [
     { id: 'puffs', name: 'Puffs', note: 'As first made: soft round smoke.' },
     { id: 'comic', name: 'Comic book', note: 'Flat colour, thick ink outlines, speed lines, and the noise written out.' },
