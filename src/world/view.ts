@@ -12,6 +12,7 @@ import { useTreat, BUILT } from './view_kit_looks'; import { TR } from './view_k
 import { PropView } from './view_props';
 import { Movers, buildState, STATES } from './view_live';
 import { DenseMovers } from './view_kit_dense';
+import { GarageRigs } from './view_garage';
 import { M } from '../render/kit';
 import { Rng, clamp } from '../core/math'; import type { Knobs } from '../render/governor';
 const CELL = 96, NC = 25, NB = 5, PER = 5;
@@ -21,7 +22,7 @@ let live: WorldView | null = null; let news: string[] | null = null;
 /** Redraw the news billboards */
 export function setNews(lines: string[]) { news = lines; live?.atlas.setNews(lines); }
 export class WorldView {
-  ready = false; atlas: SignAtlas; terrain: Terrain; props: PropView; group = new T.Group(); mat: T.Material; near = 165; stats = { cells: 0, built: 0, buildMs: 0, farMs: 0 }; pools: LightPools; water: T.Mesh; movers: Movers; dense: DenseMovers;
+  ready = false; atlas: SignAtlas; terrain: Terrain; props: PropView; group = new T.Group(); mat: T.Material; near = 165; stats = { cells: 0, built: 0, buildMs: 0, farMs: 0 }; pools: LightPools; water: T.Mesh; movers: Movers; dense: DenseMovers; garage: GarageRigs;
   private cells: Cell[] = []; private blocks: Block[] = []; private frame = 0; private farLeft: number[] = []; private g = new WB(); private roads: T.Mesh[] = []; private cx: Ctx; private poolOf: Int32Array; private states: Record<string, T.Object3D | null> = {}; private on: Record<string, boolean> = {}; private lx = 1e9; private lz = 1e9; private tdone = false; private trees: Pack[]; private treesF: Pack[]; private tufts: Pack[]; private news: T.Mesh; private hidden = new Set<Item>();
   constructor(public L: World, scene: T.Scene) {
     live = this; onStyle('town', () => this.restyle()); this.atlas = new SignAtlas(L); if (news) this.atlas.setNews(news); this.cx = { uv: this.atlas.uv, L, h: (x, z) => gridH(L.heights, x, z) }; this.mat = worldMat({ key: 'world', map: this.atlas.tex }); this.terrain = new Terrain(L); this.group.add(this.terrain.group); const r = buildRoads(L); this.roads = r.ground; this.group.add(r.group); const sea = buildWater(L); this.water = sea.lake; this.group.add(sea.lake, sea.rest); this.trees = treeProtos(0); this.treesF = treeProtos(1); this.tufts = tuftProtos();
@@ -33,7 +34,7 @@ export class WorldView {
     this.props = new PropView(L, this.atlas, this.mat); this.group.add(this.props.mesh);
     // light pools: lamps, plus spill from neon and shop fronts
     const list = L.lamps.map(l => { const own = (l as any).prop !== undefined; const g = gridH(L.heights, l.x, l.z); return { x: l.x, y: Math.max(g, l.y - 12 > g ? l.y - 10 : g) + .13, z: l.z, col: l.col, r: own ? 11 : Math.min(9, l.r * .6) }; }); this.poolOf = new Int32Array(L.props.length).fill(-1); L.lamps.forEach((l, i) => { const p = (l as any).prop; if (p !== undefined) this.poolOf[p] = i; }); const neon = [0xff4a8a, 0x40e0d0, 0xffb040, 0x8a7aff, 0xff6a4a]; for (const it of L.items) { if (it.t && (it.k.startsWith('shop') || it.k === 'polesign' && it.y !== undefined && it.w > 5 || ['mattress', 'patty', 'motel', 'arcade', 'diner', 'mast'].includes(it.k)) && zoneAt(it.x, it.z) !== 'estates') { const c = Math.cos(it.yaw), s = Math.sin(it.yaw), o = it.d / 2 + 3; const x = it.x - s * o, z = it.z - c * o; list.push({ x, y: gridH(L.heights, x, z) + .15, z, col: neon[it.s % 5], r: 8 }); } } for (const it of L.items) if (it.k === 'stand') { const s = Math.sin(it.yaw), c = Math.cos(it.yaw); for (const o of [11, 24]) { const x = it.x - s * o, z = it.z - c * o; list.push({ x, y: Math.max(gridH(L.heights, x, z), gridH(L.heights, x + 7, z), gridH(L.heights, x - 7, z), gridH(L.heights, x, z + 7), gridH(L.heights, x, z - 7)) + .2, z, col: 0xffe8c0, r: 15 }); } } this.pools = new LightPools(list, list.length); this.group.add(this.pools.mesh);
-    this.movers = new Movers(L, this.mat, this.atlas); this.group.add(this.movers.group); this.dense = new DenseMovers(L, this.mat, this.atlas.uv); this.group.add(this.dense.group); this.news = this.movers.news; scene.add(this.group); this.setState('lawnsMown', false); this.setState('founders', false);
+    this.movers = new Movers(L, this.mat, this.atlas); this.group.add(this.movers.group); this.dense = new DenseMovers(L, this.mat, this.atlas.uv); this.group.add(this.dense.group); this.garage = new GarageRigs(L, this.mat, this.cx); this.group.add(this.garage.group); this.news = this.movers.news; scene.add(this.group); this.setState('lawnsMown', false); this.setState('founders', false);
     const F = (document as any).fonts; const go = () => { this.atlas.draw(); this.ready = true; }; if (F?.load) Promise.all([F.load("40px 'Lilita One'"), F.load("900 40px Nunito"), F.load("40px 'Permanent Marker'")]).then(go, go); else go();
   }
   private item(it: Item, lod: 0 | 1, part = -1): Pack | null {

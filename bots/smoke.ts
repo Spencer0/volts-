@@ -4,6 +4,7 @@ import { BP, BLUEPRINTS, BLUE, UP, RIGHT } from '../src/sim/blueprints';
 import { Vehicle } from '../src/sim/vehicle';
 import { Design, encode, decode, graph, facesOf, rsize, mirrorPart } from '../src/sim/design';
 import { MISSIONS } from '../src/data/missions';
+import { GARAGE, carFacts } from '../src/data/garage';
 import { MissionRun } from '../src/sim/mission';
 import { FOES } from '../src/data/foes';
 import { ACT_BOTS, Fail } from './smokekit';
@@ -163,6 +164,7 @@ mark(`${MISSIONS.length} missions, ${quickT.toFixed(1)} s each`);
 // ---- the workshop ceiling: a car that floats up into the spikes loses its balloons and comes back down in one piece
 { const T = await world(), S = T.L.spikes![0]; const d = new BP('floater').fill(-1, 0, -1, 1, 0, 1).p('lawnchair', 0, 1, 0); for (const x of [-1, 1]) d.w('knobbly', 2, 0, x); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) d.p('balloon', x, 1, z); const b = d.done();
   const fly = (x: number, y: number, z: number) => { T.foci = [{ x, z }]; const v = new Vehicle(T, b, x, y, z, 0), n = v.parts.length, y0 = v.pos.y; let peak = y0, pops = 0; for (let i = 0; i < 600; i++) { T.step(); pops += T.ev.filter(e => e.t === 'pop').length; T.ev.length = 0; peak = Math.max(peak, v.pos.y); } const r = { pops, peak, y0, y: v.pos.y, whole: v.parts.filter(p => p.alive && v.att(p)).length === n, health: v.health, lifter: v.lifter }; v.remove(); return r; };
+  ck('spikes come out only for balloons', GARAGE.spikes(carFacts(b)) && !GARAGE.spikes(carFacts(BLUE.first.d)));
   const inside = fly(-250, T.height(-250, 140), 140); ck('spiky ceiling pops every balloon', inside.pops === 4 && inside.lifter === 0, `${inside.pops} popped`); ck('popped car falls back down', inside.peak > inside.y0 + 3 && inside.y < inside.y0 + 1, `peak ${inside.peak.toFixed(1)} end ${inside.y.toFixed(1)}`); ck('the drop breaks nothing', inside.whole && inside.health > .99);
   const over = fly(-250, S.top + 20, 148); ck('flying over the workshop is safe', over.pops === 0, `${over.pops} popped`);
   const out = fly(-200, T.height(-200, 100), 100); ck('no ceiling outdoors', out.pops === 0 && out.peak > S.y, `${out.pops} popped, peak ${out.peak.toFixed(1)}`); }
