@@ -1,4 +1,6 @@
 /** Jobs, crates and residents: everything between the open town and a mission in progress. */
+import { partSites, pickupProgress, touchesPickup } from '../sim/pickups';
+import { PickupView } from '../render/pickups';
 import { Ending } from './ending';
 import * as T from 'three';
 import type { Game, Use } from './game';
@@ -26,7 +28,9 @@ const MN = ['Not yet', 'Bronze', 'Silver', 'Gold'], MC = ['#b9c2c9', '#c97f45', 
 export interface HudObj { title: string; goal: string; timer?: { t: number; down?: boolean }; pace?: string; count?: { n: number; of: number; what: string }; place?: [number, number]; bars: { name: string; v: number; foe?: boolean }[]; note?: string; big?: string }
 export class Story {
   run: MissionRun | null = null; pending: MissionDef | null = null; private mv: MarkerView; private dv: DecalView; private gh: Ghost; private crates = new Map<string, Thing>(); private folk = new Map<string, Character>(); private t = 0; private rt: [number, number][] | null = null; private rtT = 0; private rtK = ''; private roads: Roads; private endT = -1; private endDone = false; private way: { x: number; z: number } | null = null; private cnt = ''; private lastFail = 0; private bannerEl: HTMLElement | null = null; private openCache: MissionDef[] = []; private openN = -1; private hintCd = 0; carrying: Thing | null = null; private dropped = false; private failLine = '';
-  constructor(public g: Game) { this.mv = new MarkerView(); this.gh = new Ghost(g.gfx.scene); this.dv = new DecalView((x, z) => g.ph.height(x, z)); g.gfx.scene.add(this.mv.group, this.dv.group); this.roads = new Roads(g.L); }
+  private pickups: ReturnType<typeof partSites>;
+  private pickupView = new PickupView();
+  constructor(public g: Game) { this.mv = new MarkerView(); this.gh = new Ghost(g.gfx.scene); this.dv = new DecalView((x, z) => g.ph.height(x, z)); g.gfx.scene.add(this.mv.group, this.dv.group); this.roads = new Roads(g.L); this.pickups = partSites(this.roads); }
   get s() { return this.g.s; }
   mainWins() { let n = 0; for (const id in this.s.won) if (this.s.won[id] > 0 && MISSION[id] && MISSION[id].kind !== 'side') n++; return n; }
   /** medals from this time round and any earlier one */
@@ -57,7 +61,9 @@ export class Story {
   }
   // ---------- map things
   pins(all = false): Pin[] {
-    const L: Pin[] = []; if (this.run) { const t = this.run.target(); if (t) L.push({ x: t.x, z: t.z, k: 'goal' }); for (const a of this.run.actors) if (a.foe && !a.v.dead) L.push({ x: a.v.pos.x, z: a.v.pos.z, k: 'foe' }); return L; } const g = this.g; L.push({ x: -250, z: 130, k: 'garage' }); const sh = this.spot('shop'); if (sh) L.push({ x: sh.x, z: sh.z, k: 'shop' }); for (const m of this.open()) { const s = this.spot(m.spot); if (s) L.push({ x: s.x, z: s.z, k: m.kind === 'side' ? 'side' : m.kind === 'main' ? 'main' : 'boss', id: m.id }); } if (all) { for (const m of MISSIONS) if (this.s.won[m.id]) { const s = this.spot(m.spot); if (s) L.push({ x: s.x, z: s.z, k: 'done', id: m.id }); } } for (const s of g.L.spots) if (s.id.startsWith('depot_')) L.push({ x: s.x, z: s.z, k: 'depot' }); if (this.way) L.push({ x: this.way.x, z: this.way.z, k: 'way' }); for (const [, t] of this.crates) { if (t.dead) continue; const q = t.body.translation(), p = g.pos(); if (Math.hypot(q.x - p.x, q.z - p.z) < 45) L.push({ x: q.x, z: q.z, k: 'crate' }); } return L;
+    const L: Pin[] = []; if (this.run) { const t = this.run.target(); if (t) L.push({ x: t.x, z: t.z, k: 'goal' }); for (const a of this.run.actors) if (a.foe && !a.v.dead) L.push({ x: a.v.pos.x, z: a.v.pos.z, k: 'foe' }); return L; } const g = this.g; L.push({ x: -250, z: 130, k: 'garage' }); const sh = this.spot('shop'); if (sh) L.push({ x: sh.x, z: sh.z, k: 'shop' }); for (const m of this.open()) { const s = this.spot(m.spot); if (s) L.push({ x: s.x, z: s.z, k: m.kind === 'side' ? 'side' : m.kind === 'main' ? 'main' : 'boss', id: m.id }); } if (all) { for (const m of MISSIONS) if (this.s.won[m.id]) { const s = this.spot(m.spot); if (s) L.push({ x: s.x, z: s.z, k: 'done', id: m.id }); } } for (const s of g.L.spots) if (s.id.startsWith('depot_')) L.push({ x: s.x, z: s.z, k: 'depot' }); if (this.way) L.push({ x: this.way.x, z: this.way.z, k: 'way' }); for (const [, t] of this.crates) { if (t.dead) continue; const q = t.body.translation(), p = g.pos(); if (Math.hypot(q.x - p.x, q.z - p.z) < 45) L.push({ x: q.x, z: q.z, k: 'crate' }); }
+    for (const { id, pos } of this.pickups) if (!this.s.owned.includes(id)) L.push({ x: pos.x, z: pos.z, k: 'pickup' });
+    return L;
   }
   setWay(w: { x: number; z: number } | null) { this.way = w; this.g.scr.way = w; this.rtK = ''; }
   waypoints(): { x: number; y: number; z: number; label?: string; foe?: boolean }[] { const g = this.g; if (this.run) { if (this.run.state !== 'run' && this.run.state !== 'count') return []; const t = this.run.target(); return t ? [{ x: t.x, y: t.y + 2.4, z: t.z, foe: t.kind === 'shoot' }] : []; } if (this.way) { return [{ x: this.way.x, y: g.ph.height(this.way.x, this.way.z) + 4, z: this.way.z }]; } if (this.s.flags.learnt === undefined || Object.keys(this.s.won).length < 1) { const m = this.first(); const s = m && this.spot(m.spot); if (s && this.s.flags.drove) return [{ x: s.x, y: s.y + 3, z: s.z, label: 'First job' }]; } return []; }
@@ -102,7 +108,18 @@ export class Story {
   quit(quiet = false) { const r = this.run, g = this.g; if (!r) { return; } this.run = null; const p = g.v?.pos.clone(), d = g.design; const was = r.player; r.dispose(); this.gh.end(); this.mv.clear(); this.dv.clear(); g.town.setBusy(1); g.nextSky = 0; if (g.v === was) g.v = null; if (!quiet && p) { const s = this.spot(r.def.spot) ?? { x: p.x, y: p.y, z: p.z, yaw: 0 }; g.enter(d, s.x, s.y, s.z, s.yaw); } }
   // ---------- during
   foci(F: { x: number; z: number; r?: number }[]) { const r = this.run; if (!r) return; for (const a of r.actors) { if (F.length > 5 || a.v.dead) break; const p = this.g.pos(); if (Math.hypot(a.v.pos.x - p.x, a.v.pos.z - p.z) > 40) F.push({ x: a.v.pos.x, z: a.v.pos.z, r: 22 }); } }
-  step() { const r = this.run; if (r) { r.step(); if (r.player !== this.g.v && this.g.mode === 'drive' && !r.player.dead) { this.g.own(r.player); } } }
+  private collectParts() {
+    const g = this.g, v = g.v;
+    if (!v || g.mode !== 'drive') return;
+    for (const { id, pos } of this.pickups) {
+      if (this.s.owned.includes(id) || !touchesPickup(v, pos) || !g.give(id)) continue;
+      g.store.flush();
+      g.audio.sting('unlock');
+      g.fx.confetti(pos.x, pos.y + 1.6, pos.z, 64);
+      g.ui.stamp('Part unlocked', esc(PART[id].name) + '<br>' + pickupProgress(this.s.owned), 'good', 3100);
+    }
+  }
+  step() { const r = this.run; if (!r) this.collectParts(); if (r) { r.step(); if (r.player !== this.g.v && this.g.mode === 'drive' && !r.player.dead) { this.g.own(r.player); } } }
   music() { const r = this.run; if (!r) return false; if (this.ending.on) return true; const g = this.g; const foe = r.actors.filter(a => a.foe && !a.v.dead && !a.v.wrecked).length; const t = r.def.kind === 'finale' ? 'final' : r.def.kind === 'boss' ? 'boss' : /race|speed|chase/.test(r.def.tag) ? 'race' : /combat|fight|defen|destroy/.test(r.def.tag) || foe > 1 ? 'fight' : r.def.district; g.audio.music(t, r.state === 'run' ? clamp(.45 + (r.t / 160) * .4 + foe * .08) : .3, r.state === 'run'); return true; }
   private _end: Ending | null = null; get ending() { return this._end ??= new Ending(this.g); }
   /** where the ending is looking from, so the town can be there when it is */ get eye() { return this.ending.on ? this.ending.at : null; }
@@ -113,7 +130,13 @@ export class Story {
   }
   wrecked() { const r = this.run; if (!r) { this.g.ui.stamp('Written off', pick(ODILE.wreck), '', 2600); } }
   frame(dt: number) {
-    const g = this.g; this.t += dt; this.hintCd -= dt; const live = (g.mode === 'drive' || g.mode === 'foot') && !g.paused; if (g.frames % 20 === 0 && live && !this.run) this.crateTick(); if (g.mode !== 'build' && g.mode !== 'garage') this.folkTick(dt); if (g.mode !== 'build' && this.bannerEl && !this.pending) this.banner(); if (this.bannerEl) { this.bannerEl.style.display = g.mode === 'build' ? '' : 'none'; if (g.mode === 'build' && this.pending?.rule && g.frames % 15 === 0) this.ruleTick(); } if (live) this.routeTick(dt); const r = this.run; if (!r) { this.mv.jobs(live || g.mode === 'title' ? this.open().map(m => ({ m, s: this.spot(m.spot)! })).filter(x => x.s) : [], g.gfx.cam.position, this.t); return; }
+    const g = this.g; this.t += dt; this.hintCd -= dt; const live = (g.mode === 'drive' || g.mode === 'foot') && !g.paused; const eye = g.gfx.cam.position;
+    for (const { id, pos } of this.pickups) {
+      const show = !this.run && (g.mode === 'drive' || g.mode === 'foot' || g.mode === 'photo') &&
+        pos.distanceToSquared(eye) < 180 ** 2 && !this.s.owned.includes(id);
+      this.pickupView.update(g.gfx.scene, id, pos, show, this.t, g.gfx.cam);
+    }
+    if (g.frames % 20 === 0 && live && !this.run) this.crateTick(); if (g.mode !== 'build' && g.mode !== 'garage') this.folkTick(dt); if (g.mode !== 'build' && this.bannerEl && !this.pending) this.banner(); if (this.bannerEl) { this.bannerEl.style.display = g.mode === 'build' ? '' : 'none'; if (g.mode === 'build' && this.pending?.rule && g.frames % 15 === 0) this.ruleTick(); } if (live) this.routeTick(dt); const r = this.run; if (!r) { this.mv.jobs(live || g.mode === 'title' ? this.open().map(m => ({ m, s: this.spot(m.spot)! })).filter(x => x.s) : [], g.gfx.cam.position, this.t); return; }
     this.mv.show(r.markers, this.t, g.gfx.cam.position); this.dv.update(r, dt); if (r.state === 'run') this.gh.tick(r.t, r.player); if (r.def.kind === 'finale') { const l = (r as any).leg ?? 0; if (r.state === 'won') this.from = 0; else if (l > this.from) { this.from = l; g.store.s.flags.leg = l; g.store.mark(); } } for (const e of r.ev) this.missionEv(e, r); r.ev.length = 0; if ((r.state === 'won' || r.state === 'lost') && this.endT < 0) { this.endT = 0; this.finish(r); } if (this.endT >= 0) { this.endT += dt; if (r.state === 'lost' && !this.endDone && this.endT > .5) { const I = g.input; if (I.press('recover')) { this.restart(); return; } if (I.press('use')) { this.quit(); return; } } if (r.state === 'won' && !this.endDone && this.endT > 1.7) { this.endDone = true; this.results(r); } }
   }
   private missionEv(e: MissionRun['ev'][0], r: MissionRun) {
