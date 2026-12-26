@@ -1,6 +1,6 @@
 /** The dense layer: some two hundred hand-designed places set into the gaps of the map after everything else is built, so nothing that was there moves.
  *  A place may stand where the filler put a dull house; that house, its garden and its trees are then taken away again. Positions come from dense_sites.ts. */
-import { Builder, Sight, Bit, World } from './layout_core';
+import { Builder, Sight, Bit, World, mereShore, seaShore } from './layout_core';
 import { loc } from './layout_town';
 import { Surf } from './types';
 import { SIGNS } from './signs';
@@ -20,8 +20,10 @@ let LOT = 0;
 /** open ground where a job is fought: the dense layer stays out, shape of the land included. [x, z, radius] */
 export const ARENAS: [number, number, number][] = [[-566, 1012, 72] /* the finale's last space */, [-578, 800, 55] /* the founders */, [-860, 68, 60] /* bin day */, [214, -225, 45] /* bowling */, [-20, 38, 70] /* the pigeon's end of the Mile */];
 export const arena = (x: number, z: number, r = 0) => ARENAS.some(a => Math.hypot(a[0] - x, a[1] - z) < a[2] + r);
+/** anything written down before the second lake and the sea were dug stays out of them */
+const wet = (x: number, z: number, r: number) => Math.min(mereShore(x, z), seaShore(x, z)) < r + 2;
 export function dense(b: Builder, was: Was): Pick<World, 'sights' | 'bits' | 'folk' | 'panels'> {
-  LOT = 0; for (const t of DENSE_PROPS) b.type(t); const panels: World['panels'] = []; const sights: Sight[] = [], bits: Bit[] = [], folk: Folk[] = []; const lots = PLACES.filter(p => SITES[p.id] && !arena(SITES[p.id][0], SITES[p.id][1])).map(p => { const [x, z, yaw] = SITES[p.id]; return { p, x, z, yaw, w: p.w, d: p.d }; });
+  LOT = 0; for (const t of DENSE_PROPS) b.type(t); const panels: World['panels'] = []; const sights: Sight[] = [], bits: Bit[] = [], folk: Folk[] = []; const lots = PLACES.filter(p => SITES[p.id] && !arena(SITES[p.id][0], SITES[p.id][1]) && !wet(SITES[p.id][0], SITES[p.id][1], Math.hypot(p.w, p.d) / 2)).map(p => { const [x, z, yaw] = SITES[p.id]; return { p, x, z, yaw, w: p.w, d: p.d }; });
   /* the ground between the roads only ever moves trees */ const cells = new Map<number, Lot[]>(), ck = (x: number, z: number) => Math.floor(x / 32) * 4096 + Math.floor(z / 32); for (const [id, x, z, yaw, , up] of GROUND) { if (up !== undefined) continue; const l = { x, z, yaw, w: GROUNDS[id].w, d: GROUNDS[id].d }, k = ck(x, z); (cells.get(k) ?? cells.set(k, []).get(k)!).push(l); } const field = (x: number, z: number, m: number) => { for (const i of [-4097, -4096, -4095, -1, 0, 1, 4095, 4096, 4097]) for (const l of cells.get(ck(x, z) + i) ?? []) if (inside(l, x, z, m)) return true; return false; };
   // ---- make room
   /* a ramp needs a clear run at it and somewhere to land */ const runs: Lot[] = lots.filter(l => l.p.act?.k === 'jump').map(l => ({ ...l, w: l.w + 84, d: 5.5 }));
@@ -32,7 +34,7 @@ export function dense(b: Builder, was: Was): Pick<World, 'sights' | 'bits' | 'fo
   b.late.push(() => { b.boxes = b.boxes.filter((q, i) => i < was.boxes || Math.max(q.hx, q.hz) > 60 || !clear(q.x, q.z)); b.cyls = b.cyls.filter((q, i) => i < was.cyls || !clear(q.x, q.z, .5 + q.r) && !(q.r < 1.2 && (runs.some(l => inside(l, q.x, q.z, 1)) || field(q.x, q.z, 1.6)))); });
   // ---- build
   for (const { p, x, z, yaw } of lots) { const f = { x, z, yaw }; if (p.set === 'perch') { const top = ledge(b, f, p.w, p.d); b.reserve(x, z, yaw, p.w, p.d, 2); b.late.push(() => raise(b, p, x, top, z, yaw, sights, bits, folk, panels)); continue; } const a = loc(f, 0, -p.d / 2), y = (b.hAt(x, z) + b.hAt(a[0], a[1])) / 2; b.pad(x, z, yaw, p.w + 1, p.d + 1, y, 7); b.reserve(x, z, yaw, p.w + 1, p.d + 1, 2); b.late.push(() => raise(b, p, x, b.hAt(x, z), z, yaw, sights, bits, folk, panels)); }
-  const wide = runoff(b); for (const [id, x, z, yaw, seed, up] of GROUND) { if (arena(x, z)) continue; const p = GROUNDS[id]; if (up === undefined && wide(p, x, z, yaw, seed)) continue; /* on a raised road */ if (up !== undefined) { b.late.push(() => raise(b, p, x, up, z, yaw, [], [], folk, panels, seed)); continue; } b.pad(x, z, yaw, p.w, p.d, b.hAt(x, z), 5); b.late.push(() => raise(b, p, x, b.hAt(x, z), z, yaw, [], [], folk, panels, seed)); }
+  const wide = runoff(b); for (const [id, x, z, yaw, seed, up] of GROUND) { const p = GROUNDS[id]; if (arena(x, z) || up === undefined && wet(x, z, Math.hypot(p.w, p.d) / 2)) continue; if (up === undefined && wide(p, x, z, yaw, seed)) continue; /* on a raised road */ if (up !== undefined) { b.late.push(() => raise(b, p, x, up, z, yaw, [], [], folk, panels, seed)); continue; } b.pad(x, z, yaw, p.w, p.d, b.hAt(x, z), 5); b.late.push(() => raise(b, p, x, b.hAt(x, z), z, yaw, [], [], folk, panels, seed)); }
   b.late.push(() => spans(b, panels, sights, () => LOT++));
   return { sights, bits, folk, panels };
 }

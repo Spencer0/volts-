@@ -1,0 +1,25 @@
+#impactLab{position:fixed;inset:0;z-index:98;background:#21192e;color:#301e37;pointer-events:auto;display:grid;place-items:center;font:800 14px/1.25 Nunito,sans-serif}
+#impactLab *{box-sizing:border-box}
+#impactLab main{height:100%;width:min(100%,670px);display:grid;grid-template-rows:auto minmax(225px,1fr) auto auto auto auto auto;background:#fff4dc;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:10px;overflow:auto}
+#impactLab header,#impactLab footer,#impactLab label{display:flex;align-items:center;gap:8px}
+#impactLab header{justify-content:space-between}
+#impactLab h1{font:400 clamp(20px,5.8vw,31px)/1 'Lilita One';margin:0;color:#b52c4c}
+#impactLab small{font:900 10px Nunito;letter-spacing:1.8px}
+#impactLab button,#impactLab a{color:inherit;font:900 14px/1.1 Nunito;border:2px solid #301e37;border-radius:12px;background:#fffaf1;cursor:pointer;min-height:43px;padding:7px;touch-action:manipulation;text-decoration:none;display:grid;place-items:center}
+#impactLab section{position:relative;border:3px solid;border-radius:18px;overflow:hidden;background:#94d7e4}
+#impactLab canvas{display:block;width:100%;height:100%;touch-action:none}
+#impactLab output,#impactLab .slow{position:absolute;top:9px;left:9px;color:#fff;background:#2a203c;border-radius:10px;padding:8px 10px}
+#impactLab .slow{left:auto;right:9px;top:auto;bottom:9px}
+#impactLab nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#impactLab nav button{grid-column:span 2;font-size:13px;padding:6px 1px}
+#impactLab nav button:nth-child(n+4){grid-column:span 3}
+#impactLab button[aria-pressed=true]{background:#332240;color:#ffdc74;box-shadow:inset 0 -4px var(--tint,#ffcf45)}
+#impactLab input{flex:1;min-width:50px;accent-color:#cb2e49;cursor:pointer;height:36px;touch-action:auto}
+#impactLab p{margin:0;min-height:36px}
+#impactLab footer button{flex:1;color:#fff;font:400 20px 'Lilita One';background:#463670;box-shadow:0 3px #301e37;min-height:51px}
+#impactLab footer button:last-child{background:#cc2d47}
+#impactLab .apply{background:#ffda66}
+@media(min-aspect-ratio:6/5){
+#impactLab main{width:min(100%,1120px);max-height:740px;grid-template-columns:1.6fr 1fr;grid-template-rows:auto auto auto auto auto auto;align-content:center}
+#impactLab section{grid-column:1;grid-row:1/7;min-height:380px}
+}

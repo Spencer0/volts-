@@ -8,19 +8,26 @@ const sites: [string, number, number][] = [
   ['lawnchair', -200, -134], ['slick', -585, 150], ['donut', 150, 182],
   ['rocket', 540, -425], ['chute', -280, -448], ['keg', -210, 566],
   ['studded', 400, 368],
-  ['hammer', -278, 62], ['thaw', -207, 68],
 ];
+// The two tools are prizes for getting up somewhere. The hammer is on the bait shop's roof;
+// the flamethrower is on a brick block in the Civic Quarter, four times as high.
+const roofs: [string, number, number][] = [['hammer', -141, 69], ['thaw', -284, 555]];
+function roofTop(roads: Roads, x: number, z: number) {
+  let top = 0;
+  for (const b of roads.L.boxes) if (Math.hypot(x - b.x, z - b.z) < Math.min(b.hx, b.hz)) top = Math.max(top, b.y + b.hy);
+  return top;
+}
 
 export function partSites(roads: Roads) {
-  return sites.map(([id, x, z]) => {
-    if(id==='hammer'||id==='thaw') return {id,pos:new Vector3(x,5,z)};
+  return [...sites.map(([id, x, z]) => {
     const p = roads.nearest(x, z, undefined, k => k === 'street' || k === 'avenue');
     return { id, pos: new Vector3(p.x, p.y, p.z) };
-  });
+  }), ...roofs.map(([id, x, z]) => ({ id, pos: new Vector3(x, roofTop(roads, x, z), z) }))];
 }
 
 export function pickupProgress(owned: string[]) {
-  return sites.filter(([id]) => owned.includes(id)).length + ' out of ' + sites.length;
+  const all = [...sites, ...roofs];
+  return all.filter(([id]) => owned.includes(id)).length + ' out of ' + all.length;
 }
 
 const center = new Vector3();
