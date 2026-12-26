@@ -26,6 +26,34 @@ mark('parts');
 const WANT: Record<string, (v: Vehicle, o: { top: number; hi: number; dist: number }) => boolean> = { water: (_v, o) => o.dist > 25 && o.hi < 6, deep: (_v, o) => o.dist > 15, air: (_v, o) => o.hi > 5, passengers: (_v, o) => o.dist > 45, cargo: (_v, o) => o.dist > 45, terrain: (_v, o) => o.dist > 45, speed: (_v, o) => o.dist > 55, strength: (_v, o) => o.dist > 40, combat: (_v, o) => o.dist > 35 || o.hi > 8, oddity: (_v, o) => o.dist > 35 };
 for (const b of BLUEPRINTS) { const wet = b.role === 'water' || b.role === 'deep', v = new Vehicle(ph, b.d, wet ? 380 : 0, wet ? -.5 : 0, 0, 0); ck(b.id + ' nothing loose', !graph(b.d).loose.length); let top = 0, hi = 0; step(v, 7, t => { v.ctl.thr = t > .6 ? 1 : 0; v.ctl.up = b.role === 'air' || b.id === 'gunship' ? t > 1.5 ? .8 : 0 : 0; top = Math.max(top, v.speed); hi = Math.max(hi, v.pos.y); }); const dist = Math.hypot(v.pos.x - (wet ? 380 : 0), v.pos.z); ck('blueprint ' + b.id, WANT[b.role](v, { top, hi, dist }) && Number.isFinite(dist), `went ${dist.toFixed(0)} m, top ${top.toFixed(0)}, height ${hi.toFixed(1)}`); ck(b.id + ' stays whole', v.parts.every(p => p.alive), 'fell apart'); v.remove(); }
 mark('blueprints');
+{
+  const {impacts,strikeArmor}=await import('../src/sim/impact');
+  const {Vector3}=await import('three');
+  const origin=new Vector3();
+  const outcomes=[new Set<string>(),new Set<string>()];
+  for(const style of impacts)for(const hammer of [false,true]){
+    const d=structuredClone(BLUE.first.d);
+    if(hammer)d.parts.push({id:'hammer',p:[8,0,10],o:0});
+    const v=new Vehicle(ph,d,0,0,8,0);
+    step(v,.5);
+    for(const group of v.grp)group.body.setLinvel({x:0,y:0,z:-11},true);
+    let strike=null;
+    for(let i=0;i<90&&!strike;i++){
+      ph.step();
+      strike=strikeArmor(v,origin,style);
+    }
+    const vel=v.grp[v.root.g].body.linvel();
+    outcomes[Number(hammer)].add([vel.x,vel.y,vel.z].map(Math.round).join());
+    ck(style.name+(hammer?' shatters armor':' bounces back'),strike?.broken===hammer && (hammer||vel.z>2));
+    if(!hammer&&style===impacts[0]){
+      v.ctl.thr=1;
+      for(let i=0;i<400;i++){ph.step();strikeArmor(v,origin,style);}
+      ck('holding throttle cannot creep through armor',v.pos.z>2);
+    }
+    v.remove();ph.ev.length=0;
+  }
+  ck('distinct bounces and hammer responses',outcomes.every(results=>results.size===5));
+}
 const same = (a: Design, b: Design | null) => !!b && JSON.stringify(a.parts.map(q => [q.id, q.p, q.o, q.m ?? 'ply', q.c ?? 0, q.g ?? 0]).sort()) === JSON.stringify(b.parts.map(q => [q.id, q.p, q.o, q.m ?? 'ply', q.c ?? 0, q.g ?? 0]).sort());
 
 {
