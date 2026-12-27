@@ -65,8 +65,8 @@ export class Screens {
       slide('How fast it burns', 'thirst', .5, 10, .5, v => v + 'x');
       slide('Tank size', 'tank', .25, 3, .25, v => v + 'x');
       slide('Price at the pump', 'price', 0, 50, 1, v => v ? 'ϟ' + v + ' a splash' : 'free');
-      const r = el('div', 'seg'); r.append(...([[true, 'Yes'], [false, 'No, pumps only']] as const).map(([v, n]) => { const q = html(TUNE.refill === v ? 'on' : '', n, 'button'); q.onclick = () => { setTune({ refill: v }); g.ui.sfx('ui_click'); show(); }; return q; })); body.append(el('div', 'srow', el('span', '', 'Workshop and reset refill'), r));
-      body.append(html('snote', 'Changes apply at once. Tank size and refills apply the next time your vehicle is put back together. Jobs always start full.'));
+      const r = el('div', 'seg'); r.append(...([[true, 'Yes'], [false, 'No, pumps only']] as const).map(([v, n]) => { const q = html(TUNE.refill === v ? 'on' : '', n, 'button'); q.onclick = () => { setTune({ refill: v }); g.ui.sfx('ui_click'); show(); }; return q; })); body.append(el('div', 'srow', el('span', '', 'Tows and portals refill'), r));
+      body.append(html('snote', 'Changes apply at once. Tank size and refills apply the next time your vehicle is put back together. The workshop, holding R and jobs always fill the tank.'));
       if (focus !== undefined) (body.querySelectorAll('button')[focus] as HTMLElement | undefined)?.focus();
     }; show(); g.ui.open(e); return e;
   }
