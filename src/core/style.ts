@@ -33,7 +33,7 @@ export const STYLES: StyleKind[] = [
     { id: 'sign', name: 'Road Sign', note: 'A big green sign puts the objective first.' },
     { id: 'grid', name: 'Podium', note: 'Compare medal targets before you commit.' },
     { id: 'ticket', name: 'Prize Ticket', note: 'A tear-off stub shows what you can win.' }] },
-  { id: 'missions', name: 'Missions', def: 'dancer', hint: 'What stands where a mission starts. Drive up to see what it does when you get close.', opts: [
+  { id: 'missions', name: 'Missions', def: 'paint', hint: 'What stands where a mission starts. Drive up to see what it does when you get close.', opts: [
     { id: 'dancer', name: 'Tube Man', note: 'A car-lot air dancer, flailing for business. Flails harder as you pull up.' },
     { id: 'arch', name: 'Start Arch', note: 'A striped inflatable gate over a chequered line. You drive under it.' },
     { id: 'arrow', name: 'Motel Arrow', note: 'A swinging neon arrow. The bulbs run down to the spot.' },
