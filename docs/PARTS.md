@@ -2,24 +2,24 @@
 
 Made from the game's data by `node tools/run.mjs tools/partsdoc.ts`. Do not edit by hand.
 
-150 parts in 12 families, 48 cosmetics, 8 materials. Unlocking a part once gives you as many as you like.
+167 parts in 12 families, 48 cosmetics, 8 materials. Unlocking a part once gives you as many as you like.
 
-**How you get parts:** 14 are yours from the start, 56 are sold in the shop, 44 come from crates and 36 are won on jobs. A crate always holds something you do not own yet.
+**How you get parts:** 10 are yours from the start, 55 are sold in the shop, 44 come from crates and 42 are won on jobs. A crate always holds something you do not own yet.
 
 **Stage** is how far the story must be before a part turns up. It rises with main jobs won, and a little with crates handed in:
 
 | Stage | Main jobs won, without crates | Parts |
 | --- | --- | --- |
-| 0 | at the start | 16 |
-| 1 | 1 | 27 |
-| 2 | 5 | 47 |
-| 3 | 10 | 39 |
+| 0 | at the start | 18 |
+| 1 | 1 | 33 |
+| 2 | 5 | 51 |
+| 3 | 10 | 44 |
 | 4 | 17 | 19 |
 | 5 | 24 | 2 |
 
 The shop can order a part one stage early for 20% more.
 
-## Body (14)
+## Body (15)
 
 *The bits between the other bits.*
 
@@ -27,7 +27,7 @@ The shop can order a part one stage early for 20% more.
 | --- | --- | --- | --- | --- | --- |
 | **Regulation Cube** | Fills one cell. Holds things together. | Adds weight and does nothing clever. | Drop a steel one at the far end as a counterweight. | 0 | yours from the start |
 | **Door-Stop Wedge** | Slopes. Cuts drag, scoops under things. | Half the strength of a cube at the thin end. | Two at ground level flip pursuers over your roof. | 0 | yours from the start |
-| **Passive-Aggressive Corner** | Finishes a sloped nose on two sides. | Fragile, and only three faces take a join. | Points a bumper so heavy cargo slides off to one side. | 0 | yours from the start |
+| **Passive-Aggressive Corner** | Finishes a sloped nose on two sides. | Fragile, and only three faces take a join. | Points a bumper so heavy cargo slides off to one side. | 0 | glowing somewhere in town |
 | **Patio Panel** | A thin wall or floor. Covers a cell for very little weight. | Snaps in a strong argument. | Turned flat and pushed fast enough, a row of them is a terrible wing. | 0 | yours from the start |
 | **Curtain Pole** | Joins two things with almost no weight. | Only its two ends attach. | A pole keeps an exploding engine a polite distance away. | 0 | yours from the start |
 | **Bullnose** | A quarter-round. Slippery to air and to boxing gloves. | Nothing attaches to the round side. | Stacked four high it makes a wheel you can roll home on. | 1 | shop, ϟ60 |
@@ -37,25 +37,27 @@ The shop can order a part one stage early for 20% more.
 | **Trolley Mesh** | Structure the wind blows straight through. | So does everything else. | Build a mesh box around a crate: it cannot fall out and barely weighs you down. | 1 | found in a crate |
 | **Traffic Cone Nose** | Halves the drag of whatever is behind it. | Crumples first, by design. | A row on the roof makes landing on you a poor decision. | 1 | found in a crate |
 | **Loading Ramp** | Lets things roll up on to you. Or over you. | A big sloped sail in a side wind. | Park it nose-first and your next vehicle has a jump. | 1 | won on "Steep Learning Curve" (act 1) |
+| **Igloo Brick** | Tougher than a steel cube and a quarter of the weight. | Comes in white. | A wall of them in front of the seat stops most of a snowball war. | 1 | the Winter Annexe, ϟ120 |
 | **Salad Dome** | A smooth lid that shrugs off things falling on it. | Only its flat side attaches. | Upside down, it is a coracle. | 2 | found in a crate |
 | **Flat-Pack Brace** | Makes every part touching it 60% harder to knock off. | Useless on its own. Takes a cell in the middle of everything. | Two of them turn a wrecking-ball mount from a hope into a plan. | 2 | won on "Weight Watcher" (act 2) |
 
-## Seats (8)
+## Seats (9)
 
 *Somewhere to regret things from.*
 
 | Part | Job | Drawback | Surprising trick | Stage | How you get it |
 | --- | --- | --- | --- | --- | --- |
-| **Lawn Chair** | A driver's seat that weighs nothing. | You are the crumple zone. | So light that three party balloons will take it to the council. | 0 | yours from the start |
+| **Lawn Chair** | A driver's seat that weighs nothing. | You are the crumple zone. | So light that three party balloons will take it to the council. | 0 | glowing somewhere in town |
 | **Commuter Seat** | The sensible chair. Holds two litres of fuel under the cushion. | Good at nothing in particular. | Its little tank gets a fuel-less build home. | 0 | yours from the start |
 | **Trolley Child Seat** | Tiny. Steers sharper than any other seat. | One good bump and you are a pedestrian. | Build a decoy vehicle around it and drive out of the wreck. | 1 | shop, ϟ140 |
 | **Back-Seat Bench** | Carries two passengers who have opinions. | Passengers scream, and weigh as much as passengers. | Two residents leaning make a surprisingly good counterweight. | 1 | won on "Meals on Wheels, Loosely" (act 1) |
 | **Gunner's Barstool** | Every weapon aims itself a little better and shoots further. | Tall, wobbly, no fuel, no back. | Swivels: weapons can fire backwards without turning the vehicle. | 2 | shop, ϟ360 |
 | **Stolen Recliner** | So comfortable that rough landings stop hurting and fragile passengers relax. | Wide, heavy and evidence. | The footrest kicks: press its button to nudge things off ledges. | 2 | found in a crate |
+| **Bobsleigh Cowl** | A seat inside a bullet. Cuts through the wind. | You can see almost nothing. It helps. | Sealed, so freezing the driver takes real effort. | 2 | the Winter Annexe, ϟ540 |
 | **Fishbowl Cockpit** | Sealed. Drive underwater for as long as you like. | Heavy, and it wants to float back up. | Being sealed also makes it immune to sprays, smoke and slush. | 3 | won on "Pigeon English" (act 3) |
 | **Eject-O-Matic** | Fires you, still seated, out of a bad situation. | Fires you. | Judges measure where YOU end up. Several races end with a well-timed launch. | 3 | found in a crate |
 
-## Wheels (14)
+## Wheels (18)
 
 *Round, mostly.*
 
@@ -63,20 +65,24 @@ The shop can order a part one stage early for 20% more.
 | --- | --- | --- | --- | --- | --- |
 | **Pram Wheel** | Light, eager, turns quickly. | Buckles under heavy builds. | Weighs so little that flying machines like it best. | 0 | yours from the start |
 | **Commuter Tyre** | Does everything adequately. | Does nothing better than adequately. | Mounted on its side, it is a perfectly decent bumper. | 0 | yours from the start |
-| **Rogue Trolley Caster** | Swivels freely in any direction. | No drive, no steering, no loyalty. | One on each corner and a sideways jet makes a hockey puck. | 0 | yours from the start |
+| **Rogue Trolley Caster** | Swivels freely in any direction. | No drive, no steering, no loyalty. | One on each corner and a sideways jet makes a hockey puck. | 0 | glowing somewhere in town |
 | **Weekend Knobbly** | Digs into mud, grass, sand and flowerbeds. | Hums and wanders on tarmac, tops out early. | Hold one against a wall to climb a kerb taller than itself. | 1 | shop, ϟ240 |
-| **Midlife Slick** | Enormous grip and top speed on tarmac. | On wet grass it is a bar of soap. | Lock them and a waxed floor becomes a ballroom. | 2 | shop, ϟ320 |
+| **Winter Tyre (Smug)** | Grips snow. Told you so. | Hums on tarmac. So does its owner. | Two on the front of a sledge turn it into a steering problem you can solve. | 1 | glowing somewhere in Snowland |
+| **Midlife Slick** | Enormous grip and top speed on tarmac. | On wet grass it is a bar of soap. | Lock them and a waxed floor becomes a ballroom. | 2 | glowing somewhere in town |
 | **Escalator Track** | Shoves like nothing else and never bogs down. | Slow. Steering is more of a negotiation. | Mounted on top, it drives you out from under a ceiling, or upside down. | 2 | shop, ϟ760 |
 | **Riverboat Paddle** | Drives on land and pushes on water. | Mediocre at both, and splashy. | Spun beside a loose object it bats it away. | 2 | found in a crate |
-| **Pool-Ring Tyre** | Soft, bouncy and it floats. | One sharp opinion and it is flat. | Four of them turn any small car into a small, surprised boat. | 2 | shop, ϟ280 |
+| **Pool-Ring Tyre** | Soft, bouncy and it floats. | One sharp opinion and it is flat. | Four of them turn any small car into a small, surprised boat. | 2 | glowing somewhere in town |
+| **Marshmallow Tyre** | Huge, soft and light. Floats over drifts. | Corners like a pudding. | Lands from a great height without telling anyone. | 2 | the Winter Annexe, ϟ460 |
+| **Piste Track** | Climbs anything white. Faster than the escalator. | Unhappy on tarmac and says so. | One down the middle and two runners in front: the classic. | 2 | won on "Room Service, Altitude" (act 2) |
 | **Compensator** | Drives over things that used to be obstacles. | Heavy, thirsty, corners like a wardrobe. | Holds enough air to keep a small car afloat. | 3 | won on "Monster Jam (and Other Preserves)" (act 3) |
 | **Guardrail Bogie** | Clamps to steel: rails, guardrails, girders, steel roofs. | On anything else it is a steel roller skate. | Any big steel vehicle counts as a rail. Any. Vehicle. | 3 | found in a crate |
-| **Crampon Tyre** | Bites ice and freshly waxed floors. | Sparks and skitters on dry road. | Drives over oil slicks and slush as if nobody sprayed anything. | 3 | shop, ϟ420 |
+| **Crampon Tyre** | Bites ice and freshly waxed floors. | Sparks and skitters on dry road. | Drives over oil slicks and slush as if nobody sprayed anything. | 3 | glowing somewhere in town |
 | **Office-Chair Ball** | Drives in every direction, including sideways. | No side grip at all: momentum is your problem. | Strafe round a turret faster than it can turn. | 3 | found in a crate |
+| **Ice-Pick Wheel** | Holds on to sheer ice as if it owed it money. | Ruins floors, roads and friendships. | Climbs a frozen waterfall. We did not think you would try. | 3 | won on "Straight Up" (act 3) |
 | **Patio-Table Legs** | Steps over kerbs, rubble and small walls. | Slow, wobbly, faintly upsetting. | Stands in shallow water with your engine kept dry. | 4 | won on "Moving House" (act 4) |
 | **Fridge-Magnet Wheel** | Clings to walls and ceilings. | Slow, and it hates mud, sand and water. | Sticks to the side of enemy vehicles. They find it unnerving. | 4 | won on "Statue of Limitations" (act 4) |
 
-## Power (14)
+## Power (15)
 
 *Noise with a purpose.*
 
@@ -84,15 +90,16 @@ The shop can order a part one stage early for 20% more.
 | --- | --- | --- | --- | --- | --- |
 | **Lawnmower Motor** | Cheap, light, starts on the third pull. | Not much of it. | Four of them beat one posh engine on weight and still run when one is shot off. | 0 | yours from the start |
 | **Exercise-Bike Pedals** | Free power for ever. No fuel. No fumes. | It is you. You are the fuel. | Legal in every "no engine" event ever organised. | 0 | found in a crate |
-| **Leaf Blower** | A gentle push in whatever direction you point it. Needs no wheels. | Gentle. | Points both ways: blow yourself along, or blow loose things out of the way. | 0 | yours from the start |
+| **Leaf Blower** | A gentle push in whatever direction you point it. Needs no wheels. | Gentle. | Points both ways: blow yourself along, or blow loose things out of the way. | 0 | glowing somewhere in town |
 | **Sensible Four** | Steady power, sips fuel. | Heavy for what it does. | Its steady weight makes the best counterbalance you will ever get power from. | 1 | shop, ϟ260 |
 | **Pavement Scooter Motor** | Tiny, instant, silent. Works underwater. | Needs a battery and shuts down when zapped. | Silent engines do not wake the compliance officers. | 1 | found in a crate |
 | **Shower-Curtain Sail** | Free push from the wind. Trims itself. | Tall and tippy, useless in still air or indoors. | Fold in the engine on a windy day and win the endurance prizes on no fuel. | 1 | shop, ϟ160 |
 | **School-Bus Diesel** | Colossal shove from a standstill. | Runs out of breath at 50 km/h. | Tough enough to use as armour. It has survived Year Nine. | 2 | won on "The Grass Is Shorter" (act 1) |
 | **Clockwork Spring** | Serious power for twenty seconds, no fuel. | Then nothing. Winds itself back up when you brake or stop. | Several fired one after another outrun a V8. | 2 | found in a crate |
-| **Firework Bundle** | Four seconds of enormous thrust. | One go, then a long wait while it relights. | Point it down for a jump, sideways for a corner, at someone for an apology. | 2 | shop, ϟ340 |
+| **Firework Bundle** | Four seconds of enormous thrust. | One go, then a long wait while it relights. | Point it down for a jump, sideways for a corner, at someone for an apology. | 2 | glowing somewhere in town |
 | **Midlife V8** | A great deal of power, immediately. | Heavy, wide, and drinks like it is at a wedding. | So heavy that one hung out the back wheelies on command. | 3 | shop, ϟ1,100 |
 | **Espresso Boiler** | Builds up steam into tremendous power. | Ten seconds to warm up and it forgets if you let go. | Its steam cloud blinds anyone tailgating you. | 3 | won on "The Ribbon" (act 3) |
+| **Reversed Snow Blower** | Two and a half seconds of cold, hard shove. | Then seven of getting its breath back. | Point it down off a ramp. Physics will send a letter. | 3 | won on "Eddie's Regret" (act 3) |
 | **Hush Motor** | Big electric power that works anywhere, even on the lake bed. | Flattens batteries. Hates jumper cables. | Coast downhill with a dynamo and it pays you back. | 4 | shop, ϟ1,200 |
 | **Stadium Jet** | Sheer thrust, any direction, any altitude. | Drinks a tank in a minute and cooks whatever is behind it. | Its exhaust is the best barbecue-lighter and pursuit deterrent in the shop. | 4 | won on "Escape Velocity" (act 4) |
 | **Microwave Reactor** | More power than anything else in one cell. | Overheats. Then explodes. Dings first. | Works as a bomb. Ding. | 4 | found in a crate |
@@ -105,7 +112,7 @@ The shop can order a part one stage early for 20% more.
 | --- | --- | --- | --- | --- | --- |
 | **Jerrycan** | Ten litres of getting there. | Heavy when full, exciting when hit. | Fuel weighs something, so a full can is ballast that disappears as you drive. | 0 | yours from the start |
 | **Car Battery** | Charge for electric motors and gadgets. | Dense, dull, dies when zapped. | Low and heavy: the cheapest way to stop a tall build tipping. | 1 | shop, ϟ120 |
-| **Bladder-Buster Keg** | Forty-eight litres. Crosses the map and back. | A quarter of a tonne when full, and it goes up like a wedding. | Shoot off your own keg next to somebody else. | 2 | shop, ϟ320 |
+| **Bladder-Buster Keg** | Forty-eight litres. Crosses the map and back. | A quarter of a tonne when full, and it goes up like a wedding. | Shoot off your own keg next to somebody else. | 2 | glowing somewhere in town |
 | **Bottomless Fryer** | Turns engine heat into more fuel. You never quite run out. | Heavy, and it spits: catches fire easily. | Hold it upside down (briefly) to leave a grease slick. | 2 | won on "The Loop Nobody Leaves" (act 2) |
 | **Hamster Dynamo** | Makes charge from movement: braking, downhill, being towed. | Slows you slightly, all the time. | Get towed by somebody faster and arrive with a full battery. | 2 | found in a crate |
 | **Drop Tank** | Eighteen litres you can throw away. | Gone is gone, until the garage. | It is still full of whatever you did not use. Drop it on someone. | 3 | found in a crate |
@@ -123,7 +130,7 @@ The shop can order a part one stage early for 20% more.
 | **Real-Estate Sign Tail** | Keeps the pointy end forwards. | Does nothing at walking pace. | On a fast car it makes powerslides feel deliberate. | 2 | shop, ϟ120 |
 | **Fly-Swatter Elevator** | Gives you proper pitch control in the air. | Fragile, twitchy. | On a car nose it stops jumps turning into somersaults. | 2 | found in a crate |
 | **Ceiling-Fan Propeller** | Pulls you along through air with no wheels needed. | Uses engine power. Chops hedges, hats. | Blows loose cargo, leaves and small enemies away. | 2 | found in a crate |
-| **Umbrella Parachute** | Opens to stop you falling, or going, too fast. | Works against you if you forget it is out. | Open it at speed to brake, turn on the spot and embarrass a pursuer. | 2 | shop, ϟ240 |
+| **Umbrella Parachute** | Opens to stop you falling, or going, too fast. | Works against you if you forget it is out. | Open it at speed to brake, turn on the spot and embarrass a pursuer. | 2 | glowing somewhere in town |
 | **Ego Spoiler** | Presses the car into the road as you go faster. | Drag, and nothing at low speed. | Backwards and upside down, it is a wing that thinks it is better than you. | 2 | found in a crate |
 | **Garage-Door Wing** | Serious lift, serious wingspan. | Too wide for most streets and all drive-throughs. | Parked flat over something, it is a very good roof. | 3 | won on "Refund Pending" (act 3) |
 | **Barn Propeller** | Pulls something the size of a shed into the sky. | Enormous. Needs a big engine and clear ground. | Point it at a pursuing vehicle and they stop pursuing. | 3 | shop, ϟ760 |
@@ -133,13 +140,14 @@ The shop can order a part one stage early for 20% more.
 | **Hot-Tub Blimp** | Lifts half a tonne and never gets tired. | The size of a hot tub, and it steers like one. | Turn it over at the bottom of the lake and you are a cork. | 4 | found in a crate |
 | **Helipad Rotor** | Lifts vans, statues, small buildings. | Half an engine bay of appetite, and it is five cells wide. | Two of them can carry another of your vehicles. With someone in it. | 5 | shop, ϟ2,000 |
 
-## Water (12)
+## Water (13)
 
 *For when the road gives up.*
 
 | Part | Job | Drawback | Surprising trick | Stage | How you get it |
 | --- | --- | --- | --- | --- | --- |
 | **Pool Noodle** | Cheap float you can stick anywhere. | Soft. Bites come out of it. | Round the edges it doubles as the world's gentlest bumper. | 1 | shop, ϟ60 |
+| **Sledge Runner** | Carves on snow and ice. Turns when you steer it. | Has no idea what a brake is. | Two at the front and a track behind is a snowmobile. Nobody can stop you calling it that. | 1 | glowing somewhere in Snowland |
 | **Party Pontoon** | A long hull that stays level and slips through water. | Long. Bad at corners, worse at kerbs. | Under a land vehicle it is a very smooth sledge. | 2 | shop, ϟ340 |
 | **Inflatable Flamingo** | Floats practically anything. Looks magnificent. | One prick and it is over. | Dropped on an enemy, it blocks their entire view. | 2 | found in a crate |
 | **Garden-Statue Anchor** | Drops and holds you still against anything. | Sixty kilos of cherub. | Drop it at speed for a handbrake turn visible from space. | 2 | found in a crate |
@@ -173,7 +181,7 @@ The shop can order a part one stage early for 20% more.
 | **Lazy Susan** | Aims whatever is on it at whatever you look at. | Slow to come round. | Put the seat on it and drive one way while looking the other. | 4 | shop, ϟ540 |
 | **Handshake Dock** | Lets go, and later grabs back on. To anything with a dock, or any steel. | The approach is exactly as awkward as a real handshake. | Leave half your vehicle at the bottom of a hill and collect it later. | 4 | found in a crate |
 
-## Cargo (16)
+## Cargo (17)
 
 *Holding, dragging, hoarding.*
 
@@ -191,19 +199,24 @@ The shop can order a part one stage early for 20% more.
 | **Arcade Claw** | Grabs one thing and does not drop it. | Reach of a claw machine. Temperament of a claw machine. | Grab a lamp-post at speed to swing round a corner. | 2 | found in a crate |
 | **Flypaper Pad** | Whatever touches it stays touching it. | Whatever. Touches. It. | On a wrecking ball it stops being a weapon and becomes a crane. | 2 | found in a crate |
 | **Wedding-Cake Box** | Padded. Fragile things arrive unbroken. | Soft walls. No use to anything heavy. | Sit it on the front: the biggest, softest bumper there is. | 2 | won on "The Great Sofa Migration" (act 2) |
+| **Council V-Plough** | Parts snow, crowds and opinions. | Three cells of steel on your nose. | Things you hit go round you rather than through you. | 2 | won on "Unprovoked Snowball" (act 2) |
 | **Showroom Vacuum** | Sucks in small loose things from a distance, holds them, spits them out. | Small things only. It chokes on ambition. | Set to blow, it is a light cannon loaded with whatever is lying about. | 3 | won on "Dive Bar" (act 3) |
 | **Too Much Forklift Forks** | Slide under, lift up, put down exactly there. | Everything lifted is hanging off your nose. | Lift somebody's front wheels off the floor. Reverse politely. | 3 | shop, ϟ520 |
 | **Checkout Conveyor** | Moves whatever rests on it, whichever way you like. | Needs power. Moves things you wanted to keep still. | Underneath your vehicle it is a very shy tank track. | 3 | found in a crate |
 | **Popcorn Hopper** | A wide funnel: catches things falling, thrown or shaken loose. | Pours out of the bottom when you open it, or tip over. | Fill it with bricks and open it on a bend. | 3 | shop, ϟ480 |
 
-## Weapons (18)
+## Weapons (24)
 
 *Neighbourly disagreements.*
 
 | Part | Job | Drawback | Surprising trick | Stage | How you get it |
 | --- | --- | --- | --- | --- | --- |
+| **Dead Blow Hammer** | Smashes armored cargo. No button needed. | Only the toothed face strikes. | Fit out front and hit at 8 km/h or more. | 0 | glowing somewhere in town |
+| **Thaw Patrol Flamethrower** | Hold your action button to melt ice crates. | Short range. Limited fuel. | Point the glowing nozzle at the ice for half a second. | 0 | glowing somewhere in town |
 | **Garden-Gnome Ram** | Hits very hard with its pointy hat. | Only the front end works, and you have to be behind it. | Back into a wall with one to pop yourself loose from anything. | 1 | shop, ϟ90 |
 | **Egg Turret** | Quick, accurate, aims itself where you look. | Eggs. | Egg on a windscreen halves how well they can see you. | 1 | shop, ϟ220 |
+| **Snowball Lobber** | Lobs snow that shoves whatever it hits. | Hurts feelings more than bodywork. | Fire backwards off a ledge for a little more ledge. | 1 | glowing somewhere in Snowland |
+| **Carrot of Office** | A long orange ram. Reaches further than the gnome. | Bends the conversation towards carrots. | Mounted on top, it makes any vehicle a snowman in a hurry. | 1 | the Winter Annexe, ϟ140 |
 | **Very Large Boxing Glove** | Punches things a long way without breaking them. | You go the other way. | Point it down. Punch the planet. Leave. | 2 | won on "Sumo Sunday" (act 2) |
 | **Slushie Cannon** | Freezes engines and joints, and the ground. | Barely scratches the paint. | Freeze a strip of lake and drive across it. | 2 | found in a crate |
 | **Special-Sauce Sprayer** | Lays a slick. Nothing steers on it. | Nothing. Including you, on the second lap. | Grease the floor to push something five times your size. | 2 | shop, ϟ260 |
@@ -216,6 +229,8 @@ The shop can order a part one stage early for 20% more.
 | **Craft-Fair Glue Gun** | Sticks things to other things, and to the road. | No damage at all. | Glue loose cargo to your bed. Glue your own broken bits back on. | 3 | won on "Balloon Animal Control" (act 3) |
 | **Wrecking Ball** | Swings on a chain and demolishes on contact. | It is heavier than you and it knows it. | Let it pull you round corners you were never going to make. | 3 | won on "Dredge Report" (act 3) |
 | **Casserole Bomb Rack** | Drops a heavy, hot, exploding dish straight down. | Straight down. Where you just were, or still are. | Drop one, drive over it: a jump for people without a ramp. | 3 | shop, ϟ640 |
+| **Piste Cannon** | Hoses out freezing snow. Whatever it covers stops working. | Hardly dents anything. | Aim at the ground on a slope and the road becomes a rumour. | 3 | the Winter Annexe, ϟ620 |
+| **Icicle Ballista** | Fires a spear of ice that goes in and stays in. | Slow to reload. Only eighteen. | Tip the nose up: it drops less than you think. | 3 | won on "Thin Ice" (act 3) |
 | **Bowling-Ball Cannon** | A bowling ball at 200 km/h. | The recoil is also at roughly 200 km/h. | Fire it backwards. Congratulations on your new engine. | 4 | shop, ϟ1,100 |
 | **Expired-Salsa Sprayer** | Eats armour. Everything after it hurts more. | Slow, and does nothing to wood. | Drip it on your own detachable bits to make them break off on cue. | 4 | found in a crate |
 | **Repo-Man Harpoon** | Hooks a part, pulls it off, and brings it back to you. | One hook. If it misses, everybody waits. | Hook something immovable and it repossesses you instead. | 4 | won on "Chain of Command" (act 4) |
@@ -238,17 +253,19 @@ The shop can order a part one stage early for 20% more.
 | **Duct-Tape Dispenser** | Slowly mends everything still attached. | Will not bring back what has fallen off. | Mends towed things and friends as well. | 3 | shop, ϟ760 |
 | **Hall Mirror** | Sends beams, fireworks and bad vibes back where they came from. | Seven years' bad luck if hit by anything solid. | Points a heat beam round a corner. | 4 | found in a crate |
 
-## Gadgets (8)
+## Gadgets (10)
 
 *As seen on television.*
 
 | Part | Job | Drawback | Surprising trick | Stage | How you get it |
 | --- | --- | --- | --- | --- | --- |
 | **Metal-Detecting Flamingo** | Bobs faster the closer you are to a crate or secret. | Is a flamingo. On your car. | Dips its beak at buried things, too. There are buried things. | 1 | won on "Lawn Enforcement" (act 1) |
+| **Patio Heater** | Thaws every frozen part within three cells, at once. | Heats the outdoors. The outdoors does not say thank you. | Tall, so it also counts as a hat. | 1 | glowing somewhere in Snowland |
 | **Energy-Drink Injector** | Doubles engine power for four seconds. | Then half power for three. The crash is real. | Use it to lift: rotors love caffeine. | 2 | shop, ϟ480 |
 | **Lowrider Hydraulics** | Hops the vehicle over kerbs, cars and small problems. | Lands harder than it leaves. | Hop as you reach the lip of a ramp for twice the distance. | 2 | shop, ϟ340 |
 | **Hedge Disguise** | Stand still and you are a hedge. Nobody pursues a hedge. | Moving hedges are, if anything, more suspicious. | Pedestrians water you. It puts out fires. | 3 | won on "Fowl Play" (act 3) |
 | **Cruise-Control Brick** | Holds speed, height and heading while you do something else. | It is a brick. It will drive into the lake. | Set it, get out, run ahead, and be hit by your own van. | 3 | found in a crate |
+| **Penguin Springs** | Hops higher than the hydraulics and sooner again. | Waddles. | Hop, wait for the top, then fire something downwards. | 3 | won on "Penguin Audit" (act 2) |
 | **Garage-Door Remote** | Keep driving a part of your vehicle after it has detached. | You have one pair of hands: your own half sits still. | Send the noisy half one way and leave by the other. | 4 | shop, ϟ520 |
 | **Regret Button** | Blows up the bit it is attached to. Works after detaching. | Works before detaching, too. | A bomb in a trailer is a trailer bomb. A bomb under your seat is an ejector. | 4 | found in a crate |
 | **Helium Injector** | Makes the whole vehicle weigh a third as much for five seconds. | Your wheels stop gripping, and your voice. | Fire it the moment a much bigger thing tries to push you: you will simply leave. | 4 | won on "The Enforcement Gazebo" (act 4) |

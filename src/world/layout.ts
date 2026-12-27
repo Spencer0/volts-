@@ -18,12 +18,15 @@ export function groundwork() {
   const b = new Builder(); propTypes(b); buildRoads(b); b.flatten(); b.carveDrain(); b.finishRoads();
   garage(b); toomuch(b); downtown(b); mile(b); estates(b); lake(b); knot(b); heap(b); layover(b); country(b); const was: Was = { items: b.items.length, boxes: b.boxes.length, cyls: b.cyls.length, props: b.props.length, paints: b.paints.length, occ: b.occ.slice() }; fill(b); boundary(b); crates(b); waters(b, was); return { b, was };
 }
+/** the arch in the yard behind the garage. It leads somewhere, once it has been paid */
+export const PORTAL = { x: -212, z: 188 };
+function portal(b: Builder) { const { x, z } = PORTAL, y = b.hAt(x, z); for (const s of [-1, 1]) b.boxes.push({ x: x + s * 7.6, y: y + 5, z, hx: 1.5, hy: 5, hz: 1.6, yaw: 0, surf: Surf.Concrete }); b.boxes.push({ x, y: y + 11.5, z, hx: 8, hy: 1.6, hz: 1.6, yaw: 0, surf: Surf.Concrete }); b.spots.push({ id: 'portal', x, y, z: z - 6, yaw: Math.PI, r: 7 }, { id: 'portal_out', x, y: b.hAt(x, z - 16), z: z - 16, yaw: 0 }); }
 export function buildLayout(): World {
   const { b, was } = groundwork(); const D = dense(b, was);
   // nothing pokes up through a slip road
   for (const e of b.edges) if (e.deck && e.kind !== 'drain') for (const p of e.pts) { if (b.hAt(p[0], p[2]) < p[1] + .02) continue; const R = e.width / 2 + 3; for (let j = Math.ceil((p[2] - R + HALF) / CS); j <= (p[2] + R + HALF) / CS; j++) for (let i = Math.ceil((p[0] - R + HALF) / CS); i <= (p[0] + R + HALF) / CS; i++) { const k = j * N + i; if (b.H[k] > p[1] - .03) b.H[k] = Math.fround(p[1] - .03); } }
   for (const f of b.late) f();
-  aprons(b); const snow = buildSnow(); b.boxes.push(...snow.boxes); b.cyls.push(...snow.cyls); b.meshes.push(...snow.meshes as typeof b.meshes); b.spots.push(...snow.spots);
+  aprons(b); const snow = buildSnow(); b.boxes.push(...snow.boxes); b.cyls.push(...snow.cyls); b.meshes.push(...snow.meshes as typeof b.meshes); b.spots.push(...snow.spots); portal(b);
   for (const e of b.edges) if (!e.deck && e.kind !== 'drain') for (const p of e.pts) p[1] = b.hAt(p[0], p[2]); b.nodes.forEach((n, i) => { const e = b.edges.find(e => (e.a === i || e.b === i)); if (e && !b.edges.some(q => (q.a === i || q.b === i) && q.deck)) n.y = b.hAt(n.x, n.z); });
   return { snow, n: N, heights: b.H, m: MS, surf: b.surf, boxes: b.boxes, meshes: b.meshes, cyls: b.cyls, propTypes: b.propTypes, props: b.props, spots: b.spots, pools: b.pools, nodes: b.nodes, edges: b.edges, lamps: b.lamps, ramps: b.ramps, crates: b.crates, spikes: b.spikes, districts: DISTRICTS, items: b.items, signs: b.signs, paints: b.paints, drain: b.drain, barriers: b.barriers, bulbs: b.bulbs, areas: b.areas, roadLock: b.lock, lampProp: new Int32Array(b.lampProp), nodeIds: b.nid, ...D };
 }

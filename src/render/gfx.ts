@@ -21,13 +21,13 @@ const KEYS: Key[] = [
 ];
 const mix3 = (a: C3, b: C3, t: number): C3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 export type Quality = 0 | 1 | 2 | 3;
-export type Weather = 'clear' | 'cloudy' | 'rain' | 'storm' | 'fog' | 'heat';
+export type Weather = 'clear' | 'cloudy' | 'rain' | 'storm' | 'fog' | 'heat' | 'snow' | 'blizzard';
 const FS_VS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const FV = new T.Vector3();
 export class Gfx {
   /** 0 in the open, 1 under a roof: eyes open up */ eye = 0; /** nothing between the camera and the sun */ sunSeen = 1;
   r: T.WebGLRenderer; scene = new T.Scene(); cam = new T.PerspectiveCamera(60, 1, .15, 3200); sun = new T.DirectionalLight(0xffffff, 3); hemi = new T.HemisphereLight(0xffffff, 0x888888, 1.4);
-  hour = 9; dayLen = 24 * 60; timeFlow = true; weather: Weather = 'clear'; rain = 0; cloud = 0; mist = 0; heat = 0; flash = 0; exposure = 1; bloom = .55; vig = .28; speed = 0; hurt = 0; slow = 0; uw = 0;
+  hour = 9; dayLen = 24 * 60; timeFlow = true; weather: Weather = 'clear'; rain = 0; /** how hard it is snowing, and blowing */ snow = 0; gale = 0; cloud = 0; mist = 0; heat = 0; flash = 0; exposure = 1; bloom = .55; vig = .28; speed = 0; hurt = 0; slow = 0; uw = 0;
   quality: Quality = 2; scale = 1; w = 1; h = 1; focus = new T.Vector3(); lost = false; mood = { tint: new T.Color(1, 1, 1), sat: 1, haze: 1 }; shadowR = 60;
   private rt!: T.WebGLRenderTarget; private b: T.WebGLRenderTarget[] = []; private qs = new T.Scene(); private qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); private quad: T.Mesh; private mDown: T.ShaderMaterial; private mUp: T.ShaderMaterial; private mFin: T.ShaderMaterial; private mAO: T.ShaderMaterial; private mBlur: T.ShaderMaterial; private ao: T.WebGLRenderTarget | null = null; private soft: T.WebGLRenderTarget | null = null; look: LightLook = lightLook(); private fz = 12; dome: T.Mesh;
   lamps: { p: T.Vector3; c: T.Color; r: number; t: number; T: number }[] = [];
@@ -109,13 +109,15 @@ c=mix(uFogCol,c,smoothstep(-.03,.11,y));if(uMode>3.5){/* a low band of gold, onl
   /** static lamps near the camera, sorted nearest first; provided by the world each few frames */
   practical: { p: T.Vector3; c: T.Color; r: number }[] = []; private world: { nearLamps(p: T.Vector3, out: any[], n: number): any } | null = null; private lampT = 0;
   /** 0 outside, 1 in the workshop: warm strip lights instead of sky */ indoor = 0; interior: { p: T.Vector3; c: T.Color; r: number }[] = [];
+  /** jump straight to the current weather: for arriving somewhere else */
+  settle() { const f = this.timeFlow; this.timeFlow = false; for (let i = 0; i < 40; i++) this.updateEnv(.5); this.timeFlow = f; }
   near(w: any, p: T.Vector3) { if (this.lampT++ % 8) return; w.nearLamps(p, this.practical, 5); }
   head: { p: T.Vector3; c: T.Color; r: number } | null = null;
   colourBlind(k: number) { this.mFin.uniforms.uCB.value = k; }
   sunDir(h = this.hour, out = new T.Vector3()) { let a = (h - 6.1) / 13.2 * Math.PI; if (h < 5.6 || h > 19.8) a = ((h + (h < 12 ? 24 : 0)) - 19.8) / 9.8 * Math.PI; return out.set(Math.cos(a) * .85, Math.max(.16, Math.sin(a) * .82), .42 + .3 * Math.max(0, Math.sin(a))).normalize(); }
   updateEnv(dt: number) {
     if (this.timeFlow) this.hour = (this.hour + dt * 24 / this.dayLen) % 24;
-    const wk = { clear: [0, .12, 0, 0], cloudy: [0, .65, .15, 0], rain: [.7, .9, .4, 0], storm: [1, 1, .55, 0], fog: [0, .5, 1, 0], heat: [0, 0, 0, 1] }[this.weather]; this.rain = damp(this.rain, wk[0], .5, dt); this.cloud = damp(this.cloud, wk[1], .4, dt); this.mist = damp(this.mist, wk[2], .4, dt); this.heat = damp(this.heat, wk[3], .4, dt);
+    const wk = { clear: [0, .12, 0, 0], cloudy: [0, .65, .15, 0], rain: [.7, .9, .4, 0], storm: [1, 1, .55, 0], fog: [0, .5, 1, 0], heat: [0, 0, 0, 1], snow: [0, .5, .3, 0], blizzard: [0, .85, 1.25, 0] }[this.weather]; this.snow = damp(this.snow, this.weather === 'blizzard' ? 1 : this.weather === 'snow' ? .5 : 0, .5, dt); this.gale = damp(this.gale, this.weather === 'blizzard' ? 1 : 0, .5, dt); this.rain = damp(this.rain, wk[0], .5, dt); this.cloud = damp(this.cloud, wk[1], .4, dt); this.mist = damp(this.mist, wk[2], .4, dt); this.heat = damp(this.heat, wk[3], .4, dt);
     const h = this.hour; let i = KEYS.length - 1; while (i > 0 && KEYS[i].h > h) i--; const a = KEYS[i], b = KEYS[(i + 1) % KEYS.length], t = smooth(0, 1, (h - a.h) / (((b.h - a.h) + 24) % 24)); const cl = this.cloud; const gray = (k: C3, q: number): C3 => { const l = k[0] * .3 + k[1] * .55 + k[2] * .15; return mix3(k, [l * .92, l * .97, l * 1.06], q); };
     const sunC = mix3(a.sun, b.sun, t), si = lerp(a.si, b.si, t) * (1 - cl * .72), sky = gray(mix3(a.sky, b.sky, t), cl * .7), hor = gray(mix3(a.hor, b.hor, t), cl * .6), hem = gray(mix3(a.hemi, b.hemi, t), cl * .4), gnd = mix3(a.gnd, b.gnd, t), night = lerp(a.night, b.night, t); const dim = 1 - cl * .28 * (1 - night); const e: Env = { sun: sunC, si, sky, hor, hem, gnd, hi: lerp(a.hi, b.hi, t), fog: lerp(a.fog, b.fog, t), exp: lerp(a.exp, b.exp, t), night, grade: mix3(a.grade, b.grade, t), sat: lerp(a.sat, b.sat, t), bloom: this.bloom + night * .28, vig: this.vig, day: 1 - night, cloud: cl, wet: this.rain, shade: .3 * (1 - cl) }; const K = this.look; K.env?.(e);
     // sun/moon hand-over: fade the key light out while it jumps from sun to moon

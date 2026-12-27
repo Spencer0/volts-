@@ -10,7 +10,7 @@ const table = (head: string[], rows: string[][]) => [head, head.map(() => '---')
 
 const prize = new Map<string, string>();
 for (const m of MISSIONS) for (const id of m.parts ?? []) prize.set(id, `won on "${m.name}" (act ${m.act})`);
-const how = (p: PartDef) => p.src === 'start' ? 'yours from the start' : p.src === 'shop' ? `shop, ${money(p.price)}` : p.src === 'crate' ? 'found in a crate' : prize.get(p.id) ?? 'won on a job still being written';
+const how = (p: PartDef) => p.src === 'start' ? 'yours from the start' : p.src === 'shop' ? `${p.snow ? 'the Winter Annexe' : 'shop'}, ${money(p.price)}` : p.src === 'pickup' ? (p.snow ? 'glowing somewhere in Snowland' : 'glowing somewhere in town') : p.src === 'crate' ? 'found in a crate' : prize.get(p.id) ?? 'won on a job still being written';
 
 const count = (f: (p: PartDef) => boolean) => PARTS.filter(f).length;
 const KINDS: Record<string, string> = { horn: 'Horns', pattern: 'Paint patterns', decal: 'Stickers', bobble: 'Dashboard figures', lawn: 'Lawn ornaments', light: 'Lights', plate: 'Number plates', glow: 'Underglow' };
