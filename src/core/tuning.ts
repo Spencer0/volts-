@@ -8,7 +8,7 @@ export const PRESETS: { name: string; note: string; t: Tune }[] = [
   { name: 'Very heavy', note: 'Every extra can is a real decision.', t: { ...DEFAULT, fuelKg: 6 } },
   { name: 'Very expensive', note: 'Filling up costs real money, and no money means no fuel.', t: { ...DEFAULT, price: 25 } },
   { name: 'Very thirsty', note: 'Tanks empty five times as fast.', t: { ...DEFAULT, thirst: 5 } },
-  { name: 'Survival', note: 'Heavy, thirsty, dear, stone dead when empty, and only pumps refill.', t: { fuelKg: 4, emptyPower: 0, thirst: 3, tank: 1, price: 10, refill: false } },
+  { name: 'Survival', note: 'Heavy, thirsty, dear, stone dead when empty, and tows do not refill.', t: { fuelKg: 4, emptyPower: 0, thirst: 3, tank: 1, price: 10, refill: false } },
 ];
 const KEY = 'roadunworthy.tune';
 const read = (): Partial<Tune> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
