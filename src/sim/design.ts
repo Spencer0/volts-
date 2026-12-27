@@ -1,4 +1,5 @@
 /** A vehicle design: parts on a grid. Everything here is pure data work: connection graph, mirror, statistics, advice, share codes. */
+import { TUNE } from '../core/tuning';
 import { Vector3 } from 'three';
 import { PART, PARTS, MAT, MATS, CELL, PartDef } from './parts';
 import { ORI, clamp } from '../core/math';
@@ -53,7 +54,7 @@ export function autoOri(id: string, o: number, f: number): number { if (facesOf(
 export const partMass = (q: Placed) => { const d = PART[q.id]; return d.mass * (d.mats ? MAT[q.m ?? 'ply'].mass : 1); };
 export const partHp = (q: Placed) => { const d = PART[q.id]; return d.hp * (d.mats ? MAT[q.m ?? 'ply'].hp : 1); };
 export const partBuoy = (q: Placed) => { const d = PART[q.id]; return d.buoy * (d.mats ? MAT[q.m ?? 'ply'].buoy : 1); };
-export const DRIVER_KG = 40, PAX_KG = 45, FUEL_KG = 2;
+export const DRIVER_KG = 40, PAX_KG = 45;
 
 export interface Stats {
   n: number; mass: number; kw: number; top: number; accel: number; grip: number; lift: number; hoverLift: number; buoy: number; strength: number; fuel: number; charge: number; range: number; dps: number; thrust: number; wheels: number; load: number; air: boolean; boat: boolean; armed: boolean; size: [number, number, number];
@@ -65,7 +66,7 @@ export function stats(d: Design): Stats {
   let mass = DRIVER_KG, kw = 0, needKw = 0, buoy = 0, hp = 0, fuel = 0, charge = 0, dps = 0, thrust = 0, wheels = 0, load = 0, vmaxS = 0, tq = 0, gripS = 0, lift = 0, hoverL = 0, fuelRate = 0, seats = 0, tray = 0, waterN = 0, cd = 0;
   const com = new Vector3(), col = new Vector3(), cot = new Vector3(), cob = new Vector3(); let lw = 0, tw = 0; const mn = [99, 99, 99], mx = [-99, -99, -99]; const front = new Map<number, number>(); const g = graph(d); const loose = new Set(g.loose);
   d.parts.forEach((q, i) => {
-    if (loose.has(i) && g.root >= 0) return; const D = PART[q.id], c = centre(q, _c), s = rsize(q.id, q.o); let m = partMass(q); if (D.fuel) m += D.fuel * FUEL_KG; if (i === g.root) { com.addScaledVector(c, DRIVER_KG); com.y += .3 * DRIVER_KG; } mass += m; com.addScaledVector(c, m); const b = partBuoy(q); buoy += b; cob.addScaledVector(c, b); hp += partHp(q); fuel += D.fuel ?? 0; charge += D.charge ?? 0; for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], q.p[a]); mx[a] = Math.max(mx[a], q.p[a] + s[a]); }
+    if (loose.has(i) && g.root >= 0) return; const D = PART[q.id], c = centre(q, _c), s = rsize(q.id, q.o); let m = partMass(q); if (D.fuel) m += D.fuel * TUNE.tank * TUNE.fuelKg; if (i === g.root) { com.addScaledVector(c, DRIVER_KG); com.y += .3 * DRIVER_KG; } mass += m; com.addScaledVector(c, m); const b = partBuoy(q); buoy += b; cob.addScaledVector(c, b); hp += partHp(q); fuel += (D.fuel ?? 0) * TUNE.tank; charge += D.charge ?? 0; for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], q.p[a]); mx[a] = Math.max(mx[a], q.p[a] + s[a]); }
     for (let x = 0; x < s[0]; x++) for (let y = 0; y < s[1]; y++) { const k = (q.p[0] + x) + (q.p[1] + y) * 64; front.set(k, Math.max(front.get(k) ?? 0, D.cd ?? 1)); }
     if (D.engine) { kw += D.engine.kw; fuelRate += D.engine.use === 'fuel' ? D.engine.rate : D.engine.use === 'charge' ? D.engine.rate / 12 : 0; } if (D.jet) { const f = _v.set(0, 0, -1).applyQuaternion(ORI[q.o]); if (f.z < -.5) thrust += D.jet.n * (D.jet.burn ? .25 : 1); if (f.y > .5) hoverL += D.jet.burn ? 0 : D.jet.n; cot.addScaledVector(c, D.jet.n); tw += D.jet.n; fuelRate += D.jet.use === 'fuel' ? D.jet.rate : 0; }
     if (D.wheel) { if (D.wheel.tq > 0 && D.wheel.vmax) { vmaxS += D.wheel.vmax; tq += D.wheel.tq / D.wheel.r; wheels++; cot.addScaledVector(c, 1000); tw += 1000; } load += D.wheel.load; gripS += D.wheel.grip; } if (D.wing) { const up = Math.abs(_v.set(0, 1, 0).applyQuaternion(ORI[q.o]).y), l = D.wing.lift * up * (D.wing.down ? -1 : 1); lift += l; if (l > 0) { col.addScaledVector(c, l); lw += l; } } if (D.prop) { needKw += D.prop.kw; const f = _v.set(0, D.prop.up ? 1 : 0, D.prop.up ? 0 : -1).applyQuaternion(ORI[q.o]); if (D.prop.med === 'air') { if (f.y > .5) { hoverL += D.prop.n; col.addScaledVector(c, D.prop.n / 400); lw += D.prop.n / 400; } else thrust += D.prop.n; } else waterN += D.prop.n; cot.addScaledVector(c, D.prop.n); tw += D.prop.n; } if (D.balloon) { hoverL += D.balloon; col.addScaledVector(c, D.balloon / 400); lw += D.balloon / 400; } if (D.sail) thrust += D.sail * .5;
@@ -76,7 +77,7 @@ export function stats(d: Design): Stats {
   while (v < 90 && F(v) > 0) v += .5; const accel = Math.max(0, F(6) / mass);
   const strength = hp / Math.max(1, d.parts.length); if (lw) col.divideScalar(lw); if (tw) cot.divideScalar(tw);
   if (v < 1) { /* boats: thrust against wet drag, checked against the real thing on the lake */ let N = 0; for (const q of d.parts) { const p = PART[q.id].prop; if (p?.med === 'water') N += p.n; } if (N && buoy > mass * .6) v = .3 * Math.sqrt(N * (needKw > 0 ? Math.min(1, kw / needKw) : 1)) * Math.pow(350 / Math.max(80, mass), .25) * (d.parts.some(q => PART[q.id].seat?.sealed) ? .45 : 1); }
-  return { n: d.parts.length, mass, kw, top: v, accel, grip: wheels ? gripS / wheels / (1 + over * .4) : 0, lift: (lift * 24 * 24 * .85) / W, hoverLift: hoverAct / W, buoy: buoy / mass, strength, fuel, charge, range: fuelRate > 0 ? (fuel + charge / 12) / fuelRate * Math.max(6, v * .8) / 1000 : (kw > 0 || thrust > 0 ? 99 : 0), dps, thrust, wheels, load, air: lift > 2 || hoverL / W > .8, boat: buoy / mass > 1.05, armed: dps > 0, size: [mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]].map(v => Math.max(0, v)) as any, com, col: lw ? col : null, cot: tw ? cot : null, cob, seats, energy: fuel + charge, needKw, tray };
+  return { n: d.parts.length, mass, kw, top: v, accel, grip: wheels ? gripS / wheels / (1 + over * .4) : 0, lift: (lift * 24 * 24 * .85) / W, hoverLift: hoverAct / W, buoy: buoy / mass, strength, fuel, charge, range: fuelRate > 0 ? (fuel / TUNE.thirst + charge / 12) / fuelRate * Math.max(6, v * .8) / 1000 : (kw > 0 || thrust > 0 ? 99 : 0), dps, thrust, wheels, load, air: lift > 2 || hoverL / W > .8, boat: buoy / mass > 1.05, armed: dps > 0, size: [mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]].map(v => Math.max(0, v)) as any, com, col: lw ? col : null, cot: tw ? cot : null, cob, seats, energy: fuel + charge, needKw, tray };
 }
 export interface Advice { sev: 0 | 1 | 2; text: string; parts?: number[] }
 /** The mechanic's one-sentence diagnosis, worst problem first. */
