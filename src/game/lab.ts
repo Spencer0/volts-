@@ -44,7 +44,7 @@ export function openLab(g: Game, first?: string) {
     const K = STYLES.find(s => s.id === kind); e.classList.toggle('desk', kind === 'desk');
     const tab = (s: typeof choosable[number]) => { const b = html(s.id === kind ? 'on' : '', `${s.name}<small>${s.opts.length}</small>`, 'button'); b.setAttribute('data-tab', ''); b.onclick = () => { kind = s.id; g.ui.sfx('ui_click'); draw(); }; return b; };
     kinds.replaceChildren(...open.map(tab)); kinds.style.display = open.length ? '' : 'none';
-    const fold = html('labfold', `Style archive<small>${done.length}</small><i>${unfolded ? '▾' : '▸'}</i>`, 'button'); fold.setAttribute('aria-expanded', String(unfolded));
+    const fold = html('labfold', `${unfolded ? 'Hide' : 'Show'} style archive<small>${done.length}</small><i>${unfolded ? '▾' : '▸'}</i>`, 'button'); fold.setAttribute('aria-expanded', String(unfolded));
     fold.onclick = () => { unfolded = !unfolded; if (!unfolded && DECIDED.has(kind)) kind = open[0]?.id ?? ''; g.ui.sfx('ui_click'); draw(); (past.firstElementChild as HTMLElement).focus(); };
     const shelf = el('div', 'labkinds'); shelf.append(...done.map(tab)); past.replaceChildren(fold, ...(unfolded ? [shelf] : []));
     /* the options sit directly under the tab that chose them */
