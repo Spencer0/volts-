@@ -1,6 +1,6 @@
 import { previewBrief } from './briefLab';
 /** The Style Lab: choose how the game looks and sounds, with the real game running behind the panel. */
-import type { Game } from './game'; import { el, html } from './ui'; import { Vector3 } from 'three'; import { SLOTS, type Slot } from '../audio/audio'; import { STYLES, style, setStyle, chosen, picksText, readPicks } from '../core/style'; import type { Feed } from './dash/model'; import { peopleStage } from '../render/characters_stage';
+import type { Game } from './game'; import { el, html } from './ui'; import { Vector3 } from 'three'; import { SLOTS, type Slot } from '../audio/audio'; import { onStyle, STYLES, style, setStyle, chosen, picksText, readPicks } from '../core/style'; import type { Feed } from './dash/model'; import { peopleStage } from '../render/characters_stage';
 /** kinds may add their own stage here: what the player looks at while choosing. Returned function tidies up. */
 export const STAGES: Record<string, (g: Game, box: HTMLElement) => (() => void) | void> = {
   people: (_, box) => peopleStage(box),
@@ -52,11 +52,11 @@ export const TESTS: [string, (t: number) => Partial<Feed>][] = [
 ];
 /** the display over the running game, with buttons to put it through its paces */
 export function hudStage(g: Game, card: HTMLElement, row: HTMLElement) {
-  const D = g.hud.dash, B = TESTS.map(([n], i) => { const b = html('', n, 'button'); b.onclick = () => { go(i); g.ui.sfx('ui_click'); }; return b; }); let k = 0, t = 0, last = 0, live = true; row.append(...B);
-  const go = (i: number) => { if (i === 5 && D.m.stage !== 3) { D.sim = feed(at(0, { gas: 0 })); D.m.update(D.sim, .02); D.m.moment = null; } k = i; t = 0; if (i === 4) D.m.dries = Math.min(D.m.dries, 1); B.forEach((b, j) => b.classList.toggle('on', j === i)); };
-  const feed = (o: Partial<Feed>): Feed => ({ key: 'lab', v: 0, cruise: TOP, metric: g.set.units !== 'mi', sea: false, gas: .8, charge: null, check: 0, tire: 0, hurt: 1, heat: null, nitro: null, boost: false, thr: .6, night: g.night() > .5 ? .8 : 0, lat: 0, lon: 0, jolt: 0, aux: null, ...o });
+  const D = g.hud.dash, B = TESTS.map(([n], i) => { const b = html('', n, 'button'); b.onclick = () => { go(i); g.ui.sfx('ui_click'); }; return b; }); let k = 0, t = 0, last = 0, live = true, key = 0; const again = onStyle('carhud', () => { if (live && (k === 4 || k === 2)) go(k); }); row.append(...B);
+  const go = (i: number) => { if (i === 5 && D.m.stage !== 3) { D.sim = feed(at(0, { gas: 0 })); D.m.update(D.sim, .02); D.m.moment = null; } k = i; t = 0; if (i === 4) { /* a fresh car every time, so every style gets to tell the joke in full */ key++; D.m.dries = 0; D.sim = feed(TESTS[4][1](0)); D.m.update(D.sim, .02); D.m.ign = Infinity; } B.forEach((b, j) => b.classList.toggle('on', j === i)); };
+  const feed = (o: Partial<Feed>): Feed => ({ key: 'lab' + key, v: 0, cruise: TOP, metric: g.set.units !== 'mi', sea: false, gas: .8, charge: null, check: 0, tire: 0, hurt: 1, heat: null, nitro: null, boost: false, thr: .6, night: g.night() > .5 ? .8 : 0, lat: 0, lon: 0, jolt: 0, aux: null, ...o });
   const beat = (n: number) => { if (!live) return; requestAnimationFrame(beat); const dt = Math.min(.05, (n - last) / 1000 || 0); last = n; t += dt; const r = card.getBoundingClientRect(), top = r.top < innerHeight / 3; D.cover = top ? r.bottom : 0; D.sim = feed(TESTS[k][1](t)); D.update(dt, null); }; go(0); requestAnimationFrame(beat);
-  return () => { live = false; D.sim = null; D.cover = 0; D.update(0, null); };
+  return () => { live = false; again(); D.sim = null; D.cover = 0; D.update(0, null); };
 }
 export function openLab(g: Game, first = g.mode === 'build' ? 'desk' : STYLES[0].id) {
   const e = el('div', 'screen lab'), card = html('card labcard', ''), kinds = el('div', 'labkinds'), list = el('div', 'lablist scroll'), hint = html('labhint', '', 'p'), stage = el('div', 'labstage'); let kind = first, off: (() => void) | undefined; const hide = g.ui.btn('Hide panel', () => { const h = e.classList.toggle('hid'); hide.textContent = h ? 'Show panel' : 'Hide panel'; }, { cls: 'plain small' });

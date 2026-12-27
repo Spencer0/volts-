@@ -138,3 +138,4 @@ body[data-mode=drive] .subs{bottom:var(--sb,72px)}body[data-mode=drive] .prompt{
 @media (max-width:700px){.labrow>em{width:100%}.lab.hudlab .labcard{max-height:46vh}.labrow button{padding:4px 7px;font-size:13px}}
 body:has(.screen.hudlab) .hud{opacity:1}body:has(.screen.hudlab) .obj,body:has(.screen.hudlab) .way,body:has(.screen.hudlab) .count,body:has(.screen.hudlab) .aim,body:has(.screen.hudlab) .dist{display:none!important}
 body.dryup .prompt{opacity:0}
+@media (max-width:1240px){body.dryup .obj,body.dryup .purse,body.dryup .heat{opacity:0}}
