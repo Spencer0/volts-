@@ -1,4 +1,4 @@
-/** ROADUNWORTHY audio. One graph: samples come from bank.ts, the house band's tunes from themes.ts, recorded soundtracks from tape.ts. */
+/** 12 VOLT audio. One graph: samples come from bank.ts, the house band's tunes from themes.ts, recorded soundtracks from tape.ts. */
 import { clamp } from '../core/math';
 import { Bank, sfxKeys } from './bank';
 import { variants, type Sfx } from './sfx';

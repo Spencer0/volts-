@@ -3,6 +3,12 @@
 export interface StyleOpt { id: string; name: string; /** one plain line: what is different about it */ note: string; /** who made it, when it was not made for this game */ credit?: string }
 export interface StyleKind { id: string; name: string; /** what to look at while choosing */ hint: string; /** the option new players get, when it is not the first */ def?: string; opts: StyleOpt[] }
 export const STYLES: StyleKind[] = [
+  { id: 'loading', name: 'Load screen', hint: 'What you see while the town is being put up. Shown here with a pretend load.', def: 'battery', opts: [
+    { id: 'battery', name: 'Jump Start', note: 'A big battery on jump leads. Six cells fill, with sparks.' },
+    { id: 'dash', name: 'Dashboard', note: 'A needle climbs to twelve while the warning lights go out.' },
+    { id: 'fuse', name: 'Fuse Box', note: 'Twelve coloured fuses, pushed in one at a time.' },
+    { id: 'neon', name: 'Motel Sign', note: 'A roadside sign at dusk that flickers on letter by letter.' },
+    { id: 'atlas', name: 'Road Atlas', note: 'The streets spell the name, and a little car drives them.' }] },
   { id: 'people', name: 'People', hint: 'The whole cast, the crowd and whoever is driving.', def: 'mini', opts: [
     { id: 'button', name: 'Button', note: 'Smooth round heads, two dot eyes, no nose.' },
     { id: 'mini', name: 'Minis', note: 'Square heads, short legs, tiny smiles.', credit: 'Models by Kenney (Mini Characters, CC0)' },
@@ -71,6 +77,6 @@ export function setStyle(k: string, id: string) { const K = STYLES.find(s => s.i
 /** only what the player really chose: this is what gets saved, so that a better default still reaches everybody else */
 export const chosen = () => ({ ...pick });
 export const picks = () => Object.fromEntries(STYLES.map(s => [s.id, style(s.id)]));
-export const picksText = () => 'Roadunworthy style picks\n' + STYLES.map(s => `${s.name}: ${s.opts.find(o => o.id === style(s.id))!.name} (${s.id}=${style(s.id)})`).join('\n');
+export const picksText = () => '12 Volt style picks\n' + STYLES.map(s => `${s.name}: ${s.opts.find(o => o.id === style(s.id))!.name} (${s.id}=${style(s.id)})`).join('\n');
 /** reads text made by picksText, or any text holding kind=id pairs */
 export function readPicks(t: string) { let n = 0; for (const m of t.matchAll(/\b([a-z]+)=([a-z0-9_-]+)/g)) if (STYLES.some(s => s.id === m[1] && s.opts.some(o => o.id === m[2]))) { setStyle(m[1], m[2]); n++; } return n; }
