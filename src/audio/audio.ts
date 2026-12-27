@@ -11,13 +11,13 @@ import { Radio, STATIONS } from './radio';
 import { Tape, TAPES, SLOTS, slotOf, type Slot, type Track } from './tape';
 import { style } from '../core/style';
 import { db } from './dsp';
-export { SFX, type Sfx } from './sfx'; export type { VehicleSoundState } from './vehicle'; export { VOICES } from './voices'; export { SLOTS, type Slot } from './tape';
+export { SFX, HUD_SFX, type Sfx } from './sfx'; export type { VehicleSoundState } from './vehicle'; export { VOICES } from './voices'; export { SLOTS, type Slot } from './tape';
 export type Sting = 'win' | 'medal' | 'fail' | 'crate' | 'unlock' | 'start' | 'discover' | 'phase';
 export interface Volumes { master: number; music: number; sfx: number; engine: number; voice: number; radio: number }
 interface Shot { s: AudioBufferSourceNode; g: GainNode; end: number; lvl: number; n: string }
 interface Veh { st: VehicleSoundState; x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; v: VehicleVoice | null }
 /** sounds that belong to the screen rather than the world: slow motion leaves them alone */
-const FLAT = /^(ui_|build_)|^(checkpoint|countdown|go|timer_tick|crate_get)$/;
+const FLAT = /^(ui_|build_|hud_)|^(checkpoint|countdown|go|timer_tick|crate_get)$/;
 /** repeated "ticks" are meant to overlap into a continuous noise */
 const MIN: Record<string, number> = { flame_loop_tick: .2, saw_tick: .14, beam_tick: .16, winch_tick: .15, vacuum_tick: .18, skid_tick: .12, spray: .15, rattle: .14, step: .09, ui_hover: .035, ui_type: .028, crash_big: .22, crash_mid: .09, explosion: .09, hubcap: 1.2, siren: 1.7, thunder: 1 };
 export class AudioSys {

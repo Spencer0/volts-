@@ -157,7 +157,27 @@ const X: Record<string, Rec> = {
   _static: [.5, -25, 3, p => { p.noise(0, .45, .7, { f: 1800, a: .02, r: .1, q: .5, am: [27, .6] }); p.osc(0, .4, 700, 2300, .15, { a: .05, r: .1 }); }],
   _bip: [.3, -24, 1, p => { [0, .12].forEach(t => p.osc(t, .08, 1050, 1050, .4, { a: .004, r: .02 })); }],
 };
-const ALL: Record<string, Rec> = { ...R, ...X };
+const ALL_HUD: Record<string, Rec> = {};
+/** The dashboards: each style is one instrument, and every light has its own few notes on it, so a warning can be told by ear. */
+const HUDV: Record<string, (p: Pad, t: number, m: number, a: number, d: number) => void> = {
+  /* chrome: a desk bell */ cruiser: (p, t, m, a, d) => { const f = mtof(m); p.modes(t, a, [[f, 1, d], [f * 2.76, .5, d * .55], [f * 5.4, .22, d * .25]]); tick(p, t, a * .4, 4200); },
+  /* synth stab */ tuner: (p, t, m, a, d) => { const f = mtof(m); p.osc(t, d, f, f, a * .5, { w: 'saw', a: .003, d: d * .4 }); p.osc(t, d, f * 1.006, f * 1.006, a * .4, { w: 'sq', a: .003, d: d * .35, pw: .3 }); p.osc(t, d, f / 2, f / 2, a * .5, { d: d * .5 }); },
+  /* coin-op beeps */ arcade: (p, t, m, a, d) => { const f = mtof(m); p.osc(t, d * .8, f, f, a * .6, { w: 'sq', pw: .25, a: .001, r: .01 }); p.osc(t, d * .8, f * 2, f * 2, a * .22, { w: 'sq', pw: .5, a: .001, r: .01 }); },
+  /* pans, jars and a kitchen timer */ junk: (p, t, m, a, d) => { const f = mtof(m - 5); p.modes(t, a, metal(f, d * .8, p.r, .8)); p.modes(t, a * .7, glass(p.r, f * 3)); p.modes(t, a * .6, wood(f * .8, p.r, .04)); },
+  /* squeaky felt tip */ marker: (p, t, m, a, d) => { const f = mtof(m + 7); p.osc(t, d * .7, f * .9, f * 1.12, a * .5, { w: 'tri', a: .01, r: .03, vib: [31, .5] }); p.noise(t, d * .7, a * .55, { f: 3300, f1: 5200, q: 1.4, a: .01, r: .03, am: [44, .5] }); },
+};
+const HUDE: Record<string, [len: number, lv: number, notes: number[][]]> = {
+  gas: [1.1, -22, [[0, 76, 1, .4], [.17, 69, 1, .7]]], check: [.9, -22, [[0, 72, .8, .2], [.1, 72, .8, .2], [.2, 78, 1, .5]]], tire: [.9, -22, [[0, 62, 1, .22], [.13, 57, 1, .22], [.26, 50, 1, .4]]],
+  start: [1.5, -25, [[0, 60, .5, .3], [.1, 64, .55, .3], [.2, 67, .6, .3], [.3, 72, .7, .4], [.75, 76, .8, .6]]], dead: [2.6, -19, [[0, 67, 1, .4], [.3, 66, .95, .4], [.6, 65, .9, .4], [.95, 59, 1, 1.3]]], full: [1.7, -20, [[0, 67, .8, .3], [.1, 72, .85, .3], [.2, 76, .9, .3], [.32, 79, 1, .5], [.52, 84, 1, .9]]] };
+/** the power going down */
+const HUDX: Record<string, (p: Pad) => void> = {
+  cruiser: p => { thump(p, 1, .7, 120, 40); p.osc(1, 1.2, 140, 32, .3, { w: 'saw', a: .01, d: .5 }); p.room(.03, .15, .4); }, tuner: p => p.osc(.95, 1.5, 900, 30, .5, { w: 'saw', a: .005, d: .7 }),
+  arcade: p => { for (let i = 0; i < 9; i++) p.osc(.95 + i * .09, .085, 520 - i * 48, 480 - i * 48, .5, { w: 'sq', pw: .5, a: .001, r: .01 }); p.noise(1.8, .7, .8, { t: 'lp', f: 2400, f1: 120, d: .25 }); },
+  junk: p => { p.modes(1.5, 1, metal(210, .3, p.r)); p.modes(1.72, .7, metal(320, .2, p.r)); for (const t of [2.05, 2.3]) p.osc(t, .12, 380, 760, .5, { d: .035, a: .005 }); }, marker: p => p.noise(.95, 1.2, .7, { f: 2600, f1: 900, q: 1.2, a: .02, r: .2, am: [13, .9] }) };
+for (const st in HUDV) for (const e in HUDE) { const [len, lv, N] = HUDE[e]; ALL_HUD[`hud_${st}_${e}`] = [len, lv, 1, p => { for (const [t, m, a, d] of N) HUDV[st](p, t, m, a, d); if (e === 'dead') HUDX[st](p); }]; }
+ALL_HUD.hud_cough = [.5, -19, 3, (p, v) => { for (const t of [0, .11 + v * .02, .27]) { thump(p, t, .8, 130 - v * 12, 52, .05); p.noise(t, .09, .7, { t: 'lp', f: 1300 + v * 200, f1: 240, d: .03 }); } }];
+export const HUD_SFX = Object.keys(ALL_HUD);
+const ALL: Record<string, Rec> = { ...R, ...X, ...ALL_HUD };
 export const EXTRA = Object.keys(X);
 export const variants = (n: string) => ALL[n]?.[2] ?? 0;
 export function renderSfx(name: string, v: number): { d: Float32Array; sr: number } | null {

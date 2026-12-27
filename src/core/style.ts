@@ -1,7 +1,7 @@
 /** Looks the player can choose between. Anything that draws or plays asks `style(kind)` and listens with `onStyle`.
  *  New players get the explicit default or the first option; notes that begin "As first made" mark what the game first shipped with. Add options here; put the work where it belongs (render, audio). */
 export interface StyleOpt { id: string; name: string; /** one plain line: what is different about it */ note: string; /** who made it, when it was not made for this game */ credit?: string }
-export interface StyleKind { id: string; name: string; /** what to look at while choosing */ hint: string; /** the option new players get, when it is not the first */ def?: string; opts: StyleOpt[] }
+export interface StyleKind { id: string; name: string; /** what to look at while choosing */ hint: string; /** the option new players get, when it is not the first */ def?: string; opts: StyleOpt[]; /** shown as a second row in another kind's tab */ with?: string; /** heading for this row of choices, when a tab has more than one */ row?: string }
 export const STYLES: StyleKind[] = [
   { id: 'people', name: 'People', hint: 'The whole cast, the crowd and whoever is driving.', def: 'mini', opts: [
     { id: 'button', name: 'Button', note: 'Smooth round heads, two dot eyes, no nose.' },
@@ -34,6 +34,19 @@ export const STYLES: StyleKind[] = [
     { id: 'letter', name: 'Air Mail', note: 'A winged envelope that swoops between beats.' },
     { id: 'payday', name: 'Payday', note: 'A gold-edged Volts token rocking in the light.' },
     { id: 'speech', name: 'Ask Around', note: 'A neon question mark inside a bouncing speech bubble.' }] },
+  { id: 'carhud', name: 'Car HUD', row: 'Style', hint: 'Speed, fuel and warning lights. Pick a style and a position, then press the test buttons.', opts: [
+    { id: 'cruiser', name: 'Sunday Cruiser', note: 'A 1950s chrome dashboard with cream dials, fat red needles and glowing bulbs.' },
+    { id: 'tuner', name: 'Street Tuner', note: 'A dark performance gauge with a lit arc, neon edges and a needle that snaps.' },
+    { id: 'arcade', name: 'Arcade Cabinet', note: 'Enormous slanted numbers, and fuel that burns down like a fuse.' },
+    { id: 'junk', name: 'Junk Drawer', note: 'An oven timer, a measuring jug, fridge magnets and sticky notes.' },
+    { id: 'marker', name: 'Marker Pen', note: 'Wobbly ink that redraws itself and scribbles off the edge.' },
+    { id: 'first', name: 'As first made', note: 'As first made: one white number and a few small bars.' }] },
+  { id: 'carpos', name: 'Car HUD position', row: 'Position', with: 'carhud', hint: '', opts: [
+    { id: 'dash', name: 'Dashboard', note: 'A wide cluster along the bottom.' },
+    { id: 'corner', name: 'Corner', note: 'Everything packed into the bottom right.' },
+    { id: 'split', name: 'Split', note: 'Fuel and lights on one side, speed on the other.' },
+    { id: 'car', name: 'On the car', note: 'Floating just behind the bumper.' },
+    { id: 'visor', name: 'Visor', note: 'A slim strip along the top.' }] },
   { id: 'effects', name: 'Effects', hint: 'Smoke, dust, sparks, fire, explosions, splashes, boost and confetti, going off in turn.', def: 'signal', opts: [
     { id: 'puffs', name: 'Puffs', note: 'As first made: soft round smoke.' },
     { id: 'comic', name: 'Comic book', note: 'Flat colour, thick ink outlines, speed lines, and the noise written out.' },
