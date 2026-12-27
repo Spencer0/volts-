@@ -38,7 +38,17 @@ No artwork, layout, logo or lettering is copied from any of them.
 | Afloat | Speed in knots, a compass bearing, and distances in nautical miles |
 | Under water | A depth gauge |
 | Battery only | A charge gauge and BATT light in place of gas |
-| No tank, no engine or no wheels | That dial or light is not there, and the rest closes up |
+| No tank or no wheels | That dial or light is not there, and the rest closes up |
+
+## What the lights mean
+
+| Light | Amber | Red |
+|---|---|---|
+| CHECK | A part is badly dented or has fallen off, or an engine is hurt or hot | An engine is failing or gone, or the whole vehicle is close to half broken |
+| TIRE | A wheel is damaged | A wheel is failing or gone |
+| GAS (BATT on battery vehicles) | Below a quarter | Below a tenth, pulsing |
+
+Parts made to be dropped, such as a drop tank, do not light CHECK.
 
 ## Words to keep in mind, and where to see them
 

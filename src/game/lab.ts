@@ -43,7 +43,7 @@ export const TESTS: [string, (t: number) => Partial<Feed>][] = [
   ['Low gas', t => at(TOP * .5, { gas: Math.max(.05, .27 - t * .025), thr: 1 })],
   ['Out of gas', t => at(Math.max(1.2, TOP * .55 * Math.exp(-Math.max(0, t - 1) * .35)), { gas: Math.max(0, .06 - t * .06), thr: 1 })],
   ['Refuel', t => at(0, { gas: Math.min(1, Math.max(0, t - .6) * .28), thr: 0 })],
-  ['Engine trouble', t => at(TOP * .45, { check: t < 2 ? 0 : t < 5 ? 1 : 2, hurt: Math.max(.4, 1 - t * .1), heat: Math.min(.95, t * .14), jolt: t > 5 && t < 5.05 ? .8 : 0 })],
+  ['Broken car', t => at(TOP * .45, { check: t < 2 ? 0 : t < 5 ? 1 : 2, hurt: Math.max(.4, 1 - t * .1), heat: Math.min(.95, t * .14), jolt: t > 5 && t < 5.05 ? .8 : 0 })],
   ['Lost a wheel', t => at(TOP * Math.max(.3, .7 - t * .1), { tire: t < 1 ? 1 : 2, hurt: .7, jolt: t > 1 && t < 1.05 ? 1 : 0, lat: t > 1 ? Math.sin(t * 6) * 7 : 0 })],
   ['Electric vehicle', t => at(TOP * .6, { gas: null, charge: .72 + Math.sin(t * .3) * .1 })],
   ['Night', t => at(TOP * .6 + Math.sin(t) * 1.5, { night: 1 })],
