@@ -44,12 +44,15 @@ export class Bits {
     if (k === 'jump') r.of = b.n ?? 12; this.run = r; this.used.add(b.id); this.ev.push({ t: 'start', b });
   }
   stop(t: 'win' | 'fail' | null) { const r = this.run; if (!r) return; this.run = null; this.cool.set(r.b.id, this.tick + (t === 'win' ? 60 * 45 : 60 * 5)); this.armed = r.b; if (r.item) r.item.dead = true; if (r.ped) { const p = r.ped; p.tsp = 0; p.anim = p.dk = t === 'win' ? 7 : 6; p.ev = 0; p.mode = 'stand'; p.idle = 4; p.prevMode = 'stand'; } if (t) this.ev.push({ t, b: r.b, time: r.t, n: r.n }); }
+  /** start on arrival, without being asked: only the test robots do this */ auto = false;
+  /** can it be started now, or was it only just finished */
+  ready(b: Bit) { return (this.cool.get(b.id) ?? 0) <= this.tick; }
   /** quiet = a job is on, or there is no vehicle: everything small stops */
   step(dt: number, v: Vehicle | null, x: number, z: number, quiet: boolean) {
     this.tick++; if (this.tick % 12 === 0) this.crowd(x, z, quiet); if (quiet || !v || v.dead) { this.stop(null); this.near = null; if (this.marks.length) this.marks = []; return; } const r = this.run;
     if (r) this.play(r, dt, v); else {
-      if (this.tick % 10 === 0) { let nb: Bit | null = null, nd = SEE; this.marks.length = 0; this.around(this.grid, x, z, SEE, b => { const d = this.door(b), e = Math.hypot(d.x - x, d.z - z); if (e > SEE || (this.cool.get(b.id) ?? 0) > this.tick) return; this.marks.push({ id: this.marks.length, kind: 'zone', x: d.x, y: d.y, z: d.z, r: d.r, active: true, col: 'go', label: b.t }); if (e < nd) { nd = e; nb = b; } }); this.near = nb; if (this.tick % 120 === 0) this.tidy(x, z); }
-      const b = this.near; if (this.armed) { const d = this.door(this.armed); if (Math.hypot(d.x - x, d.z - z) > d.r + 5) this.armed = null; } if (b && b !== this.armed && (this.cool.get(b.id) ?? 0) <= this.tick) { const d = this.door(b); if (Math.hypot(d.x - v.pos.x, d.z - v.pos.z) < d.r + .4 && Math.abs(d.y - v.pos.y) < 4 && v.speed > .6) this.begin(b, v); }
+      if (this.tick % 10 === 0) { let nb: Bit | null = null, nd = SEE; this.marks.length = 0; this.around(this.grid, x, z, SEE, b => { const d = this.door(b), e = Math.hypot(d.x - x, d.z - z); if (e > SEE || (this.cool.get(b.id) ?? 0) > this.tick) return; if (e < nd) { nd = e; nb = b; } }); this.near = nb; if (this.tick % 120 === 0) this.tidy(x, z); }
+      const b = this.near; if (this.armed) { const d = this.door(this.armed); if (Math.hypot(d.x - x, d.z - z) > d.r + 5) this.armed = null; } if (b && b !== this.armed && (this.cool.get(b.id) ?? 0) <= this.tick) { const d = this.door(b); if (Math.hypot(d.x - v.pos.x, d.z - v.pos.z) < d.r + .4 && Math.abs(d.y - v.pos.y) < 4 && v.speed > .6 && this.auto) this.begin(b, v); }
     }
   }
   /** put knocked-over things back once nobody can see */

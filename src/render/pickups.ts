@@ -1,6 +1,9 @@
 import * as T from 'three';
 import { style } from '../core/style';
 import { VehicleView } from './vehicleView';
+import { garmentGeo } from './characters';
+import { GB, M } from './kit';
+import { uber } from './material';
 
 function haloMaterial(mint: boolean) {
   const canvas = document.createElement('canvas');
@@ -54,16 +57,11 @@ function decoration(kind: string, base: T.Group, hover: T.Group, halo: T.Sprite)
     mesh(base, new T.CylinderGeometry(1.38, 1.38, .06, 32), 0x632342, .41);
     hoop(base, 1.52, 0xffac29, .39, .07);
     hoop(base, 1.6, 0xffac29, .06);
-    const lamps = Array.from({ length: 16 }, (_, i) => {
-      const a = i * tau / 16;
-      const stripe = mesh(base, new T.BoxGeometry(.27, .32, .13), 0xfff0ba, .22);
-      stripe.position.set(1.53 * Math.sin(a), .22, 1.53 * Math.cos(a));
-      stripe.rotation.y = a;
-      const bulb = mesh(base, new T.SphereGeometry(.103, 10, 6), 0xffe04b);
-      bulb.position.copy(stripe.position).multiplyScalar(.94).y = .5;
-      return bulb;
-    });
-    return t => lamps.forEach((b, i) => b.material.color.set((i + Math.floor(t * 8)) % 4 < 2 ? 0xfffecc : 0xff8515));
+    // two draw calls for the lot: there can be a dozen of these in view
+    const many = (geometry: T.BufferGeometry, color: number) => { const m = new T.InstancedMesh(geometry, new T.MeshBasicMaterial({ color, toneMapped: false }), 16); m.frustumCulled = false; base.add(m); return m; };
+    const stripes = many(new T.BoxGeometry(.27, .32, .13), 0xfff0ba), bulbs = many(new T.SphereGeometry(.103, 10, 6), 0xffffff), m = new T.Matrix4(), c = new T.Color(); let was = -1;
+    for (let i = 0; i < 16; i++) { const a = i * tau / 16; stripes.setMatrixAt(i, m.makeRotationY(a).setPosition(1.53 * Math.sin(a), .22, 1.53 * Math.cos(a))); bulbs.setMatrixAt(i, m.makeTranslation(1.44 * Math.sin(a), .5, 1.44 * Math.cos(a))); }
+    return t => { const n = Math.floor(t * 8); if (n === was) return; was = n; for (let i = 0; i < 16; i++) bulbs.setColorAt(i, c.set((i + n) % 4 < 2 ? 0xfffecc : 0xff8515)); bulbs.instanceColor!.needsUpdate = true; };
   }
   if (kind === 'beam') {
     halo.material.color.set(0x63aaff);
@@ -123,11 +121,21 @@ function decoration(kind: string, base: T.Group, hover: T.Group, halo: T.Sprite)
   return t => ring.scale.setScalar(1 + .08 * Math.sin(t * 3));
 }
 
+let cloth: T.Material | null = null;
+/** the thing itself, centred: a part by its id, clothes as `skin:<id>`, or `volts` */
+function goods(id: string): { group: T.Object3D; dispose(): void } {
+  if (id !== 'volts' && !id.startsWith('skin:')) { const v = new VehicleView({ name: id, parts: [{ id, o: 0, p: [0, 0, 0] }] }); v.group.position.copy(v.cen[0]).negate(); return { group: v.group, dispose: () => v.dispose() }; }
+  cloth ??= uber({ sway: false, detail: 0, key: 'mrk' }); let geo: T.BufferGeometry;
+  if (id === 'volts') { const g = new GB(); g.col(0xf7a823, M.METAL).cyl(.62, .2, 0, 0, 0, 'z', 28, .04).col(0xffd34a, M.GLOW).cyl(.5, .24, 0, 0, 0, 'z', 28, .02); for (const s of [-1, 1]) g.in(0, 0, s * .13, 0, s < 0 ? Math.PI : 0, 0, q => q.col(0x2b1a12, M.PLASTIC).extrude([[.08, .36], [-.2, -.05], [.03, -.05]], .05, 0).extrude([[-.08, -.36], [.2, .05], [-.03, .05]], .05, 0)); geo = g.build(); }
+  else geo = garmentGeo(id.slice(5));
+  geo.computeBoundingBox(); const b = geo.boundingBox!, size = b.getSize(new T.Vector3()), mesh = new T.Mesh(geo, cloth), group = new T.Group(); mesh.position.copy(b.getCenter(new T.Vector3())).negate(); mesh.castShadow = true; group.add(mesh); group.scale.setScalar((id === 'volts' ? 1.15 : 1.4) / Math.max(size.x, size.y, size.z));
+  return { group, dispose: () => { group.removeFromParent(); geo.dispose(); } };
+}
+
 function model(id: string, kind: string) {
   const root = new T.Group(), hover = new T.Group(), spin = new T.Group();
-  const part = new VehicleView({ name: id, parts: [{ id, o: 0, p: [0, 0, 0] }] });
-  part.group.position.copy(part.cen[0]).negate();
-  spin.add(part.group);
+  const thing = goods(id);
+  spin.add(thing.group);
   spin.scale.setScalar(kind === 'mint' ? 1.9 : 1.65);
   const halo = new T.Sprite(haloMaterial(kind === 'mint'));
   halo.scale.setScalar(5);
@@ -135,7 +143,7 @@ function model(id: string, kind: string) {
   root.add(hover);
   const animate = decoration(kind, root, hover, halo);
   return {
-    root, kind,
+    root, kind, id,
     tick(t: number, camera: T.Camera) {
       hover.position.y = (kind === 'mint' ? 1.65 : 1.96) + .23 * Math.sin(t * 2.6);
       spin.rotation.y = t * 1.3;
@@ -143,7 +151,7 @@ function model(id: string, kind: string) {
     },
     dispose() {
       root.removeFromParent();
-      part.dispose();
+      thing.dispose();
       root.traverse(obj => {
         if (obj instanceof T.Mesh) { obj.geometry.dispose(); obj.material.dispose(); }
       });
@@ -156,20 +164,22 @@ function model(id: string, kind: string) {
 export class PickupView {
   private models = new Map<string, ReturnType<typeof model>>();
 
-  update(scene: T.Scene, id: string, pos: T.Vector3, visible: boolean, time: number, camera: T.Camera) {
-    let item = this.models.get(id);
+  update(scene: T.Scene, key: string, id: string, pos: T.Vector3, visible: boolean, time: number, camera: T.Camera) {
+    let item = this.models.get(key);
     if (!visible) { if (item) item.root.visible = false; return; }
     const kind = style('pickups');
-    if (!item || item.kind !== kind) {
+    if (!item || item.kind !== kind || item.id !== id) {
       item?.dispose();
       item = model(id, kind);
-      this.models.set(id, item);
+      this.models.set(key, item);
       scene.add(item.root);
     }
     item.root.visible = true;
     item.root.position.copy(pos);
     item.tick(time, camera);
   }
+
+  drop(key: string) { this.models.get(key)?.dispose(); this.models.delete(key); }
 
   dispose() {
     for (const item of this.models.values()) item.dispose();

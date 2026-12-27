@@ -1,5 +1,5 @@
 /** Cartoon people. One skinned mesh (one draw call) each; every pose is procedural: keyed targets, eased with overshoot, then loosened by damped springs. */
-import { wearing, changeLook } from './clothes';
+import { wearing, changeLook, headwear, uniform } from './clothes';
 import { garment, type Lookbook } from '../sim/wardrobe';
 import { Bone, BufferGeometry, Color, DataUtils, DirectionalLight, Group, HalfFloatType, HemisphereLight, Matrix4, NoToneMapping, PerspectiveCamera, Quaternion, Euler, Scene, Skeleton, SkinnedMesh, Sphere, Vector3, WebGLRenderer, WebGLRenderTarget } from 'three';
 import { uber, G } from './material';
@@ -34,6 +34,13 @@ const wheelR = (b: Body) => min(.17, .11 + b.sw * .16);
 /** triangle count of a character (for budgets) */
 export const charTris = (id: CharId) => rig(id).geo.index!.count / 3;
 export const charHeight = (id: CharId) => { const { sk: s, look } = rig(id), n = s.B.hip + s.B.neck; return n + (s.hc + s.B.hh - n) * (look?.hk ?? 1); };
+/** one piece of clothing with nobody in it. A hat is only the hat; a shirt or outfit is the player's body without head or hands. */
+export function garmentGeo(id: string): BufferGeometry {
+  const g = garment(id)!, was = { ...wearing }; changeLook({ [g.rack]: id }); let geo: BufferGeometry;
+  if (g.rack === 'Hats') { const { sk } = rig('player'), k = new Sk(sk.B, sk.P, sk.L); headwear(k); geo = k.build(); }
+  else { const { sk } = rig('player'), keep = new Set<number>(g.rack === 'Shirts' ? [B.chest, B.armL, B.armR] : [B.pelvis, B.chest, B.armL, B.armR, B.legL, B.legR, B.shinL, B.shinR, B.footL, B.footR]), on = (i: number) => keep.has(sk.sw[i] > .5 ? sk.si[i * 2 + 1] : sk.si[i * 2]), ix: number[] = []; for (let i = 0; i < sk.ix.length; i += 3) if (on(sk.ix[i]) && on(sk.ix[i + 1]) && on(sk.ix[i + 2])) ix.push(sk.ix[i], sk.ix[i + 1], sk.ix[i + 2]); const all = sk.build(); all.setIndex(ix); geo = all.toNonIndexed(); /* leaves the unused points behind */ }
+  changeLook(was); return geo;
+}
 export function dressDriver(next:Lookbook){
   if(JSON.stringify(next)===JSON.stringify(wearing)) return;
   changeLook(next);

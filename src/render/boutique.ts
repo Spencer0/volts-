@@ -1,7 +1,5 @@
 import * as T from 'three';
 import { stall } from '../sim/wardrobe';
-import { kinds, type Freight } from '../sim/freight';
-import { cargo, paint, meltCrust } from './freight';
 
 const cream=0xfff2cb, ink=0x301942;
 function block(root:T.Group,color:number,w:number,h:number,d:number,x:number,y:number,z:number) {
@@ -33,28 +31,4 @@ export function boutique(){
     sign.rotation.y=s===1?0:Math.PI;sign.position.set(0,5.15,s*.37);root.add(sign);
   }
   return root;
-}
-export class BoutiqueView {
-  gate=boutique();
-  private templates=kinds.map(cargo);
-  private gifts=new Map<string,T.Group>();
-  constructor(scene:T.Scene){ this.gate.position.copy(stall);scene.add(this.gate); }
-  update(id:string,kind:Freight,pos:T.Vector3,show:boolean,heat:number,age:number) {
-    let root=this.gifts.get(id);
-    if(!show){ if(root) root.visible=false;return; }
-    if(!root){
-      root=new T.Group();root.position.copy(pos);
-      root.add(this.templates[kinds.indexOf(kind)].clone());
-      band(root,1.38,paint[kind],.08);
-      this.gate.parent!.add(root);
-      this.gifts.set(id,root);
-    }
-    root.visible=true;
-    const crate=root.children[0];
-    const wobble=age<.52?Math.sin(age*34)*.135*(1-age/.52)**2:0;
-    crate.rotation.z=wobble;
-    crate.position.y=Math.abs(wobble)*.9;
-    if(kind==='Ice') meltCrust(crate,heat);
-    root.children[1].scale.setScalar(1+heat*.25);
-  }
 }

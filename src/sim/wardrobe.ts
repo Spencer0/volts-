@@ -1,5 +1,4 @@
 import { heightAt } from '../world/layout';
-import { crateKind } from './freight';
 import { Vector3 } from 'three';
 import type { Roads } from './driver';
 
@@ -50,9 +49,9 @@ export function unlock(s:{skins:string[]},id:string) {
   return true;
 }
 
-// Stable road anchors. The reward ID doubles as the save key.
-export function boxes(roads:Roads) {
-  // Every crate is on grass or paving, in a park or a yard or beside one: never on a road.
+/** where each piece of clothing floats. Its ID doubles as the save key. */
+export function clothesSites(roads:Roads) {
+  // All on grass or paving, in a park or a yard or beside one: never on a road.
   const spots = [
     [-250,77],[-418,-126],[-109,-89],[-448,-119],[-880,350],[-622,-58],[46,13],[199,57],
     [431,35],[-286,-153],[-89,-124],[93,-170],[305,-94],[-41,-215],[-25,-355],[-26,-531],
@@ -61,5 +60,5 @@ export function boxes(roads:Roads) {
     [295,335],[212,370],[212,432],[355,404],[517,257],[582,126],[582,-100],[585,-244],
     [541,-337],[401,-431],[261,-435],[117,-437],[-92,-485],[-450,-412],[-632,-222],[-623,-88]
   ];
-  return skins.map((skin,i)=>{ const [x,z]=spots[i]; const pos=new Vector3(x,i?heightAt(roads.L,x,z):5,z); return {skin,pos,kind:crateKind(i),heat:0,bumped:-10}; });
+  return skins.map((skin,i)=>{ const [x,z]=spots[i]; const pos=new Vector3(x,i?heightAt(roads.L,x,z):5,z); return {skin,pos}; });
 }

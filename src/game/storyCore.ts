@@ -1,11 +1,8 @@
-/** Jobs, crates and residents: everything between the open town and a mission in progress. */
+/** Missions, floating finds and residents: everything between the open town and a mission in progress. */
 import { inSnow } from '../world/snow';
-import { impactChoice } from './impactChoice';
-import { strikeArmor } from '../sim/impact';
-import { breach, openFreight, meltTicks, hints } from '../sim/freight';
-import { boxes, stall, unlock, skins } from '../sim/wardrobe';
-import { Fragments } from '../render/freight';
-import { BoutiqueView } from '../render/boutique';
+import { clothesSites, stall, unlock, skins } from '../sim/wardrobe';
+import { finds, type Find } from '../sim/finds';
+import { boutique } from '../render/boutique';
 import { fittingRoom } from './fitting';
 import { partSites, pickupProgress, touchesPickup } from '../sim/pickups';
 import { PickupView } from '../render/pickups';
@@ -19,9 +16,9 @@ import type { Vehicle } from '../sim/vehicle';
 import type { Thing } from '../sim/phys';
 import { Design, clone, stats } from '../sim/design';
 import { PART } from '../sim/parts';
-import { crateLoot } from '../sim/economy';
 import { Roads } from '../sim/driver';
 import { MarkerView } from '../render/markers';
+import { MissionView } from '../render/missionMarks';
 import { briefing } from './briefing';
 import { style } from '../core/style';
 import { Ghost } from './ghost';
@@ -29,7 +26,7 @@ import { DecalView } from '../render/decals';
 import { RiderView } from '../render/riders';
 import { Character } from '../render/characters';
 import { NAMES_OF } from '../data/cast';
-import { ODILE, MAB, CRATE_LINES, HOA_LETTERS, CONSPIRACY, COSMETICS } from '../data/text';
+import { ODILE, MAB, FIND_LINES, HOA_LETTERS, CONSPIRACY, COSMETICS } from '../data/text';
 import { CHATTER } from '../data/chatter';
 import { clamp } from '../core/math';
 const pick = <X>(a: X[]) => a[Math.floor(Math.random() * a.length)];
@@ -38,16 +35,14 @@ export interface HudObj { title: string; goal: string; timer?: { t: number; down
 /** what the arch behind the garage charges, once */
 export const ARCH = 1000;
 export class Story {
-  run: MissionRun | null = null; pending: MissionDef | null = null; private mv: MarkerView; private dv: DecalView; private gh: Ghost; private crates = new Map<string, Thing>(); private folk = new Map<string, Character>(); private t = 0; private rt: [number, number][] | null = null; private rtT = 0; private roads: Roads; private endT = -1; private endDone = false; private way: { x: number; y?: number; z: number; label?: string } | null = null; /** the job last picked on the map */ private tracked: MissionDef | null = null; private cnt = ''; private lastFail = 0; private bannerEl: HTMLElement | null = null; private openCache: MissionDef[] = []; private openN = -1; private hintCd = 0; carrying: Thing | null = null; private dropped = false; private failLine = '';
+  run: MissionRun | null = null; pending: MissionDef | null = null; private mv: MarkerView; private dv: DecalView; private gh: Ghost; private folk = new Map<string, Character>(); private t = 0; private rt: [number, number][] | null = null; private rtT = 0; private roads: Roads; private endT = -1; private endDone = false; private way: { x: number; y?: number; z: number; label?: string } | null = null; /** the job last picked on the map */ private tracked: MissionDef | null = null; private cnt = ''; private lastFail = 0; private bannerEl: HTMLElement | null = null; private openCache: MissionDef[] = []; private openN = -1; private hintCd = 0; carrying: Thing | null = null; private dropped = false; private failLine = '';
   private rv = new RiderView();
-  private splinters:Fragments;
-  private freightHint=0;
-  private impact=impactChoice();
-  private gifts: ReturnType<typeof boxes>;
-  private boutique:BoutiqueView;
+  private view = new MissionView();
+  private clothes: ReturnType<typeof clothesSites>;
+  private hid: Find[] = [];
   private pickups: ReturnType<typeof partSites>;
   private pickupView = new PickupView();
-  constructor(public g: Game) { this.mv = new MarkerView(); this.gh = new Ghost(g.gfx.scene); this.dv = new DecalView((x, z) => g.ph.height(x, z)); g.gfx.scene.add(this.mv.group, this.dv.group, this.rv.group); this.roads = new Roads(g.L); this.pickups = partSites(this.roads); this.gifts=boxes(this.roads); this.boutique=new BoutiqueView(g.gfx.scene); this.splinters=new Fragments(g.gfx.scene); }
+  constructor(public g: Game) { this.mv = new MarkerView(); this.gh = new Ghost(g.gfx.scene); this.dv = new DecalView((x, z) => g.ph.height(x, z)); g.gfx.scene.add(this.mv.group, this.dv.group, this.rv.group); this.roads = new Roads(g.L); this.pickups = partSites(this.roads); this.clothes = clothesSites(this.roads); const gate = boutique(); gate.position.copy(stall); g.gfx.scene.add(gate, this.view.group); }
   get s() { return this.g.s; }
   mainWins() { let n = 0; for (const id in this.s.won) if (this.s.won[id] > 0 && MISSION[id] && MISSION[id].kind !== 'side' && !MISSION[id].snow) n++; return n; }
   /** medals from this time round and any earlier one */
@@ -59,18 +54,19 @@ export class Story {
   reopen() { this.openN = -1; }
   active() { return this.run; } busy() { return !!this.run && this.run.state !== 'won' && this.run.state !== 'lost'; } locked() { return this.run?.state === 'count'; } noFoot() { return !!this.run; } owns(v: Vehicle) { return !!this.run && (this.run.player === v || this.run.actors.some(a => a.v === v)); }
   private spot(id: string) { return this.g.L.spots.find(s => s.id === id); }
-  // ---------- crates
-  private crateTick() {
-    const g = this.g, p = g.pos(); for (const c of g.L.crates) { if (this.s.crates.includes(c.id)) continue; const have = this.crates.get(c.id); const d = Math.hypot(c.x - p.x, c.z - p.z); if (!have && d < 110) { const t = g.ph.thing({ id: 'rwcrate', x: c.x, y: c.y, z: c.z, hx: .48, hy: .48, hz: .48, mass: 38, yaw: c.x % 3, float: c.how === 'deep' ? 0 : 1, sound: 'wood', tag: 'crate', sleep: true } as any); t.data = { id: c.id, stage: c.stage, x: c.x, y: c.y, z: c.z }; this.crates.set(c.id, t); } else if (have && (have.dead || d > 150 && !have.held)) { const q = have.dead ? null : have.body.translation(); if (have.dead || Math.hypot(q!.x - p.x, q!.z - p.z) > 150) { if (!have.dead) g.ph.kill(have); this.crates.delete(c.id); } } }
-    const dep = g.L.spots.filter(s => s.id.startsWith('depot_') || s.id === 'garage' || s.id === 'buildpad'); for (const [id, t] of this.crates) { if (t.dead) continue; const q = t.body.translation(), v = t.body.linvel(); if (Math.hypot(v.x, v.y, v.z) > 6) continue; for (const s of dep) if (Math.hypot(s.x - q.x, s.z - q.z) < (s.r ?? 5) + 4 && Math.abs(s.y - q.y) < 7) { this.openCrate(id, t); return; } const near = Math.hypot(q.x - p.x, q.z - p.z) < 9; const moved = Math.hypot(q.x - t.data.x, q.z - t.data.z) > 4; if (near && moved && this.hintCd <= 0 && (this.s.seen.crateHint ?? 0) < 3) { this.hintCd = 60; this.s.seen.crateHint = (this.s.seen.crateHint ?? 0) + 1; const n = this.depot(q.x, q.z); g.ui.toast(`Get it to the garage or a Parcel Purgatory. Nearest is ${Math.round(Math.hypot(n.x - q.x, n.z - q.z))} m away.`, '', 5000); this.setWay({ x: n.x, z: n.z }); } }
+  // ---------- things that float
+  /** what is still out there at the hiding places; worked out again whenever one is emptied or a part arrives some other way */
+  private hidden() { const S = this.s, k = S.crates.length + ',' + S.owned.length; if (k !== this.hidK || S !== this.hidS) { this.hidK = k; this.hidS = S; this.hid = finds(this.g.L.crates, S.crates, S.owned); } return this.hid; } private hidK = ''; private hidS: unknown;
+  /** everything there is to drive into. `key` is what it is saved as */
+  private floats(): { key: string; id: string; x: number; y: number; z: number; find?: Find }[] {
+    const S = this.s, L: ReturnType<Story['floats']> = []; for (const { skin, pos } of this.clothes) if (!S.skins.includes(skin.id)) L.push({ key: 'skin:' + skin.id, id: 'skin:' + skin.id, x: pos.x, y: pos.y, z: pos.z });
+    for (const { id, pos } of this.pickups) if (!S.owned.includes(id)) L.push({ key: id, id, x: pos.x, y: pos.y, z: pos.z }); for (const f of this.hidden()) L.push({ key: f.id, id: f.part ?? 'volts', x: f.x, y: f.y, z: f.z, find: f }); return L;
   }
   /** the first time there is enough in the tin, Odile mentions the arch */
   private archTick() { const g = this.g, S = this.s; if (S.flags.portal || S.volts < ARCH || S.seen.arch || g.ui.saying || this.way) return; S.seen.arch = 1; g.scr.say('odile', 'You have a thousand volts. There is an arch behind the garage that takes exactly that. It leads to weather.'); const s = this.spot('portal')!; this.setWay({ x: s.x, y: s.y + 6, z: s.z, label: 'The arch' }); }
-  private depot(x: number, z: number) { return this.g.L.spots.filter(s => s.id.startsWith('depot_') || s.id === 'garage').sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0]; }
-  private openCrate(id: string, t: Thing) { const g = this.g, q = t.body.translation(); if (g.foot.carry === t) g.foot.drop(); if (t.held?.hook) t.held.hook = null; const st = t.data.stage; this.crates.delete(id); g.ph.kill(t); const S = this.s; const L = crateLoot({ volts: S.volts, owned: new Set(S.owned), mats: new Set(S.mats), cos: new Set(S.cos), won: S.won, crates: new Set(S.crates) }, st, g.stage, COSMETICS.map(c => c.id)); S.crates.push(id); g.sfx('crate_get', q.x, q.y, q.z); g.audio.sting('crate'); g.fx.confetti(q.x, q.y + .5, q.z, 34); g.fx.part(0, q.x, q.y, q.z, { n: 9, s: .7, v: 4, up: 2, life: .7, col: 0xffffff }); g.pay(L.volts); if (L.part) { g.give(L.part); this.card(L.part); } if (L.cos) { S.cos.push(L.cos); g.ui.toast('Also in there: ' + esc(COSMETICS.find(c => c.id === L.cos)!.name), 'gold', 3800); } g.scr.say('odile', pick(CRATE_LINES)); if (S.crates.length >= g.L.crates.length) g.deeds.ach('all_crates'); g.store.mark(); }
   /** the "you got a part" slip */
   card(id: string, ms = 5200) { const P = PART[id]; const c = html('gotp', ''); c.append(this.g.icons.part(id), html('', `<small>New part</small><b>${esc(P.name)}</b><span>${esc(P.job)}</span>`)); this.g.ui.root.append(c); requestAnimationFrame(() => c.classList.add('in')); setTimeout(() => { c.classList.remove('in'); setTimeout(() => c.remove(), 300); }, ms); }
-  crateHints() { const L = this.g.L.crates.filter(c => !this.s.crates.includes(c.id) && c.stage <= this.g.stage + 1); const r: string[] = []; for (let i = 0; i < 4 && L.length; i++) r.push(L.splice((this.s.crates.length * 7 + i * 13) % L.length, 1)[0].hint); return r; }
+  findHints() { const L = this.hidden().filter(c => c.stage <= this.g.stage + 1); const r: string[] = []; for (let i = 0; i < 4 && L.length; i++) r.push(L.splice((this.s.crates.length * 7 + i * 13) % L.length, 1)[0].hint); return r; }
   notes() { return Math.min(CONSPIRACY.length, Math.floor(this.mainWins() / 2) + (this.s.flags.otis ?? 0)); }
   // ---------- residents standing about
   private folkTick(dt: number) {
@@ -79,18 +75,18 @@ export class Story {
   chat(id: string) { const L = CHATTER[id]; const k = Math.min(4, this.g.stage); if (id === 'mab') { this.g.scr.say('mab', pick(MAB.greet), { now: true }); return; } if (id === 'odile') { this.g.scr.say('odile', pick(ODILE.idle), { now: true }); return; } if (!L) return; const n = this.s.seen['c_' + id + k] ?? 0; const A = L[Math.min(k, L.length - 1)]; this.s.seen['c_' + id + k] = n + 1; this.g.scr.say(id, A[n % A.length], { now: true }); }
   uses(): Use[] {
     if (this.run) return [];
-    const L: Use[] = [{id:'fits',label:'Pit Fits · Change outfit',x:stall.x,y:stall.y,z:stall.z,r:5,go:()=>fittingRoom(this.g)}]; for (const m of this.open()) { const s = this.spot(m.spot); if (s) L.push({ id: 'm_' + m.id, label: (m.kind==='side'?'Odd job: ':'Job: ') + m.name, x: s.x, y: s.y, z: s.z, r: 7, go: () => this.brief(m) }); } { const m = this.again_(), s = m && this.spot(m.spot); if (m && s) L.push({ id: 'm_' + m.id, label: 'Do again: ' + m.name, x: s.x, y: s.y, z: s.z, r: 7, go: () => this.brief(m) }); } for (const s of this.g.L.spots) if (s.id.startsWith('npc_') && s.id !== 'npc_odile' && NAMES_OF[s.id.slice(4)]) { const id = s.id.slice(4); L.push({ id: s.id, label: 'Talk to ' + NAMES_OF[id], x: s.x, y: s.y, z: s.z, r: 3.6, go: () => id === 'mab' ? this.g.scr.shop() : this.chat(id) }); } return L;
+    const L: Use[] = [{id:'fits',label:'Pit Fits · Change outfit',x:stall.x,y:stall.y,z:stall.z,r:5,go:()=>fittingRoom(this.g)}]; for (const m of this.open()) { const s = this.spot(m.spot); if (s) L.push({ id: 'm_' + m.id, label: 'Mission: ' + m.name, x: s.x, y: s.y, z: s.z, r: 7, go: () => this.brief(m) }); } { const m = this.again_(), s = m && this.spot(m.spot); if (m && s) L.push({ id: 'm_' + m.id, label: 'Do again: ' + m.name, x: s.x, y: s.y, z: s.z, r: 7, go: () => this.brief(m) }); } for (const u of this.g.little.uses()) L.push(u); for (const s of this.g.L.spots) if (s.id.startsWith('npc_') && s.id !== 'npc_odile' && NAMES_OF[s.id.slice(4)]) { const id = s.id.slice(4); L.push({ id: s.id, label: 'Talk to ' + NAMES_OF[id], x: s.x, y: s.y, z: s.z, r: 3.6, go: () => id === 'mab' ? this.g.scr.shop() : this.chat(id) }); } return L;
   }
   /** a finished job that has been picked on the map, to do over */
   private again_() { const m = this.tracked; return m && this.s.won[m.id] ? m : null; }
+  /** everywhere a mission starts, big or small */
+  starts(): { x: number; y: number; z: number; yaw?: number; name: string; done: boolean }[] { return [...this.marked().flatMap(m => { const s = this.spot(m.spot); return s ? [{ x: s.x, y: s.y, z: s.z, yaw: s.yaw, name: m.name, done: !!this.s.won[m.id] }] : []; }), ...this.g.little.starts()]; }
   private marked() { const m = this.again_(); return m ? [...this.open(), m] : this.open(); }
   // ---------- map things
   pins(all = false, far = this.g.far): Pin[] { return this.allPins(all).filter(p => inSnow(p.x) === far); }
   private allPins(all: boolean): Pin[] {
-    const L: Pin[] = []; if (this.run) { const t = this.run.target(); if (t) L.push({ x: t.x, z: t.z, k: 'goal' }); for (const a of this.run.actors) if (a.foe && !a.v.dead) L.push({ x: a.v.pos.x, z: a.v.pos.z, k: 'foe' }); return L; } const g = this.g; L.push({ x: -250, z: 130, k: 'garage' }); for (const [id, k] of [['shop', 'shop'], ['snowshop', 'shop'], ['snowshed', 'garage'], ['portal', 'portal'], ['snow_portal', 'portal']] as const) { const s = this.spot(id); if (s) L.push({ x: s.x, z: s.z, k }); } for (const m of this.open()) { const s = this.spot(m.spot); if (s) L.push({ x: s.x, z: s.z, k: m.kind === 'side' ? 'side' : m.kind === 'main' ? 'main' : 'boss', id: m.id }); } if (all) { for (const m of MISSIONS) if (this.s.won[m.id]) { const s = this.spot(m.spot); if (s) L.push({ x: s.x, z: s.z, k: 'done', id: m.id }); } } for (const s of g.L.spots) if (s.id.startsWith('depot_')) L.push({ x: s.x, z: s.z, k: 'depot' }); if (this.way) L.push({ x: this.way.x, z: this.way.z, k: 'way' }); for (const [, t] of this.crates) { if (t.dead) continue; const q = t.body.translation(), p = g.pos(); if (Math.hypot(q.x - p.x, q.z - p.z) < 45) L.push({ x: q.x, z: q.z, k: 'crate' }); }
-    for(const {skin,pos,kind} of this.gifts) if(!this.s.skins.includes(skin.id)) L.push({x:pos.x,z:pos.z,k:kind});
-    L.push({x:stall.x,z:stall.z,k:'fits'});
-    for (const { id, pos } of this.pickups) if (!this.s.owned.includes(id)) L.push({ x: pos.x, z: pos.z, k: id==='hammer'||id==='thaw'?id:'pickup' });
+    const L: Pin[] = []; if (this.run) { const t = this.run.target(); if (t) L.push({ x: t.x, z: t.z, k: 'goal' }); for (const a of this.run.actors) if (a.foe && !a.v.dead) L.push({ x: a.v.pos.x, z: a.v.pos.z, k: 'foe' }); return L; } const g = this.g; L.push({ x: -250, z: 130, k: 'garage' }); for (const [id, k] of [['shop', 'shop'], ['snowshop', 'shop'], ['snowshed', 'garage'], ['portal', 'portal'], ['snow_portal', 'portal']] as const) { const s = this.spot(id); if (s) L.push({ x: s.x, z: s.z, k }); } for (const m of this.open()) { const s = this.spot(m.spot); if (s) L.push({ x: s.x, z: s.z, k: 'main', id: m.id }); } if (all) { for (const m of MISSIONS) if (this.s.won[m.id]) { const s = this.spot(m.spot); if (s) L.push({ x: s.x, z: s.z, k: 'done', id: m.id }); } } L.push(...g.little.pins(all)); if (this.way) L.push({ x: this.way.x, z: this.way.z, k: 'way' });
+    const p = g.pos(); L.push({ x: stall.x, z: stall.z, k: 'fits' }); /* hiding places stay a surprise until you are close */ for (const f of this.floats()) if (!f.find || !all && Math.hypot(f.x - p.x, f.z - p.z) < 110) L.push({ x: f.x, z: f.z, k: 'pickup', small: true });
     return L;
   }
   setWay(w: { x: number; y?: number; z: number; label?: string } | null) { this.later = null; if (w && inSnow(w.x) !== this.g.far) { /* the other side of the arch: go there first */ this.later = w; const s = this.spot(this.g.far ? 'snow_portal' : 'portal')!; w = { x: s.x, y: s.y + 6, z: s.z, label: 'Through the arch' }; } this.way = w; this.g.scr.way = w; this.rtT = 2; if (!w) { this.rt = null; return; } this.plan(w); }
@@ -101,11 +97,11 @@ export class Story {
   /** show the way to a job. You still have to get there. */
   track(m: MissionDef) { const s = this.spot(m.spot); if (!s) return; this.tracked = m; this.setWay({ x: s.x, y: s.y, z: s.z, label: m.name }); }
   untrack() { this.tracked = null; this.setWay(null); }
-  waypoints(): { x: number; y: number; z: number; label?: string; foe?: boolean }[] { const g = this.g; if (this.run) { if (this.run.state !== 'run' && this.run.state !== 'count') return []; const t = this.run.target(); return t ? [{ x: t.x, y: t.y + 2.4, z: t.z, foe: t.kind === 'shoot' }] : []; } if (this.way) { return [{ x: this.way.x, y: (this.way.y ?? g.ph.height(this.way.x, this.way.z)) + 4, z: this.way.z, label: this.way.label }]; } if (this.s.flags.learnt === undefined || Object.keys(this.s.won).length < 1) { const m = this.first(); const s = m && this.spot(m.spot); if (s && this.s.flags.drove) return [{ x: s.x, y: s.y + 3, z: s.z, label: 'First job' }]; } return []; }
+  waypoints(): { x: number; y: number; z: number; label?: string; foe?: boolean }[] { const g = this.g; if (this.run) { if (this.run.state !== 'run' && this.run.state !== 'count') return []; const t = this.run.target(); return t ? [{ x: t.x, y: t.y + 2.4, z: t.z, foe: t.kind === 'shoot' }] : []; } if (this.way) { return [{ x: this.way.x, y: (this.way.y ?? g.ph.height(this.way.x, this.way.z)) + 4, z: this.way.z, label: this.way.label }]; } if (this.s.flags.learnt === undefined || Object.keys(this.s.won).length < 1) { const m = this.first(); const s = m && this.spot(m.spot); if (s && this.s.flags.drove) return [{ x: s.x, y: s.y + 3, z: s.z, label: 'First mission' }]; } return []; }
   route() { return this.rt; }
   private routeTick(dt: number) { this.rtT -= dt; const g = this.g; const dst = this.run ? null : this.way ?? null; const p = g.pos(); if (dst && Math.hypot(dst.x - p.x, dst.z - p.z) < 14) { if (this.later) return; this.setWay(null); g.ui.sfx('checkpoint'); return; } if (!dst) { this.rt = null; return; } if (this.rtT > 0 && this.rt) return; this.rtT = 2; this.plan(dst); }
   jobList(side: HTMLElement, onSel: (id: string) => void, far = false) {
-    const g = this.g; const box = el('div', 'jobs'); side.append(box); const mine = MISSIONS.filter(m => !!m.snow === far); const L = this.open().filter(m => !!m.snow === far).sort((a, b) => (a.kind === 'side' ? 1 : 0) - (b.kind === 'side' ? 1 : 0) || a.n - b.n); const done = mine.filter(m => this.s.won[m.id]); const row = (m: MissionDef) => { const w = this.s.won[m.id] ?? 0; const b = html('job', `<i style="background:${w ? MC[w] : m.kind === 'side' ? '#37b8dc' : m.kind === 'main' ? '#f7b32b' : '#e5402f'}"></i><b>${esc(m.name)}</b><span>${esc(m.brief.goal)}</span>`, 'button'); b.dataset.id = m.id; b.onclick = () => { this.track(m); onSel(m.id); for (const k of box.querySelectorAll('.jd')) k.remove(); const d = el('div', 'jd'); d.append(html('', `${NAMES_OF[m.giver] ? esc(NAMES_OF[m.giver]) + '. ' : ''}Bronze pays ${volts(m.volts[0])}, gold pays ${volts(m.volts[2])}.${this.s.best[m.id] ? ' Best ' + mmss(this.s.best[m.id]) + '.' : ''}`, 'p')); d.append(html('', this.run ? 'Marked. The pointer shows up once this job is over.' : 'Marked on your map. Follow the pointer and drive in to take it on.', 'p'), el('div', 'row', g.ui.btn('Clear marker', () => { this.untrack(); d.remove(); onSel(''); }, { cls: 'plain small' }))); b.after(d); }; return b; }; for (const m of L) box.append(row(m)); if (!L.length) box.append(html('', 'Nobody needs anything. Suspicious.', 'p')); if (done.length) { box.append(html('', `Done (${done.length} of ${mine.length})`, 'h3')); for (const m of done) box.append(row(m)); } }
+    const g = this.g; const box = el('div', 'jobs'); side.append(box); const mine = MISSIONS.filter(m => !!m.snow === far); const L = this.open().filter(m => !!m.snow === far).sort((a, b) => (a.kind === 'side' ? 1 : 0) - (b.kind === 'side' ? 1 : 0) || a.n - b.n); const done = mine.filter(m => this.s.won[m.id]); const row = (m: MissionDef) => { const w = this.s.won[m.id] ?? 0; const b = html('job', `<i style="background:${w ? MC[w] : '#f7b32b'}"></i><b>${esc(m.name)}</b><span>${esc(m.brief.goal)}</span>`, 'button'); b.dataset.id = m.id; b.onclick = () => { this.track(m); onSel(m.id); for (const k of box.querySelectorAll('.jd')) k.remove(); const d = el('div', 'jd'); d.append(html('', `${NAMES_OF[m.giver] ? esc(NAMES_OF[m.giver]) + '. ' : ''}Bronze pays ${volts(m.volts[0])}, gold pays ${volts(m.volts[2])}.${this.s.best[m.id] ? ' Best ' + mmss(this.s.best[m.id]) + '.' : ''}`, 'p')); d.append(html('', this.run ? 'Marked. The pointer shows up once this mission is over.' : 'Marked on your map. Follow the pointer and drive in to take it on.', 'p'), el('div', 'row', g.ui.btn('Clear marker', () => { this.untrack(); d.remove(); onSel(''); }, { cls: 'plain small' }))); b.after(d); }; return b; }; for (const m of L) box.append(row(m)); if (!L.length) box.append(html('', 'Nobody needs anything. Suspicious.', 'p')); if (done.length) { box.append(html('', `Done (${done.length} of ${mine.length})`, 'h3')); for (const m of done) box.append(row(m)); } }
   // ---------- starting
   brief(m: MissionDef) {
     const g = this.g; if (g.mode === 'garage') g.toBuild(false); const seen = !!this.s.seen['i_' + m.id]; const e = el('div', 'screen dim');
@@ -129,7 +125,7 @@ export class Story {
   /** the little slip in the workshop that says a job is waiting */
   /** the slip in the workshop follows the build: what is still wrong, or that it will do */
   private ruleTick() { const n = this.bannerEl!.querySelector('.ru') as HTMLElement | null, d = this.g.b.d; if (!n) return; const bad = d.parts.length ? this.pending!.rule!.check(d, stats(d)) : this.pending!.rule!.text, t = bad ?? 'That will do. In you go.'; if (n.dataset.t === t) return; n.dataset.t = t; n.textContent = t; n.classList.toggle('ok', !bad); }
-  private banner() { this.bannerEl?.remove(); this.bannerEl = null; if (!this.pending) return; const b = html('jobslip', `<small>Job waiting</small><b>${esc(this.pending.name)}</b><span>${esc(this.pending.brief.goal)}</span>${this.pending.rule ? `<span class="ru">${esc(this.pending.rule.text)}</span>` : ''}`); b.append(this.g.ui.btn('Drop it', () => { this.pending = null; this.banner(); }, { cls: 'plain small' })); this.g.ui.root.append(b); this.bannerEl = b; b.onpointerenter = () => this.g.b.overUi = true; b.onpointerleave = () => this.g.b.overUi = false; }
+  private banner() { this.bannerEl?.remove(); this.bannerEl = null; if (!this.pending) return; const b = html('jobslip', `<small>Mission waiting</small><b>${esc(this.pending.name)}</b><span>${esc(this.pending.brief.goal)}</span>${this.pending.rule ? `<span class="ru">${esc(this.pending.rule.text)}</span>` : ''}`); b.append(this.g.ui.btn('Drop it', () => { this.pending = null; this.banner(); }, { cls: 'plain small' })); this.g.ui.root.append(b); this.bannerEl = b; b.onpointerenter = () => this.g.b.overUi = true; b.onpointerleave = () => this.g.b.overUi = false; }
   /** called when the workshop doors open; true if a job took over */
   begin(d: Design): boolean { const m = this.pending; if (!m) return false; const bad = m.rule?.check(d, stats(d)); if (bad) { this.g.ui.toast(esc(bad), 'bad', 4200); this.g.sfx('ui_deny'); this.g.toBuild(false); return true; } this.pending = null; this.banner(); if (m.kind === 'finale') { this.cast(m); return false; } this.start(m, d); return true; }
   start(m: MissionDef, d: Design) {
@@ -157,59 +153,24 @@ export class Story {
   quit(quiet = false) { const r = this.run, g = this.g; if (!r) { return; } this.run = null; const p = g.v?.pos.clone(), d = g.design; const was = r.player; r.dispose(); this.gh.end(); this.mv.clear(); this.dv.clear(); this.rv.clear(); g.town.setBusy(1); g.nextSky = 0; if (g.v === was) g.v = null; if (!quiet && p) { const s = this.spot(r.def.spot) ?? { x: p.x, y: p.y, z: p.z, yaw: 0 }; g.enter(d, s.x, s.y, s.z, s.yaw); } }
   // ---------- during
   foci(F: { x: number; z: number; r?: number }[]) { const r = this.run; if (!r) return; for (const a of r.actors) { if (F.length > 5 || a.v.dead) break; const p = this.g.pos(); if (Math.hypot(a.v.pos.x - p.x, a.v.pos.z - p.z) > 40) F.push({ x: a.v.pos.x, z: a.v.pos.z, r: 22 }); } }
-  private collectParts() {
-    const g = this.g, v = g.v;
-    if (!v || g.mode !== 'drive') return;
-    for(const box of this.gifts) {
-      const {skin,pos,kind}=box;
-      if(this.s.skins.includes(skin.id)) continue;
-      const armored=kind==='Armored';
-      const hit=armored?strikeArmor(v,pos,this.impact):null;
-      const opened=armored ? hit?.broken : openFreight(v,box);
-      if(!opened){
-        if(box.heat) continue;
-        const bump=this.t-box.bumped>.4 && (armored?(hit?.speed??0)>1:breach(v,pos,'Bump'));
-        if(bump){
-          box.bumped=this.t;
-          if(hit){
-            this.splinters.start(pos,kind,this.t,hit);
-            g.fx.addShake(Math.min(.6,hit.speed*.04),pos.x,pos.y,pos.z);
-            g.sfx('crash_metal',pos.x,pos.y+1,pos.z,.55,hit.style.pitch);
-          }
-          g.sfx(kind==='Armored'?'part_clunk':kind==='Ice'?'crash_stone':'crash_small',pos.x,pos.y+.8,pos.z,.7);
-          g.input.buzz(.18,.25,80);
-        }
-        if(this.t>this.freightHint && (bump || (v.speed<5 && v.pos.distanceToSquared(pos)<49))){
-          this.freightHint=this.t+4;
-          g.ui.toast(hints[kind],'',3100);
-        }
-        continue;
-      }
-      if(!unlock(this.s,skin.id)) continue;
-      this.splinters.start(pos,kind,this.t,hit??undefined);
-      if(hit){
-        g.fx.addShake(Math.min(.95,.38+hit.speed*.03),pos.x,pos.y,pos.z);
-        g.sfx('crash_big',pos.x,pos.y+1,pos.z,.85,hit.style.pitch);
-      }
-      g.sfx(kind==='Armored'?'crash_metal':kind==='Ice'?'crash_glass':'crash_wood');
-      g.input.buzz(.55,.8,190);
-      if(kind==='Armored') g.fx.sparks(pos.x,pos.y+1,pos.z,24);
-      g.store.flush();
-      g.audio.sting('unlock');
-      g.fx.confetti(pos.x,pos.y+1.4,pos.z,54);
-      g.ui.stamp('Skin unlocked',skin.name+' · '+this.s.skins.length+' / '+skins.length+'<br>Wear it at Pit Fits by the garage','good',3000);
-    }
-    for (const { id, pos } of this.pickups) {
-      if (this.s.owned.includes(id) || !touchesPickup(v, pos) || !g.give(id)) continue;
-      g.store.flush();
-      g.audio.sting('unlock');
-      g.fx.confetti(pos.x, pos.y + 1.6, pos.z, 64);
-      const tool=id==='hammer'||id==='thaw';
-      const tip=tool?'<br>Fit it facing forward in Garage → Weapons':'';
-      g.ui.stamp('Part unlocked', esc(PART[id].name) + '<br>' + pickupProgress(this.s.owned)+tip, 'good', tool?4200:3100);
+  /** drive into it and it is yours. The hiding places can be walked into as well: some are down lanes no vehicle fits */
+  private readonly at = new T.Vector3();
+  private collect() {
+    const g = this.g, S = this.s, v = g.mode === 'drive' ? g.v : null, p = g.pos(); if (!v && g.mode !== 'foot') return; const reach = (v?.radius ?? 0) + 4;
+    for (const f of this.floats()) {
+      if (Math.abs(f.x - p.x) > reach || Math.abs(f.z - p.z) > reach) continue; this.at.set(f.x, f.y, f.z);
+      if (v ? !touchesPickup(v, this.at) : !f.find || Math.hypot(f.x - p.x, f.z - p.z) > 1.9 || Math.abs(p.y - f.y) > 2.6) continue;
+      if (f.id.startsWith('skin:')) { const skin = skins.find(k => k.id === f.id.slice(5))!; if (!unlock(S, skin.id)) continue; g.ui.stamp('Clothes found', esc(skin.name) + ' · ' + S.skins.length + ' / ' + skins.length + '<br>Wear it at Pit Fits by the garage', 'good', 3000); }
+      else if (f.find) this.take(f.find); else if (g.give(f.id)) g.ui.stamp('Part found', esc(PART[f.id].name) + '<br>' + pickupProgress(S.owned), 'good', 3100); else continue;
+      this.pickupView.drop(f.key); g.audio.sting('unlock'); g.fx.confetti(f.x, f.y + 1.6, f.z, 64); g.input.buzz(.3, .4, 140); g.store.mark(); g.store.flush(); return;
     }
   }
-  step() { const r = this.run; if (!r) this.collectParts(); if (r) { r.step(); if (r.player !== this.g.v && this.g.mode === 'drive' && !r.player.dead) { this.g.own(r.player); } } }
+  private take(f: Find) {
+    const g = this.g, S = this.s, n = g.L.crates.length; S.crates.push(f.id); g.pay(f.volts); const cos = f.part ? null : COSMETICS.find(c => c.price && !S.cos.includes(c.id));
+    if (f.part) { g.give(f.part); this.card(f.part); } else g.ui.stamp('Found', volts(f.volts) + '<br>' + S.crates.length + ' of ' + n + ' hiding places', 'good', 2600); if (cos) { S.cos.push(cos.id); g.ui.toast('Also there: ' + esc(cos.name), 'gold', 3800); }
+    if (S.crates.length % 4 === 1) g.scr.say('odile', pick(FIND_LINES)); if (S.crates.length >= n) g.deeds.ach('all_crates');
+  }
+  step() { const r = this.run; if (!r) this.collect(); if (r) { r.step(); if (r.player !== this.g.v && this.g.mode === 'drive' && !r.player.dead) { this.g.own(r.player); } } }
   music() { const r = this.run; if (!r) return false; if (this.ending.on) return true; const g = this.g; const foe = r.actors.filter(a => a.foe && !a.v.dead && !a.v.wrecked).length; const t = r.def.kind === 'finale' ? 'final' : r.def.kind === 'boss' ? 'boss' : /race|speed|chase/.test(r.def.tag) ? 'race' : /combat|fight|defen|destroy/.test(r.def.tag) || foe > 1 ? 'fight' : r.def.district; g.audio.music(t, r.state === 'run' ? clamp(.45 + (r.t / 160) * .4 + foe * .08) : .3, r.state === 'run'); return true; }
   private _end: Ending | null = null; get ending() { return this._end ??= new Ending(this.g); }
   /** where the ending is looking from, so the town can be there when it is */ get eye() { return this.ending.on ? this.ending.at : null; }
@@ -221,18 +182,9 @@ export class Story {
   wrecked() { const r = this.run; if (!r) { this.g.ui.stamp('Written off', pick(ODILE.wreck), '', 2600); } }
   frame(dt: number) {
     const g = this.g; this.t += dt; this.hintCd -= dt; const live = (g.mode === 'drive' || g.mode === 'foot') && !g.paused; const eye = g.gfx.cam.position;
-    this.splinters.tick(this.t);
-    const explore = !this.run && ['drive','foot','photo'].includes(g.mode);
-    for(const {skin,pos,kind,heat,bumped} of this.gifts) {
-      const show=explore && pos.distanceToSquared(eye)<145**2 && !this.s.skins.includes(skin.id);
-      this.boutique.update(skin.id,kind,pos,show,heat/meltTicks,this.t-bumped);
-    }
-    for (const { id, pos } of this.pickups) {
-      const show = !this.run && (g.mode === 'drive' || g.mode === 'foot' || g.mode === 'photo') &&
-        pos.distanceToSquared(eye) < 180 ** 2 && !this.s.owned.includes(id);
-      this.pickupView.update(g.gfx.scene, id, pos, show, this.t, g.gfx.cam);
-    }
-    if (g.frames % 20 === 0 && live && !this.run) { this.crateTick(); this.archTick(); } if (g.mode !== 'build' && g.mode !== 'garage') this.folkTick(dt); if (g.mode !== 'build' && this.bannerEl && !this.pending) this.banner(); if (this.bannerEl) { this.bannerEl.style.display = g.mode === 'build' ? '' : 'none'; if (g.mode === 'build' && this.pending?.rule && g.frames % 15 === 0) this.ruleTick(); } if (live) this.routeTick(dt); const r = this.run; if (!r) { this.mv.jobs(live || g.mode === 'title' ? this.marked().map(m => ({ m, s: this.spot(m.spot)! })).filter(x => x.s) : [], g.gfx.cam.position, this.t); return; }
+    const explore = !this.run && ['drive', 'foot', 'photo'].includes(g.mode);
+    for (const f of this.floats()) { const show = explore && Math.hypot(f.x - eye.x, f.y - eye.y, f.z - eye.z) < 150; this.pickupView.update(g.gfx.scene, f.key, f.id, this.at.set(f.x, f.y, f.z), show, this.t, g.gfx.cam); }
+    if (g.frames % 20 === 0 && live && !this.run) { this.archTick(); } if (g.mode !== 'build' && g.mode !== 'garage') this.folkTick(dt); if (g.mode !== 'build' && this.bannerEl && !this.pending) this.banner(); if (this.bannerEl) { this.bannerEl.style.display = g.mode === 'build' ? '' : 'none'; if (g.mode === 'build' && this.pending?.rule && g.frames % 15 === 0) this.ruleTick(); } if (live) this.routeTick(dt); const r = this.run; this.view.update(!r && (live || g.mode === 'title' || g.mode === 'photo') ? this.starts() : [], eye, this.t); if (!r) return;
     this.mv.show(r.markers, this.t, g.gfx.cam.position); this.dv.update(r, dt); this.rv.update(r, g.views, dt); if (r.state === 'run') this.gh.tick(r.t, r.player); if (r.def.kind === 'finale') { const l = (r as any).leg ?? 0; if (r.state === 'won') this.from = 0; else if (l > this.from) { this.from = l; g.store.s.flags.leg = l; g.store.mark(); } } for (const e of r.ev) this.missionEv(e, r); r.ev.length = 0; if ((r.state === 'won' || r.state === 'lost') && this.endT < 0) { this.endT = 0; this.finish(r); } if (this.endT >= 0) { this.endT += dt; if (r.state === 'lost' && !this.endDone && this.endT > .5) { const I = g.input; if (I.press('recover')) { this.restart(); return; } if (I.press('use')) { this.quit(); return; } } if (r.state === 'won' && !this.endDone && this.endT > 1.7) { this.endDone = true; this.results(r); } }
   }
   private missionEv(e: MissionRun['ev'][0], r: MissionRun) {
@@ -247,6 +199,6 @@ export class Story {
   private results(r: MissionRun) {
     const g = this.g, m = r.def, X = r as any; if (m.kind === 'finale' && !X._end) { X._end = 1; g.hud.show(false); this.ending.play((r as any).variance ?? null, () => { g.hud.show(true); g.pay(X._pay); g.ui.closeAll(); this.after(r); }); return; } g.pay(X._pay); const e = el('div', 'screen dim'), c = html('card res', ''); c.append(html('bigm', `<i style="background:${MC[r.medal]}">${r.medal === 3 ? '★' : r.medal === 2 ? '✓✓' : '✓'}</i><div><h2>${esc(m.name)}</h2><p>${MN[r.medal]}${r.t ? `, ${mmss(r.t)}` : ''}${X._pb ? '. Your best yet.' : ''}</p></div><b>+${volts(X._pay)}</b>`)); const wl = m.win[0]; if (wl) { const w = el('div', 'said', NAMES_OF[wl.who] ? g.scr.face(wl.who, 'happy') : null, html('', m.win.slice(0, 3).map(l => `<p>${l.who !== wl.who ? `<b>${esc(NAMES_OF[l.who] ?? '')}:</b> ` : ''}${esc(l.text)}</p>`).join(''))); c.append(w); g.audio.voice(wl.who, wl.text, 'happy'); } if (X._first && m.parts.length) { const p = el('div', 'prize'); for (const x of m.parts) p.append(g.icons.part(x), html('', `<b>${esc(PART[x].name)}</b><small>${esc(PART[x].job)}</small>`, 'span')); c.append(html('', 'Yours now', 'h3'), p); } if (r.medal < 3) c.append(html('snote', `${MN[r.medal + 1]}: ${esc((m.medals as string[])[r.medal])}`)); if (m.others.length) c.append(html('others', `<b>Other people did it like this</b>${m.others.slice(0, 2).map(o => `<span>${esc(o)}</span>`).join('')}`)); c.append(el('div', 'row end', g.ui.btn('Do it again', () => { g.ui.closeAll(); this.restart(); }, { cls: 'plain' }), g.ui.btn('Workshop', () => { g.ui.closeAll(); this.toWorkshop(); }, { cls: 'plain' }), g.ui.btn('Carry on', () => { g.ui.closeAll(); this.after(r); }, { cls: 'red', first: true }))); e.append(c); g.ui.open(e, () => { g.ui.closeAll(); this.after(r); });
   }
-  private after(r: MissionRun) { const g = this.g; const p = g.pos().clone(), y = Math.atan2(-(g.v?.fwd.x ?? 0), -(g.v?.fwd.z ?? -1)); const m = r.def; this.quit(true); const safe = g.ph.water(p.x, p.z) > g.ph.height(p.x, p.z) + .5 || p.y - g.ph.height(p.x, p.z) > 6 ? this.spot(m.spot) : null; if (safe) g.enter(g.design, safe.x, safe.y, safe.z, safe.yaw); else g.enter(g.design, p.x, p.y + .3, p.z, y); const n = this.open().filter(q => q.kind !== 'side').length; if (n && this.mainWins() === 1) g.ui.toast('More jobs on the map now. Any order you like.', '', 4500); }
+  private after(r: MissionRun) { const g = this.g; const p = g.pos().clone(), y = Math.atan2(-(g.v?.fwd.x ?? 0), -(g.v?.fwd.z ?? -1)); const m = r.def; this.quit(true); const safe = g.ph.water(p.x, p.z) > g.ph.height(p.x, p.z) + .5 || p.y - g.ph.height(p.x, p.z) > 6 ? this.spot(m.spot) : null; if (safe) g.enter(g.design, safe.x, safe.y, safe.z, safe.yaw); else g.enter(g.design, p.x, p.y + .3, p.z, y); const n = this.open().filter(q => q.kind !== 'side').length; if (n && this.mainWins() === 1) g.ui.toast('More missions on the map now. Any order you like.', '', 4500); }
 }
 export type { Marker, Medal };

@@ -34,8 +34,7 @@ export function briefing(m:MissionDef, look:string, art:BriefArt, state:State) {
   const name=NAMES_OF[m.giver] ?? 'The town';
   const face=el('div','dbFace');
   if(NAMES_OF[m.giver])face.append(art.face(m.giver));
-  const kind=m.kind==='side'?'Odd job':m.kind==='boss'?'Boss':m.kind==='finale'?'Finale':'Mission';
-  const title=el('div','dbTitle',el('small','',kind+'  /  '+name),el('h2','',m.name));
+  const title=el('div','dbTitle',el('small','','Mission  /  '+name),el('h2','',m.name));
   const goal=el('div','dbGoal',m.brief.goal);
   const pay=el('div','dbPay',volts(m.volts[2]),el('small','','Gold'));
   const head=el('div','dbHead',face,title);

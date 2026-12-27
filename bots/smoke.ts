@@ -1,6 +1,6 @@
 /** npm test. Under a minute: every part placed and simulated, every blueprint moves, codes and saves survive a round trip, every job starts and stops cleanly, and the same inputs give the same crash. */
 import { kindOf, style } from '../src/core/style';
-import { oddModels } from '../src/render/oddJobs';
+import { LOOKS } from '../src/render/missionMarks';
 import { GB } from '../src/render/kit';
 import { PARTS, PART } from '../src/sim/parts';
 import { BP, BLUEPRINTS, BLUE, UP, RIGHT } from '../src/sim/blueprints';
@@ -17,15 +17,8 @@ import { TAPES, LICENCES, SLOTS } from '../src/audio/tape';
 import { readFileSync, existsSync } from 'fs';
 import { world, yard, focus, wrong, DT } from './lib';
 const T0 = performance.now(); let bad = 0, n = 0; const ck = (name: string, ok: boolean, why = '') => { n++; if (!ok) { bad++; console.log('FAIL ' + name + (why ? ': ' + why : '')); } }; const mark = (s: string) => console.log(`     ${s} (${((performance.now() - T0) / 1000).toFixed(1)} s)`);
-ck('Payday is the default odd job marker', style('oddjobs') === 'payday');
-const jobShapes = new Set<string>();
-for (const option of kindOf('oddjobs').opts) {
-  const model = new GB();
-  oddModels[option.id](model);
-  ck('odd job marker ' + option.id, model.ix.length > 0 && model.p.every(Number.isFinite) && model.n.every(Number.isFinite));
-  jobShapes.add(JSON.stringify(model.p));
-}
-ck('six distinct odd job silhouettes', jobShapes.size === 6);
+ck('every mission marker look is drawable', kindOf('missions').opts.every(o => o.id === 'first' || LOOKS[o.id]) && !!style('missions'));
+for (const [id, look] of Object.entries(LOOKS)) for (const [part, [, f]] of Object.entries(look.parts)) { const g = new GB(); f(g); ck(`marker ${id} ${part}`, g.ix.length > 0 && g.p.every(Number.isFinite) && g.n.every(Number.isFinite)); }
 const ph = await yard(); const step = (v: Vehicle, sec: number, f?: (t: number) => void) => { for (let i = 0; i < sec * 60; i++) { f?.(i * DT); ph.step(); ph.ev.length = 0; } return Number.isFinite(v.pos.x + v.pos.y + v.pos.z + v.vel.lengthSq()); };
 const all = { own: new Set(PARTS.map(p => p.id)), mats: new Set(['ply', 'steel', 'foam']), stage: 5 };
 // ---- every part, alone, on a small car: it fits, it bolts on, it survives being driven and poked
@@ -39,83 +32,8 @@ mark('parts');
 const WANT: Record<string, (v: Vehicle, o: { top: number; hi: number; dist: number }) => boolean> = { water: (_v, o) => o.dist > 25 && o.hi < 6, deep: (_v, o) => o.dist > 15, air: (_v, o) => o.hi > 5, passengers: (_v, o) => o.dist > 45, cargo: (_v, o) => o.dist > 45, terrain: (_v, o) => o.dist > 45, speed: (_v, o) => o.dist > 55, strength: (_v, o) => o.dist > 40, combat: (_v, o) => o.dist > 35 || o.hi > 8, oddity: (_v, o) => o.dist > 35 };
 for (const b of BLUEPRINTS) { if (b.d.parts.some(q => PART[q.id].snow)) continue; /* driven on the mountain, below */ const wet = b.role === 'water' || b.role === 'deep', v = new Vehicle(ph, b.d, wet ? 380 : 0, wet ? -.5 : 0, 0, 0); ck(b.id + ' nothing loose', !graph(b.d).loose.length); let top = 0, hi = 0; step(v, 7, t => { v.ctl.thr = t > .6 ? 1 : 0; v.ctl.up = b.role === 'air' || b.id === 'gunship' ? t > 1.5 ? .8 : 0 : 0; top = Math.max(top, v.speed); hi = Math.max(hi, v.pos.y); }); const dist = Math.hypot(v.pos.x - (wet ? 380 : 0), v.pos.z); ck('blueprint ' + b.id, WANT[b.role](v, { top, hi, dist }) && Number.isFinite(dist), `went ${dist.toFixed(0)} m, top ${top.toFixed(0)}, height ${hi.toFixed(1)}`); ck(b.id + ' stays whole', v.parts.every(p => p.alive), 'fell apart'); v.remove(); }
 mark('blueprints');
-{
-  const {impacts,strikeArmor}=await import('../src/sim/impact');
-  const {Vector3}=await import('three');
-  const origin=new Vector3();
-  const outcomes=[new Set<string>(),new Set<string>()];
-  for(const style of impacts)for(const hammer of [false,true]){
-    const d=structuredClone(BLUE.first.d);
-    if(hammer)d.parts.push({id:'hammer',p:[8,0,10],o:0});
-    const v=new Vehicle(ph,d,0,0,8,0);
-    step(v,.5);
-    for(const group of v.grp)group.body.setLinvel({x:0,y:0,z:-11},true);
-    let strike=null;
-    for(let i=0;i<90&&!strike;i++){
-      ph.step();
-      strike=strikeArmor(v,origin,style);
-    }
-    const vel=v.grp[v.root.g].body.linvel();
-    outcomes[Number(hammer)].add([vel.x,vel.y,vel.z].map(Math.round).join());
-    ck(style.name+(hammer?' shatters armor':' bounces back'),strike?.broken===hammer && (hammer||vel.z>2));
-    if(!hammer&&style===impacts[0]){
-      v.ctl.thr=1;
-      for(let i=0;i<400;i++){ph.step();strikeArmor(v,origin,style);}
-      ck('holding throttle cannot creep through armor',v.pos.z>2);
-    }
-    v.remove();ph.ev.length=0;
-  }
-  ck('distinct bounces and hammer responses',outcomes.every(results=>results.size===5));
-}
 const same = (a: Design, b: Design | null) => !!b && JSON.stringify(a.parts.map(q => [q.id, q.p, q.o, q.m ?? 'ply', q.c ?? 0, q.g ?? 0]).sort()) === JSON.stringify(b.parts.map(q => [q.id, q.p, q.o, q.m ?? 'ply', q.c ?? 0, q.g ?? 0]).sort());
 
-{
-  const { kinds, breach, openFreight } = await import('../src/sim/freight');
-  const { autoGroup } = await import('../src/sim/design');
-  const { Vector3 } = await import('three');
-  for(const kind of kinds){
-    const d=structuredClone(BLUE.first.d);
-    if(kind!=='Timber'){
-      const id=kind==='Ice'?'thaw':'hammer';
-      d.parts.push({id,p:[8,0,10],o:0,g:autoGroup(d,id,0)});
-      ck(id+' mounts to starter',!graph(d).loose.length && same(d,decode(encode(d))));
-    }
-    const v=new Vehicle(ph,d,0,0,0,0);
-    const ice=kind==='Ice', box={kind,pos:new Vector3(0,0,ice?-9:-19),heat:0};
-    ph.step();
-    const hammer=v.parts.find(p=>p.d.id==='hammer');
-    const tip=hammer?v.wp(hammer,hammer.c,new Vector3()):v.pos.clone();
-    tip.z-=.98;
-    ck(kind+' closed at rest',!breach(v,ice?box.pos:tip,kind));
-    if(hammer){
-      const group=v.grp[hammer.g];
-      group.v.set(0,0,-1);
-      ck('slow hammer',!breach(v,tip,kind));
-      group.v.set(0,0,10);
-      ck('reverse hammer',!breach(v,tip,kind));
-      group.v.set(0,0,-10);
-      ck('hammer face',breach(v,tip,kind));
-      group.chunk=true;
-      ck('detached hammer',!breach(v,tip,kind));
-      group.chunk=false;
-    }
-    let opened=false;
-    for(let i=1;i<=250&&!opened;i++){
-      v.ctl.thr=ice?0:1;
-      v.ctl.act[1]=ice;
-      ph.step();
-      opened=openFreight(v,box);
-      if(ice&&i===29)ck('ice needs sustained on-target fire',!opened && box.heat===29 && !breach(v,new Vector3(5,0,-6),kind));
-    }
-    ck(kind+' opens on starter run',opened);
-    if(kind==='Timber')ck('speed alone cannot open armor',!breach(v,box.pos,'Armored'));
-    if(ice){
-      v.ctl.act[1]=false;ph.step();
-      ck('released flame cools',!openFreight(v,box)&&box.heat===29);
-    }
-    v.remove(); ph.ev.length=0;
-  }
-}
 // ---- share codes, mirrors
 for (const [k, d] of [...BLUEPRINTS.map(b => [b.id, b.d] as const), ...Object.entries(FOES)]) { const c = encode(d); ck('code ' + k, same(d, decode(c)), 'changed'); ck('typo ' + k, decode(c.slice(0, 20) + (c[20] === 'A' ? 'B' : 'A') + c.slice(21)) === null, 'a damaged code was accepted'); } for (const p of PARTS) { const q = { id: p.id, p: [2, 3, 4] as [number, number, number], o: 7 }; const m = mirrorPart(mirrorPart(q)); ck('mirror ' + p.id, m.p.join() === q.p.join() && rsize(p.id, m.o).join() === rsize(p.id, 7).join() && facesOf(p.id, m.o).join() === facesOf(p.id, 7).join()); }
 for (const [k, d] of Object.entries(FOES)) ck('foe ' + k, !graph(d).loose.length, graph(d).loose.map(i => d.parts[i].id).join()); void touches; void PART;
@@ -133,7 +51,7 @@ const W = await world();
   const { partSites, pickupProgress, touchesPickup } = await import('../src/sim/pickups');
   const { fresh, migrate } = await import('../src/game/save');
   const save = fresh(), sites = partSites(Roads.of(W.L));
-  const { boxes, unlock, skins, samples, ensemble, racks, garment } = await import('../src/sim/wardrobe');
+  const { clothesSites, unlock, skins, samples, ensemble, racks, garment } = await import('../src/sim/wardrobe');
   ck('three lab looks',samples.length===9 && new Set(samples.map(s=>s.model)).size===3);
   for(const item of samples){
     const look=ensemble(item.set);
@@ -142,9 +60,8 @@ const W = await world();
   const previous={Hats:'HollyPom',Shirts:'TaxiCheck',Outfits:'LagoonPitcrew'};
   const restored=migrate({owned:save.owned,skins:Object.values(previous),wearing:previous})!;
   ck('old outfit keys kept',racks.every(r=>restored.wearing[r]===previous[r]));
-  const gifts = boxes(Roads.of(W.L));
-  for(const kind of ['Timber','Armored','Ice']) ck(kind+' distribution',gifts.filter(g=>g.kind===kind).length===16);
-  ck('one box per skin', gifts.length === 48 && new Set(gifts.map(g => g.skin.id)).size === skins.length);
+  const gifts = clothesSites(Roads.of(W.L));
+  ck('one place per garment', gifts.length === 48 && new Set(gifts.map(g => g.skin.id)).size === skins.length);
   for (const [i, {skin, pos}] of gifts.entries()) {
     ck('accessible ' + skin.id, pos.y > W.water(pos.x,pos.z) && [...sites,...gifts.slice(0,i)].every(other => pos.distanceTo(other.pos)>14));
     ck('single reward ' + skin.id, unlock(save,skin.id) && !unlock(save,skin.id));
@@ -152,6 +69,10 @@ const W = await world();
   }
   const dressed = migrate(JSON.parse(JSON.stringify(save)))!;
   ck('outfit saved', dressed.skins.length === skins.length && JSON.stringify(dressed.wearing) === JSON.stringify(save.wearing));
+  const { finds } = await import('../src/sim/finds'), hide = W.L.crates, crateParts = PARTS.filter(p => p.src === 'crate' && !p.snow), F0 = finds(hide, [], []);
+  ck('every hidden part floats somewhere', F0.length === hide.length && new Set(F0.map(f => f.part).filter(Boolean)).size === crateParts.length);
+  { const taken: string[] = [], own: string[] = []; let steady = true; while (true) { const L = finds(hide, taken, own); if (!L.length) break; const f = L[(taken.length * 7) % L.length], was = new Map(L.map(q => [q.id, q.part])); taken.push(f.id); if (f.part) own.push(f.part); if (finds(hide, taken, own).some(q => was.get(q.id) !== q.part)) steady = false; } ck('finds stay put as others are taken', steady); ck('all hidden parts can be had', own.length === crateParts.length); }
+  { const taken = hide.slice(0, 30).map(c => c.id), own = crateParts.slice(10, 38).map(p => p.id); const L = finds(hide, taken, own); ck('old saves can still find the rest', crateParts.every(p => own.includes(p.id) || L.some(f => f.part === p.id))); }
   const legacy=migrate({owned:save.owned})!;
   ck('old saves start in original clothes', !legacy.skins.length && !Object.keys(legacy.wearing).length);
   const ids = new Set(sites.map(s => s.id));

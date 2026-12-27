@@ -33,13 +33,16 @@ export const STYLES: StyleKind[] = [
     { id: 'sign', name: 'Road Sign', note: 'A big green sign puts the objective first.' },
     { id: 'grid', name: 'Podium', note: 'Compare medal targets before you commit.' },
     { id: 'ticket', name: 'Prize Ticket', note: 'A tear-off stub shows what you can win.' }] },
-  { id: 'oddjobs', name: 'Odd Jobs', def: 'payday', hint: 'Compare the blue odd job with a gold story mission.', opts: [
-    { id: 'clipboard', name: 'To-do List', note: 'A tilting clipboard with one task left to tick off.' },
-    { id: 'toolbox', name: 'Fix It', note: 'A chunky toolbox with brass clasps and a white wrench.' },
-    { id: 'hotline', name: 'Hotline', note: 'A ringing phone with bright mint sound waves.' },
-    { id: 'letter', name: 'Air Mail', note: 'A winged envelope that swoops between beats.' },
-    { id: 'payday', name: 'Payday', note: 'A gold-edged Volts token rocking in the light.' },
-    { id: 'speech', name: 'Ask Around', note: 'A neon question mark inside a bouncing speech bubble.' }] },
+  { id: 'missions', name: 'Missions', def: 'dancer', hint: 'What stands where a mission starts. Drive up to see what it does when you get close.', opts: [
+    { id: 'dancer', name: 'Tube Man', note: 'A car-lot air dancer, flailing for business. Flails harder as you pull up.' },
+    { id: 'arch', name: 'Start Arch', note: 'A striped inflatable gate over a chequered line. You drive under it.' },
+    { id: 'arrow', name: 'Motel Arrow', note: 'A swinging neon arrow. The bulbs run down to the spot.' },
+    { id: 'signal', name: 'Traffic Light', note: 'Hangs over the road. Red from afar, amber on the way in, green when you arrive.' },
+    { id: 'phone', name: 'Phone Booth', note: 'It is ringing. It is always ringing. Somebody wants something.' },
+    { id: 'flare', name: 'Road Flares', note: 'A ring of flares and a tall column of gold smoke you can see over the roofs.' },
+    { id: 'finger', name: 'Foam Finger', note: 'A giant foam hand, jabbing at the exact spot.' },
+    { id: 'paint', name: 'Fresh Paint', note: 'Nearly all of it is on the road: a painted star, a turning hoop and four cones.' },
+    { id: 'first', name: 'As first made', note: 'As first made: a gold diamond over a beam of light.' }] },
   { id: 'carhud', name: 'Car HUD', row: 'Style', hint: 'Speed, fuel and warning lights. Pick a style and a position, then press the test buttons.', opts: [
     { id: 'cruiser', name: 'Sunday Cruiser', note: 'A 1950s chrome dashboard with cream dials, fat red needles and glowing bulbs.' },
     { id: 'tuner', name: 'Street Tuner', note: 'A dark performance gauge with a lit arc, neon edges and a needle that snaps.' },
@@ -81,7 +84,7 @@ export const STYLES: StyleKind[] = [
 ];
 const pick: Record<string, string> = {}; const ears: Record<string, ((id: string) => void)[]> = {};
 /** kinds whose look is settled: the Style Lab folds them away in its archive. A kind not listed here is still up for choosing. */
-export const DECIDED = new Set(['people', 'wheels', 'pickups', 'briefs', 'oddjobs', 'effects', 'music', 'town', 'light', 'desk']);
+export const DECIDED = new Set(['people', 'wheels', 'pickups', 'briefs', 'effects', 'music', 'town', 'light', 'desk']);
 export const kindOf = (k: string) => STYLES.find(s => s.id === k)!;
 export const style = (k: string): string => pick[k] ?? kindOf(k).def ?? kindOf(k).opts[0].id;
 /** called after a choice changes; returns a function that stops listening */

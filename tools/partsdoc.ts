@@ -10,7 +10,7 @@ const table = (head: string[], rows: string[][]) => [head, head.map(() => '---')
 
 const prize = new Map<string, string>();
 for (const m of MISSIONS) for (const id of m.parts ?? []) prize.set(id, `won on "${m.name}" (act ${m.act})`);
-const how = (p: PartDef) => p.src === 'start' ? 'yours from the start' : p.src === 'shop' ? `${p.snow ? 'the Winter Annexe' : 'shop'}, ${money(p.price)}` : p.src === 'pickup' ? (p.snow ? 'glowing somewhere in Snowland' : 'glowing somewhere in town') : p.src === 'crate' ? 'found in a crate' : prize.get(p.id) ?? 'won on a job still being written';
+const how = (p: PartDef) => p.src === 'start' ? 'yours from the start' : p.src === 'shop' ? `${p.snow ? 'the Winter Annexe' : 'shop'}, ${money(p.price)}` : p.src === 'pickup' ? (p.snow ? 'glowing somewhere in Snowland' : 'glowing somewhere in town') : p.src === 'crate' ? 'floating somewhere hidden' : prize.get(p.id) ?? 'won on a job still being written';
 
 const count = (f: (p: PartDef) => boolean) => PARTS.filter(f).length;
 const KINDS: Record<string, string> = { horn: 'Horns', pattern: 'Paint patterns', decal: 'Stickers', bobble: 'Dashboard figures', lawn: 'Lawn ornaments', light: 'Lights', plate: 'Number plates', glow: 'Underglow' };
@@ -22,11 +22,11 @@ Made from the game's data by \`node tools/run.mjs tools/partsdoc.ts\`. Do not ed
 
 ${PARTS.length} parts in ${FAMILIES.length} families, ${COSMETICS.length} cosmetics, ${MATS.length} materials. Unlocking a part once gives you as many as you like.
 
-**How you get parts:** ${count(p => p.src === 'start')} are yours from the start, ${count(p => p.src === 'shop')} are sold in the shop, ${count(p => p.src === 'crate')} come from crates and ${count(p => p.src === 'mission')} are won on jobs. A crate always holds something you do not own yet.
+**How you get parts:** ${count(p => p.src === 'start')} are yours from the start, ${count(p => p.src === 'shop')} are sold in the shop, ${count(p => p.src === 'crate')} float at hiding places round town and ${count(p => p.src === 'mission')} are won on jobs. Drive into one and it is yours.
 
-**Stage** is how far the story must be before a part turns up. It rises with main jobs won, and a little with crates handed in:
+**Stage** is how far the story must be before a part turns up. It rises with main jobs won, and a little with hiding places found:
 
-${table(['Stage', 'Main jobs won, without crates', 'Parts'], [0, 1, 5, 10, 17, 24].map((n, s) => [String(s), n ? String(n) : 'at the start', String(count(p => p.stage === s))]))}
+${table(['Stage', 'Main jobs won, without finds', 'Parts'], [0, 1, 5, 10, 17, 24].map((n, s) => [String(s), n ? String(n) : 'at the start', String(count(p => p.stage === s))]))}
 The shop can order a part one stage early for 20% more.
 `;
 for (const f of FAMILIES) {

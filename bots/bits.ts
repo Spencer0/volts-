@@ -6,7 +6,7 @@ import { Town } from '../src/sim/town';
 import { Bits } from '../src/sim/bits';
 import { BLUE } from '../src/sim/blueprints';
 import { loc } from '../src/world/layout_town';
-const ph = await world(), town = new Town(ph), L = ph.L as any, sim = new Bits(L, ph, town); const only = process.argv[2]?.split(',').filter(Boolean), cars = (process.argv[3] ?? 'racer').split(','); let won = 0, all = 0; const bad: string[] = [], tot: Record<string, [number, number]> = {};
+const ph = await world(), town = new Town(ph), L = ph.L as any, sim = new Bits(L, ph, town); sim.auto = true; const only = process.argv[2]?.split(',').filter(Boolean), cars = (process.argv[3] ?? 'racer').split(','); let won = 0, all = 0; const bad: string[] = [], tot: Record<string, [number, number]> = {};
 for (const b of L.bits) {
   if (only && !only.includes(b.id)) continue; all++; const T = tot[b.k] ??= [0, 0]; T[1]++; let res = '', start = false, note = '', time = 0; const base = [ph.vehicles.length, town.peds.length];
   for (const car of cars) for (const tryN of [0, 1, 2]) { if (res === 'win') break; town.clear(); ph.resetProps(); sim.run = null; (sim as any).cool.clear(); (sim as any).armed = null; sim.near = null;
