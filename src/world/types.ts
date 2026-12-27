@@ -1,8 +1,9 @@
 /** World contract: layout.ts produces a Layout (pure data, runs in Node). The simulation turns it into colliders; view.ts draws it. */
+import type { SnowLand } from './snow';
 export const HALF = 1200;
 /** Surfaces. Physics grip and tyre sound depend on these. */
-export enum Surf { Asphalt = 0, Concrete = 1, Grass = 2, Mud = 3, Sand = 4, Ice = 5, Wax = 6, Gravel = 7, Steel = 8 }
-export type District = 'estates' | 'strip' | 'toomuch' | 'lake' | 'knot' | 'heap' | 'layover' | 'downtown';
+export enum Surf { Asphalt = 0, Concrete = 1, Grass = 2, Mud = 3, Sand = 4, Ice = 5, Wax = 6, Gravel = 7, Steel = 8, Snow = 9 }
+export type District = 'estates' | 'strip' | 'toomuch' | 'lake' | 'knot' | 'heap' | 'layover' | 'downtown' | 'snow';
 /** Static oriented box, centre + half extents. q = [x,y,z,w] optional, or yaw only. */
 export interface ColBox { /** dense places only: which lot it belongs to, so it can sleep until somebody is near */ lot?: number; x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw?: number; q?: [number, number, number, number]; surf?: Surf }
 /** Static triangle mesh for ramps, decks, bowls. */
@@ -30,6 +31,7 @@ export interface Spikes { x0: number; x1: number; z0: number; z1: number; y: num
 /** how far the workshop spikes hang above its floor, and how far they reach from its middle */
 export const SPIKE_TIP = 7.2, SPIKE_HX = 28, SPIKE_HZ = 16;
 export interface Layout {
+  /** the other place, through the portal: see snow.ts */ snow?: SnowLand;
   spikes?: Spikes[];
   /** square height grid covering -HALF..HALF, (n x n) samples, row-major by z then x. Must equal the visible terrain exactly (bilinear cells split along the same diagonal as the Rapier heightfield is not guaranteed, so keep roads gently sloped). */
   n: number; heights: Float32Array;

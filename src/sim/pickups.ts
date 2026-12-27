@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import type { Roads } from './driver';
 import type { Vehicle } from './vehicle';
+import { SNOW_SITES, SX, snowH, inSnow } from '../world/snow';
 
 // Snap to street level so a pickup on a bridge stays above the water.
 const sites: [string, number, number][] = [
@@ -22,14 +23,17 @@ export function partSites(roads: Roads) {
   return [...sites.map(([id, x, z]) => {
     const p = roads.nearest(x, z, undefined, k => k === 'street' || k === 'avenue');
     return { id, pos: new Vector3(p.x, p.y, p.z) };
-  }), ...roofs.map(([id, x, z]) => ({ id, pos: new Vector3(x, roofTop(roads, x, z), z) }))];
+  }), ...roofs.map(([id, x, z]) => ({ id, pos: new Vector3(x, roofTop(roads, x, z), z) })),
+  // Four on the mountain, all within reach of something with ordinary tyres.
+  ...SNOW_SITES.map(([id, u, z]) => ({ id, pos: new Vector3(SX + u, snowH(roads.L.snow!, SX + u, z), z) }))];
 }
 
 export function pickupProgress(owned: string[]) {
-  const all = [...sites, ...roofs];
+  const all: (readonly [string, ...unknown[]])[] = [...sites, ...roofs, ...SNOW_SITES];
   return all.filter(([id]) => owned.includes(id)).length + ' out of ' + all.length;
 }
 
+export const snowPart = (pos: Vector3) => inSnow(pos.x);
 const center = new Vector3();
 export function touchesPickup(v: Vehicle, pos: Vector3) {
   if (v.dead || v.wrecked || v.pos.distanceToSquared(pos) > (v.radius + 4) ** 2) return false;

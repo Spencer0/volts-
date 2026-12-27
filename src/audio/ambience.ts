@@ -12,6 +12,7 @@ const D: Record<string, Amb> = {
   knot: { beds: { a_highway: [1, .85], a_wind: [.3, .35] }, ev: [['_pass', 4, 'any', 1.1], ['_farhorn', 7, 'any', 1.1], ['siren', 60, 'any', .05], ['bell', 75, 'any', .06]] },
   heap: { beds: { a_wind: [.8, .9], a_traffic: [.12, .08] }, ev: [['_clank', 8, 'any', 1.1], ['seagull', 8, 'day', .32], ['_mower_far', 50, 'day', .5], ['crash_metal', 46, 'any', .06, .7]] },
   layover: { beds: { a_wind: [.9, .8], a_leaves: [.2, .15], a_crickets: [0, .3] }, ev: [['_plane', 32, 'any', 1.2], ['_tannoy', 40, 'any', .6], ['_bird', 11, 'day', .6], ['_clank', 30, 'any', .4]] },
+  snow: { beds: { a_wind: [.95, 1], a_leaves: [.1, .05] }, ev: [['bell', 26, 'any', .1, 1.3], ['_bird', 34, 'day', .3], ['_owl', 40, 'night', .5], ['_clank', 44, 'any', .3], ['whistle', 70, 'day', .04]] },
   downtown: { beds: { a_traffic: [.75, .5], a_wind: [.35, .4] }, ev: [['_farhorn', 10, 'any', 1], ['bell', 45, 'any', .2], ['_pass', 9, 'any', .7], ['siren', 80, 'any', .05], ['whistle', 37, 'day', .08]] },
 };
 const BEDS = ['a_wind', 'a_leaves', 'a_traffic', 'a_highway', 'a_crickets', 'a_lap', 'a_store', 'a_neon', 'a_room', 'a_rain', 'a_roof', 'a_under'];
