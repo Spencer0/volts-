@@ -10,6 +10,7 @@ export interface Save {
   st: { time: number; dist: number; crashes: number; lost: number; built: number; air: number; big: number; wrecks: number; recover: number; earned: number; fastest: number; highest: number; deepest: number; tests: number; jumps: number; props: number };
   set: Settings;
 }
+/** the game's first name: changing it would lose everybody's saves */
 const KEY = 'roadunworthy.save.', VER = 1;
 export const fresh = (): Save => ({ skins:[], wearing:{}, v: VER, when: Date.now(), volts: 60, owned: startParts(), mats: ['ply'], cos: ['horn0', 'plate_plain'], bays: [null, null, null, null, null], cur: 0, bps: [], attic: [], won: {}, best: {}, tries: {}, crates: [], ach: [], fresh: [], seen: {}, hour: 8.4, visit: 0, orders: [], flags: {}, found: [], bills: [], worst: null, maps: {}, ghosts: {}, letters: [], carried: [], runs: {}, st: { time: 0, dist: 0, crashes: 0, lost: 0, built: 0, air: 0, big: 0, wrecks: 0, recover: 0, earned: 0, fastest: 0, highest: 0, deepest: 0, tests: 0, jumps: 0, props: 0 }, set: { ...DEFSET } });
 const sum = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
@@ -22,8 +23,8 @@ export class Store {
   load() { let a: Save | null = null, b: Save | null = null; try { a = unpack(localStorage.getItem(KEY + '0')); b = unpack(localStorage.getItem(KEY + '1')); } catch { this.ok = false; } const g = a && b ? (a.when > b.when ? a : b) : a ?? b; if (g) { this.s = g; this.had = true; this.slot = g === a ? 1 : 0; } return this.s; }
   mark() { this.dirty = true; } tick(dt: number) { this.t += dt; if (this.dirty && this.t > 2) this.flush(); }
   flush() { this.t = 0; this.dirty = false; this.s.when = Date.now(); try { localStorage.setItem(KEY + this.slot, pack(this.s)); this.slot ^= 1; this.ok = true; } catch { if (this.ok) { this.ok = false; this.onFail?.(); } } }
-  export() { const j = pack(this.s); const b = new TextEncoder().encode(j); let r = ''; for (let i = 0; i < b.length; i += 6000) r += String.fromCharCode(...b.subarray(i, i + 6000)); return 'ROADUNWORTHY-' + btoa(r); }
-  import(t: string) { try { const m = t.replace(/\s+/g, '').match(/ROADUNWORTHY-([A-Za-z0-9+/=]+)/); if (!m) return false; const r = atob(m[1]); const s = unpack(new TextDecoder().decode(Uint8Array.from(r, c => c.charCodeAt(0)))); if (!s) return false; this.s = s; this.flush(); this.flush(); return true; } catch { return false; } }
+  export() { const j = pack(this.s); const b = new TextEncoder().encode(j); let r = ''; for (let i = 0; i < b.length; i += 6000) r += String.fromCharCode(...b.subarray(i, i + 6000)); return '12VOLT-' + btoa(r); }
+  import(t: string) { try { const m = t.replace(/\s+/g, '').match(/(?:12VOLT|ROADUNWORTHY)-([A-Za-z0-9+/=]+)/); if (!m) return false; const r = atob(m[1]); const s = unpack(new TextDecoder().decode(Uint8Array.from(r, c => c.charCodeAt(0)))); if (!s) return false; this.s = s; this.flush(); this.flush(); return true; } catch { return false; } }
   wipe() { const keep = this.s.set, maps = this.s.maps, bps = [...this.s.bps, ...this.s.bays.filter(Boolean) as Design[]]; this.s = fresh(); this.s.set = keep; this.s.maps = maps; this.s.attic = bps.slice(-60).map(d => ({ d, t: Date.now(), why: 'from your last life' })); this.flush(); this.flush(); }
   /** keep an old version of a vehicle */
   toAttic(d: Design | null | undefined, why: string) { if (!d || d.parts.length < 3) return; const k = encode(d); if (this.s.attic.length && encode(this.s.attic[this.s.attic.length - 1].d) === k) return; this.s.attic.push({ d: clone(d), t: Date.now(), why }); if (this.s.attic.length > 60) this.s.attic.shift(); this.mark(); }
