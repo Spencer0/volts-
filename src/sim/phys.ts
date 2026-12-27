@@ -2,6 +2,7 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { Vector3 } from 'three';
 import { Layout, Surf, HALF, PropType } from '../world/types';
+import { SN, SHALF, SX } from '../world/snow';
 import { Rng, clamp } from '../core/math';
 import { GRAV } from './design';
 import type { Vehicle, PartRt } from './vehicle';
@@ -19,7 +20,7 @@ export interface Hit { t: number; nx: number; ny: number; nz: number; info: Info
 const GROUND: Info = { surf: Surf.Grass };
 const NOP = () => { /* it is gone */ }; const BURIED: Record<string, any> = { setTranslation: NOP, setRotation: NOP, setLinvel: NOP, setAngvel: NOP, applyImpulse: NOP, applyImpulseAtPoint: NOP, applyTorqueImpulse: NOP, addForce: NOP, setBodyType: NOP, setLinearDamping: NOP, setAngularDamping: NOP, setGravityScale: NOP, setEnabled: NOP, wakeUp: NOP, sleep: NOP, mass: () => 1, isSleeping: () => true, isEnabled: () => false, isValid: () => false };
 export class Phys {
-  w: RAPIER.World; eq = new RAPIER.EventQueue(true); info = new Map<number, Info>(); things: Thing[] = []; zones: Zone[] = []; ev: Ev[] = []; time = 0; tick = 0; wind = new Vector3(3, 0, 1.5); rain = 0; rng = new Rng(7); vehicles: Vehicle[] = []; ground!: RAPIER.Collider;
+  w: RAPIER.World; eq = new RAPIER.EventQueue(true); info = new Map<number, Info>(); things: Thing[] = []; zones: Zone[] = []; ev: Ev[] = []; time = 0; tick = 0; wind = new Vector3(3, 0, 1.5); rain = 0; rng = new Rng(7); vehicles: Vehicle[] = []; ground!: RAPIER.Collider; snowGround: RAPIER.Collider | null = null;
   foci: { x: number; z: number; r?: number }[] = []; propLive = new Map<number, Thing>(); propGone = new Set<number>(); propPos: Float32Array; private grid = new Map<number, number[]>(); private slots = 0; onPropMove: ((i: number, t: Thing | null) => void) | null = null; dmgScale = 1; L_day = () => 1; onHit: ((a: Info, b: Info, J: number) => void) | null = null;
   private ray0 = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }); private hit: Hit = { t: 0, nx: 0, ny: 1, nz: 0, info: GROUND, col: null as any, body: null };
   constructor(public L: Layout, public fn: WorldFns) {
@@ -27,6 +28,7 @@ export class Phys {
     const n = L.n, H = new Float32Array(n * n); for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) H[x * n + z] = L.heights[z * n + x];
     this.ground = w.createCollider(RAPIER.ColliderDesc.heightfield(n - 1, n - 1, H, { x: HALF * 2, y: 1, z: HALF * 2 }, RAPIER.HeightFieldFlags.FIX_INTERNAL_EDGES).setFriction(.7).setCollisionGroups(groups(CG.WORLD, 0xffff))); this.info.set(this.ground.handle, GROUND);
     const G = groups(CG.WORLD, 0xffff);
+    if (L.snow) { const m = SN, K = new Float32Array(m * m); for (let z = 0; z < m; z++) for (let x = 0; x < m; x++) K[x * m + z] = L.snow.heights[z * m + x]; this.snowGround = w.createCollider(RAPIER.ColliderDesc.heightfield(m - 1, m - 1, K, { x: SHALF * 2, y: 1, z: SHALF * 2 }, RAPIER.HeightFieldFlags.FIX_INTERNAL_EDGES).setTranslation(SX, 0, 0).setFriction(.5).setCollisionGroups(G)); this.info.set(this.snowGround.handle, GROUND); }
     const box = (b: Layout['boxes'][0]) => { const d = RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setFriction(.5).setCollisionGroups(G); if (b.q) d.setRotation({ x: b.q[0], y: b.q[1], z: b.q[2], w: b.q[3] }); else if (b.yaw) d.setRotation({ x: 0, y: Math.sin(b.yaw / 2), z: 0, w: Math.cos(b.yaw / 2) }); const c = w.createCollider(d); this.info.set(c.handle, { surf: b.surf ?? Surf.Concrete, steel: b.surf === Surf.Steel }); return c; };
     const cyl = (c: Layout['cyls'][0]) => { const q = w.createCollider(RAPIER.ColliderDesc.cylinder(c.hy, c.r).setTranslation(c.x, c.y, c.z).setFriction(.5).setCollisionGroups(G)); this.info.set(q.handle, { surf: c.surf ?? Surf.Concrete, steel: c.surf === Surf.Steel }); return q; };
     const mesh = (m: Layout['meshes'][0]) => { const q = w.createCollider(RAPIER.ColliderDesc.trimesh(m.v, m.i, RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(.6).setCollisionGroups(G)); this.info.set(q.handle, { surf: m.surf, steel: m.surf === Surf.Steel }); return q; };

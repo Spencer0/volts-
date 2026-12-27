@@ -43,4 +43,11 @@ export const ITEMS: Record<string, ItemDef> = {
   kicker: I('Take-off ramp', 3.2, .3, 5, 1500, 'Wide plywood stunt ramp slab with a checkerboard lip, lightbulbs up both edges and a hand-painted sign on the underside: REGRET BEGINS HERE. The slab is thin; the artist may add trestle legs below it.', { fric: .9, sound: 'wood' }),
   evidence: I('Drawer of evidence', .38, .32, .5, 20, 'One olive-green filing drawer pulled out of its cabinet, brass handle and label holder reading CRIMES (A TO C), stuffed with lilac folders, a tape measure and one olive on a stick.', { fric: 1.1, sound: 'metal' }),
   newspaper: I('Stack of Standstills', .4, .3, .3, 12, 'String-tied bundle of The Daily Standstill. Visible headline: TRAFFIC.', { fric: .8, sound: 'soft' }),
+  snowman: I('Snowman', .62, 1.05, .62, 30, 'Three stacked snowballs, coal buttons, twig arms, a carrot and a small hard hat. Holds a sign: NO.', { round: 'cyl', fric: 2.4, bounce: .02, sound: 'soft' }),
+  gritstone: I('Curling stone', .8, .42, .8, 110, 'Curling stone the size of a coffee table: speckled granite with a bright red cap and a bent handle.', { round: 'cyl', fric: .02, bounce: .25, sound: 'stone' }),
+  snowboulder: I('Avalanche, single', 1.5, 1.5, 1.5, 190, 'A snowball taller than a door, lumpy, with one ski and a woolly hat stuck in it.', { round: 'ball', fric: .8, bounce: .12, sound: 'soft' }),
+  cocoa: I('Vat of cocoa', .36, .42, .36, 26, 'Tartan flask as big as a bucket, steam at the lid, three marshmallows the size of fists.', { round: 'cyl', fragile: .22, fric: .95, bounce: .01, sound: 'metal' }),
+  penguin: I('Penguin', .28, .44, .28, 9, 'Round penguin with an orange beak, a lanyard and an expression of having booked.', { fric: .15, float: 1.5, sound: 'soft' }),
+  snowkicker: I('Lip', 5, .5, 5, 900, 'A packed snow ramp with blue edges and a scuffed lip. A small plaque: EDDIE WAS HERE. THEN HE WAS THERE.', { fric: .3, sound: 'soft' }),
+  cocoastand: I('Cocoa stand', 1.1, 1.1, .8, 260, 'Little timber kiosk with a snowy roof, a striped awning and one enormous mug on top.', { fric: .9, sound: 'wood' }),
 };

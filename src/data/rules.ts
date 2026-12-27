@@ -8,7 +8,9 @@ export const SILENT = ['escoot', 'hush', 'pedals', 'windup'];
 const isLoud = (id: string) => !SILENT.includes(id) && !!(PART[id].engine || PART[id].jet || id === 'leafblower' || id === 'rocket' || id === 'nitro');
 /** what a sofa recognises as family */
 export const SOFT = ['bench', 'recliner', 'mattress', 'padded', 'squish', 'spring'];
-export const RULES = {
+/** corners that will hold on snow */
+export const snowGear = (d: Design) => d.parts.reduce((n, p) => { const D = PART[p.id]; return n + ((D.wheel?.by?.snow ?? 0) >= 1.5 ? D.wheel!.kind === 'track' ? 2 : 1 : D.water?.kind === 'ski' ? 1 : 0); }, 0);
+export const RULES: Record<'noWheels' | 'silent' | 'soft' | 'school' | 'mourners' | 'short' | 'narrow' | 'wide' | 'tall' | 'tonne' | 'snow' | 'ice' | 'lobber' | 'warm' | 'gravity' | 'rescue', Rule> = {
   noWheels: { text: 'No wheels. It is a regatta. Paddles are fine.', check: (d: Design) => { const n = d.parts.filter(p => PART[p.id].wheel && p.id !== 'paddle').length; return n ? `${n === 1 ? 'There is a wheel' : `There are ${n} wheels`} on that. The committee has asked for boats, or anything else that is not a car.` : null; } },
   silent: { text: 'Silent running: electric, pedals, clockwork or sails. No petrol, no jets.', check: (d: Design) => { const b = d.parts.find(p => isLoud(p.id)); return b ? `The quartet would hear the ${PART[b.id].name}. Swap it for something electric, or pedal.` : null; } },
   soft: { text: 'Bring something upholstered. They only follow family.', check: (d: Design) => has(d, SOFT) ? null : 'Sofas do not follow furniture they do not recognise. Bolt on a bench, a recliner, a padded box or some Mattress Suspension.' },
@@ -19,4 +21,10 @@ export const RULES = {
   wide: { text: `At least ${M(7)} metres wide. Narrower circles look like a man with a plank.`, check: (_d: Design, s: Stats) => s.size[0] < 7 ? `Only ${M(s.size[0])} metres wide. They would know. Stick something out of each side until it is ${M(7)}.` : null },
   tall: { text: `Geese respect height: at least ${M(4)} metres tall.`, check: (_d: Design, s: Stats) => s.size[1] < 4 ? `${M(s.size[1])} metres tall. A goose would laugh. Anything on a pole counts, up to ${M(4)}.` : null },
   tonne: { text: 'Between 950 and 1,050 kilograms before the bags.', check: (_d: Design, s: Stats) => s.mass < 950 ? `${Math.round(s.mass)} kilograms is a snack. Add ${Math.round(950 - s.mass)} or more.` : s.mass > 1050 ? `${Math.round(s.mass)} kilograms. Take off ${Math.round(s.mass - 1050)} or the scales will sulk.` : null },
-} satisfies Record<string, Rule>;
+  snow: { text: 'Snow gear at four corners: winter tyres, crampons, runners or skis. A track counts as two.', check: (d: Design) => { const n = snowGear(d); return n >= 4 ? null : `${n ? `Only ${n} corner${n === 1 ? '' : 's'} of that would grip snow` : 'Nothing on that has ever met snow'}. Fit winter tyres, crampons, tracks or runners until there are four.`; } },
+  ice: { text: 'Ice-Pick Wheels at four corners. It is a waterfall, and it is cross.', check: (d: Design) => { const n = d.parts.filter(p => (PART[p.id].wheel?.by?.ice ?? 0) >= 4).length; return n >= 4 ? null : `${n ? `${n} Ice-Pick Wheel${n === 1 ? '' : 's'}` : 'No Ice-Pick Wheels'}. You need four. Straight Up has a prize you may have missed.`; } },
+  lobber: { text: 'Snow gear at four corners, and something to throw: a Snowball Lobber, a Piste Cannon or an Icicle Ballista.', check: (d: Design, s: Stats) => RULES.snow.check(d, s) ?? (has(d, ['snowball', 'snowgun', 'icicle']) ? null : 'You cannot win a snowball fight with sarcasm. Bolt on a Snowball Lobber.') },
+  warm: { text: 'Snow gear at four corners and a Patio Heater. They freeze things.', check: (d: Design, s: Stats) => RULES.snow.check(d, s) ?? (has(d, ['heater']) ? null : 'No Patio Heater. The first thing they freeze is the engine, and the second is you.') },
+  gravity: { text: 'No engines, no jets, no pedals. Four runners, skis or snow wheels, and a hill.', check: (d: Design, s: Stats) => { const e = d.parts.find(p => PART[p.id].engine || PART[p.id].jet || p.id === 'nitro' || PART[p.id].prop); return e ? `The ${PART[e.id].name} is cheating. Gravity works alone.` : RULES.snow.check(d, s); } },
+  rescue: { text: 'Snow gear at four corners and three spare seats.', check: (d: Design, s: Stats) => RULES.snow.check(d, s) ?? (passengerRoom(d) >= 3 ? null : `Room for ${passengerRoom(d)}. There are three of them at least, and they have been up there since Tuesday. A Back-Seat Bench holds two.`) },
+};
