@@ -17,7 +17,7 @@ import { TAPES, LICENCES, SLOTS } from '../src/audio/tape';
 import { readFileSync, existsSync } from 'fs';
 import { world, yard, focus, wrong, DT } from './lib';
 const T0 = performance.now(); let bad = 0, n = 0; const ck = (name: string, ok: boolean, why = '') => { n++; if (!ok) { bad++; console.log('FAIL ' + name + (why ? ': ' + why : '')); } }; const mark = (s: string) => console.log(`     ${s} (${((performance.now() - T0) / 1000).toFixed(1)} s)`);
-ck('Ask Around is the default odd job marker', style('oddjobs') === 'speech');
+ck('Payday is the default odd job marker', style('oddjobs') === 'payday');
 const jobShapes = new Set<string>();
 for (const option of kindOf('oddjobs').opts) {
   const model = new GB();

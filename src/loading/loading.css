@@ -1,0 +1,93 @@
+/* Load screens. Sizes are in container units, so the Style Lab preview is the real thing, only smaller. */
+#boot{position:fixed;inset:0;z-index:99;transition:opacity .5s}
+.loader{container-type:size;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 16px Nunito,system-ui,sans-serif}
+.loader *{box-sizing:border-box}
+.loader svg text{font-family:'Lilita One',Impact,sans-serif}
+.loader .art{display:block;overflow:visible;flex:0 1 auto;min-height:0}
+.loader .lmsg{margin:0;text-align:center;text-wrap:balance;max-width:min(90cqw,760px);font-size:clamp(15px,3.4cqmin,27px);line-height:1.25;position:relative}
+.loader.failed .lmsg{font:800 clamp(15px,2.6cqmin,20px)/1.4 Nunito,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:normal;user-select:text}
+
+/* Jump start */
+.ld-battery{background:radial-gradient(circle at 50% 45%,#ffe27a,#ffc928 62%);color:#231a2b;gap:3cqh}
+.ld-battery .art{width:min(78cqw,98cqh);max-height:72cqh;margin-top:9cqh}
+.ld-battery .lmsg{font-family:'Lilita One',Impact,sans-serif;font-size:clamp(18px,4.6cqmin,38px)}
+.ld-battery .juice{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%;transition:transform .28s cubic-bezier(.2,1.5,.5,1)}
+.ld-battery .cell.on .juice{transform:none}
+.ld-battery .zap{fill:#fff;stroke:#231a2b;stroke-width:9;stroke-linejoin:round;opacity:0}
+.ld-battery .jolt .zap{animation:ldzap .5s steps(1)}
+.ld-battery .jolt .body{animation:ldjolt .32s;transform-origin:450px 590px}
+@keyframes ldzap{0%,40%,70%{opacity:1}25%,55%,85%{opacity:0}}
+@keyframes ldjolt{20%{transform:translateY(-13px) rotate(-1.3deg)}50%{transform:translateY(0) rotate(1deg)}75%{transform:translateY(-4px)}}
+
+/* Dashboard */
+.ld-dash{background:radial-gradient(ellipse at 50% 40%,#1b2a33,#080c11 75%);color:#d9f6ee;gap:3cqh}
+.ld-dash .art{width:min(88cqw,72cqh);max-height:66cqh}
+.ld-dash .needle{transform:rotate(-120deg);transform-origin:500px 430px;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.ld-dash .arc{transition:stroke-dashoffset .5s}
+.ld-dash .glow{filter:drop-shadow(0 0 14px #46e6c0aa)}
+.ld-dash .side{display:flex;flex-direction:column;align-items:center;gap:2.4cqh}
+.ld-dash .lamps{display:grid;grid-template-columns:repeat(4,auto);gap:8px;justify-content:center}
+.ld-dash .lamp{font:900 clamp(10px,2cqmin,15px)/1 Nunito,sans-serif;letter-spacing:.06em;padding:.6em .7em;border-radius:7px;text-align:center;background:#ff4a35;color:#2a0500;box-shadow:0 0 16px #ff4a3580;transition:background .2s,box-shadow .2s,color .2s}
+.ld-dash .lamp.amber{background:#ffb02e;color:#2b1700;box-shadow:0 0 16px #ffb02e80}
+.ld-dash .lamp.on{background:#131c22;color:#3d5059;box-shadow:none}
+.ld-dash .lmsg{font-family:ui-monospace,Consolas,Menlo,monospace;font-weight:700;color:#ffc35c;background:#1d1405;border:2px solid #4a3a1c;border-radius:9px;padding:.5em 1em;min-width:min(80cqw,20em);font-size:clamp(14px,2.7cqmin,21px)}
+@container (min-aspect-ratio:3/2){.ld-dash .art{max-height:70cqh}}
+
+/* Fuse box */
+.ld-fuse{background:#c8d3cf radial-gradient(circle at 50% 30%,#e3ebe7,#a9b9b3 85%)}
+.ld-fuse .tray{width:min(94cqw,132cqh,1050px);background:#24282b;border-radius:3.4cqmin;padding:3.4cqmin;border-bottom:1.6cqmin solid #121416;box-shadow:0 3cqmin 6cqmin #2a3b3560;display:flex;flex-direction:column;align-items:center;gap:2.8cqmin}
+.ld-fuse h1{margin:0;width:100%;background:#1b1e20;border-radius:2cqmin;text-align:center;font:400 min(17cqmin,150px)/1 'Lilita One',Impact,sans-serif;color:#fff;padding:.1em 0 .14em;box-shadow:inset 0 3px 0 #0008}
+.ld-fuse h1 span{letter-spacing:.02em}
+.ld-fuse .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:1.6cqmin;width:100%}
+.ld-fuse .slot{display:flex;flex-direction:column;gap:.9cqmin;align-items:center;min-width:0}
+.ld-fuse small{font:800 clamp(10px,2.1cqmin,16px)/1.1 Nunito,sans-serif;color:#8d989c;transition:color .2s}
+.ld-fuse .slot.on small{color:#fff}
+.ld-fuse .well{width:100%;height:14cqmin;background:#0f1112;border-radius:1.4cqmin;padding:1cqmin;box-shadow:inset 0 .6cqmin 0 #000}
+.ld-fuse .fuse{display:grid;place-items:center;height:100%;border-radius:1cqmin 1cqmin .4cqmin .4cqmin;background:linear-gradient(#fff5,#fff0 34%),var(--c);box-shadow:0 .7cqmin 0 #0006,0 0 3cqmin color-mix(in srgb,var(--c) 60%,transparent);opacity:0;transform:translateY(-7cqmin) rotate(-7deg);transition:transform .24s cubic-bezier(.3,1.7,.5,1),opacity .1s}
+.ld-fuse .slot.on .fuse{opacity:1;transform:none}
+.ld-fuse .fuse b{font:400 min(7.4cqmin,58px)/1 'Lilita One',Impact,sans-serif;color:#1a1d1f}
+.ld-fuse .lmsg{background:#d92e2a;color:#fff;font-family:Nunito,sans-serif;font-weight:900;letter-spacing:.14em;text-transform:uppercase;padding:.35em .9em;border-radius:3px;box-shadow:inset 0 2px 0 #ff7a6d,inset 0 -2px 0 #9c1512;font-size:clamp(12px,2.7cqmin,22px)}
+@container (max-aspect-ratio:1/1){.ld-fuse .slots{grid-template-columns:repeat(4,1fr);gap:2.4cqmin}.ld-fuse .well{height:19cqmin}.ld-fuse .tray{padding:4.4cqmin;gap:4cqmin}.ld-fuse h1{font-size:22cqmin}.ld-fuse small{font-size:clamp(10px,3cqmin,16px)}.ld-fuse .fuse b{font-size:9cqmin}}
+
+/* Neon sign */
+.ld-neon{background:linear-gradient(#251a55,#6a2f7d 45%,#e0597a 74%,#ffab6b 92%);gap:2.4cqh}
+.ld-neon .hills{position:absolute;inset:auto 0 0;height:24cqh;background:#170f2b;clip-path:polygon(0 55%,9% 38%,20% 50%,34% 20%,47% 48%,60% 34%,74% 56%,87% 28%,100% 46%,100% 100%,0 100%)}
+.ld-neon .art{width:min(86cqw,76cqh);max-height:75cqh}
+.ld-neon .tube .off{fill:none;stroke:#4a3b6d;stroke-width:9}
+.ld-neon g[transform] .off,.ld-neon g[transform] .lit{stroke-width:5}
+.ld-neon .tube .lit{fill:none;stroke:color-mix(in srgb,var(--c) 45%,white);stroke-width:8;stroke-linejoin:round;opacity:0}
+.ld-neon .tube .halo{stroke:var(--c);stroke-width:18;filter:blur(9px)}
+.ld-neon g[transform] .halo{stroke-width:11;filter:blur(5px)}
+.ld-neon .tube.on .lit{opacity:1;animation:ldflick .6s steps(1)}
+.ld-neon .tube.on .halo{opacity:.85}
+.ld-neon .bulb{fill:#8f1f3b}
+.ld-neon .bulb.on{fill:#fff3b8;filter:drop-shadow(0 0 5px #ffd84a)}
+.ld-neon .lmsg{font-family:'Lilita One',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#1d1338;background:#fff6df;border:4px solid #170f2b;border-radius:8px;padding:.4em 1em .45em;box-shadow:0 0 34px #ffe9b099;min-width:min(76cqw,18em)}
+@keyframes ldflick{0%,22%,50%{opacity:1}12%,34%,44%{opacity:.1}}
+
+/* Road atlas */
+.ld-atlas{background:#b9e09b}
+.ld-atlas .art{width:min(94cqw,120cqh);max-height:calc(93cqh - 88px);margin-bottom:calc(4cqh + 72px)}
+.ld-atlas .place{font-family:Nunito,sans-serif!important;font-weight:900;font-style:italic;paint-order:stroke;stroke:#ffffffb0;stroke-width:6px;stroke-linejoin:round}
+.ld-atlas .legend{position:absolute;bottom:4cqh;background:#fffdf0;color:#25402a;border:4px solid #25402a;border-radius:10px;padding:.55em 1.3em .7em;text-align:center;max-width:92cqw;min-width:min(76cqw,340px)}
+.ld-atlas .legend b{font:900 clamp(11px,2cqmin,14px)/1 Nunito,sans-serif;color:#c42c23}
+.ld-atlas .lmsg{font-family:'Lilita One',Impact,sans-serif;margin-top:.15em}
+
+@media(prefers-reduced-motion:reduce){.loader *{animation:none!important;transition:none!important}}
+
+/* Style Lab */
+#ui .labstage:has(.ldstage){position:static;transform:none}
+.ldstage{position:fixed;inset:0 0 0 calc(min(360px,44vw) + 28px);pointer-events:auto;background:#1b1422}
+.ldstage.whole{inset:0;z-index:5}
+.ldstage>.loader{position:absolute;inset:0}
+.ldstage .labplay{position:absolute;right:12px;top:12px;margin:0;z-index:2}
+#ui .ldmobile{position:absolute;inset:0;display:flex;flex-direction:column;background:#1b1422;pointer-events:auto;color:#fff4d9}
+.ldmobile header{display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px 8px}
+.ldmobile header h2{flex:1;margin:0;font:400 22px/1 'Lilita One',sans-serif;text-align:center}
+.ldmobile a{color:inherit;font-weight:900;padding:12px 0}
+.ldmobile .show{position:relative;flex:1;min-height:0}
+.ldmobile .show>.loader{position:absolute;inset:0}
+#ui .ldmobile button{font:900 14px/1.1 Nunito,sans-serif;min-height:44px;border:2px solid #fff4d9;border-radius:11px;background:none;color:inherit;padding:6px 10px;cursor:pointer}
+#ui .ldmobile button[aria-pressed=true]{background:#fff4d9;color:#1b1422}
+.ldmobile nav{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+.ldmobile nav button{flex:1 1 30%}

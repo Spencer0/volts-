@@ -3,6 +3,12 @@
 export interface StyleOpt { id: string; name: string; /** one plain line: what is different about it */ note: string; /** who made it, when it was not made for this game */ credit?: string }
 export interface StyleKind { id: string; name: string; /** what to look at while choosing */ hint: string; /** the option new players get, when it is not the first */ def?: string; opts: StyleOpt[]; /** shown as a second row in another kind's tab */ with?: string; /** heading for this row of choices, when a tab has more than one */ row?: string }
 export const STYLES: StyleKind[] = [
+  { id: 'loading', name: 'Load screen', hint: 'What you see while the town is being put up. Shown here with a pretend load.', def: 'neon', opts: [
+    { id: 'battery', name: 'Jump Start', note: 'A big battery on jump leads. Six cells fill, with sparks.' },
+    { id: 'dash', name: 'Dashboard', note: 'A needle climbs to twelve while the warning lights go out.' },
+    { id: 'fuse', name: 'Fuse Box', note: 'Twelve coloured fuses, pushed in one at a time.' },
+    { id: 'neon', name: 'Motel Sign', note: 'A roadside sign at dusk that flickers on letter by letter.' },
+    { id: 'atlas', name: 'Road Atlas', note: 'The streets spell the name, and a little car drives them.' }] },
   { id: 'people', name: 'People', hint: 'The whole cast, the crowd and whoever is driving.', def: 'mini', opts: [
     { id: 'button', name: 'Button', note: 'Smooth round heads, two dot eyes, no nose.' },
     { id: 'mini', name: 'Minis', note: 'Square heads, short legs, tiny smiles.', credit: 'Models by Kenney (Mini Characters, CC0)' },
@@ -12,7 +18,7 @@ export const STYLES: StyleKind[] = [
     { id: 'felt', name: 'Puppets', note: 'Felt skin, ping-pong eyes, thin arms.' },
     { id: 'paper', name: 'Paper', note: 'Flat cut-outs with a white card edge.' },
     { id: 'clay', name: 'Clay', note: 'As first made: big glassy eyes, round noses.' }] },
-  { id: 'wheels', name: 'Wheels', hint: 'Every wheel on your vehicle.', def: 'wood', opts: [{ id: 'hotrod', name: 'Hot rod', note: 'White bands, chrome rings and shiny moon caps.' }, { id: 'maker', name: 'As made', note: 'As first made: each wheel looks like the thing it came from.' },
+  { id: 'wheels', name: 'Wheels', hint: 'Every wheel on your vehicle.', def: 'toy', opts: [{ id: 'hotrod', name: 'Hot rod', note: 'White bands, chrome rings and shiny moon caps.' }, { id: 'maker', name: 'As made', note: 'As first made: each wheel looks like the thing it came from.' },
     { id: 'toy', name: 'Toy box', note: 'Fat round tyres, bowl hubs and one big button in the middle.' }, { id: 'wire', name: 'Wire spoke', note: 'Thin tyres and laced wires you can see through.' }, { id: 'lug', name: 'Off-road', note: 'Deep tread, bolted rings and names moulded in the rubber.' }, { id: 'disc', name: 'Solid disc', note: 'One smooth cover with a painted swirl, no spokes.' }, { id: 'wood', name: 'Wagon', note: 'Painted wood spokes in an iron band. No rubber at all.' }] },
   { id: 'pickups', name: 'Pickups', hint: 'Choose how collectible parts look on the road. Try different parts on the right.', def: 'marquee', opts: [
     { id: 'bubble', name: 'Bubble gum', note: 'A pink soap bubble with a pearly rim and drifting bubbles.' },
@@ -27,7 +33,7 @@ export const STYLES: StyleKind[] = [
     { id: 'sign', name: 'Road Sign', note: 'A big green sign puts the objective first.' },
     { id: 'grid', name: 'Podium', note: 'Compare medal targets before you commit.' },
     { id: 'ticket', name: 'Prize Ticket', note: 'A tear-off stub shows what you can win.' }] },
-  { id: 'oddjobs', name: 'Odd Jobs', def: 'speech', hint: 'Compare the blue odd job with a gold story mission.', opts: [
+  { id: 'oddjobs', name: 'Odd Jobs', def: 'payday', hint: 'Compare the blue odd job with a gold story mission.', opts: [
     { id: 'clipboard', name: 'To-do List', note: 'A tilting clipboard with one task left to tick off.' },
     { id: 'toolbox', name: 'Fix It', note: 'A chunky toolbox with brass clasps and a white wrench.' },
     { id: 'hotline', name: 'Hotline', note: 'A ringing phone with bright mint sound waves.' },
@@ -47,14 +53,14 @@ export const STYLES: StyleKind[] = [
     { id: 'split', name: 'Split', note: 'Fuel and lights on one side, speed on the other.' },
     { id: 'car', name: 'On the car', note: 'Floating just behind the bumper.' },
     { id: 'visor', name: 'Visor', note: 'A slim strip along the top.' }] },
-  { id: 'effects', name: 'Effects', hint: 'Smoke, dust, sparks, fire, explosions, splashes, boost and confetti, going off in turn.', def: 'signal', opts: [
+  { id: 'effects', name: 'Effects', hint: 'Smoke, dust, sparks, fire, explosions, splashes, boost and confetti, going off in turn.', def: 'paper', opts: [
     { id: 'puffs', name: 'Puffs', note: 'As first made: soft round smoke.' },
     { id: 'comic', name: 'Comic book', note: 'Flat colour, thick ink outlines, speed lines, and the noise written out.' },
     { id: 'blocks', name: 'Blocks', note: 'Everything is a solid tumbling cube, lit by the sun.' },
     { id: 'film', name: 'Film', note: 'Drifting smoke, fireballs that darken, embers and heat.' },
     { id: 'signal', name: 'Signal', note: 'Clean glowing rings, streaks and triangles. No smoke to hide the road.' },
     { id: 'paper', name: 'Cut paper', note: 'Torn card shapes that flap and flutter, with a shadow under each.' }] },
-  { id: 'music', name: 'Music', hint: 'Each soundtrack has its own garage, day, night, job, boss and finale tune.', def: 'exotica', opts: [
+  { id: 'music', name: 'Music', hint: 'Each soundtrack has its own garage, day, night, job, boss and finale tune.', def: 'funk', opts: [
     { id: 'house', name: 'House band', note: 'As first made: played live by the game.' },
     { id: 'twang', name: 'Twang', note: 'Surf guitar and garage rock.', credit: 'Mr Smith, Kevin MacLeod, Lemon Knife. CC BY 4.0' },
     { id: 'funk', name: 'Funk', note: 'Wah guitar, fat bass, slow swagger.', credit: 'Mr Smith, Kevin MacLeod. CC BY 4.0' },
@@ -74,6 +80,8 @@ export const STYLES: StyleKind[] = [
     { id: 'plain', name: 'Clear print', note: 'A bit larger. No handwriting, no speckles, darker lettering.' }] },
 ];
 const pick: Record<string, string> = {}; const ears: Record<string, ((id: string) => void)[]> = {};
+/** kinds whose look is settled: the Style Lab folds them away in its archive. A kind not listed here is still up for choosing. */
+export const DECIDED = new Set(['people', 'wheels', 'pickups', 'briefs', 'oddjobs', 'effects', 'music', 'town', 'light', 'desk']);
 export const kindOf = (k: string) => STYLES.find(s => s.id === k)!;
 export const style = (k: string): string => pick[k] ?? kindOf(k).def ?? kindOf(k).opts[0].id;
 /** called after a choice changes; returns a function that stops listening */
@@ -82,6 +90,6 @@ export function setStyle(k: string, id: string) { const K = STYLES.find(s => s.i
 /** only what the player really chose: this is what gets saved, so that a better default still reaches everybody else */
 export const chosen = () => ({ ...pick });
 export const picks = () => Object.fromEntries(STYLES.map(s => [s.id, style(s.id)]));
-export const picksText = () => 'Roadunworthy style picks\n' + STYLES.map(s => `${s.name}: ${s.opts.find(o => o.id === style(s.id))!.name} (${s.id}=${style(s.id)})`).join('\n');
+export const picksText = () => '12 Volt style picks\n' + STYLES.map(s => `${s.name}: ${s.opts.find(o => o.id === style(s.id))!.name} (${s.id}=${style(s.id)})`).join('\n');
 /** reads text made by picksText, or any text holding kind=id pairs */
 export function readPicks(t: string) { let n = 0; for (const m of t.matchAll(/\b([a-z]+)=([a-z0-9_-]+)/g)) if (STYLES.some(s => s.id === m[1] && s.opts.some(o => o.id === m[2]))) { setStyle(m[1], m[2]); n++; } return n; }

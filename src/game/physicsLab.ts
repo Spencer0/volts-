@@ -30,7 +30,7 @@ export async function physicsLab(){
   const root=document.createElement('div');
   root.id='impactLab';
   root.innerHTML=`<style>${css}</style><main>
-    <header><div><small>ROADUNWORTHY / ARMOR</small><h1>Physics & Interaction Lab</h1></div><a href="#mobile">Style Lab</a></header>
+    <header><div><small>12 VOLT / ARMOR</small><h1>Physics & Interaction Lab</h1></div><a href="#mobile">Style Lab</a></header>
     <section><canvas></canvas><output aria-live="polite"></output><button class="slow">½ speed</button></section>
     <nav></nav><p></p>
     <label>Speed <input type="range" min="15" max="65" step="5" value="40"><b></b></label>
