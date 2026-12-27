@@ -28,7 +28,7 @@ export function fittingRoom(g?:Game) {
   const root=document.createElement('div');
   root.id='fitting';
   root.innerHTML=`<style>${css}</style><section>
-    <header><div><small>ROADUNWORTHY / ${g?'PIT FITS':'MOBILE STYLE LAB'}</small><h1>${g?'Changing room':'Pit Fits'}</h1></div>${g?'':'<button class="physics">Physics</button>'}<button class="exit">${g?'Cancel':'Game'}</button></header>
+    <header><div><small>ROADUNWORTHY / ${g?'PIT FITS':'MOBILE STYLE LAB'}</small><h1>${g?'Changing room':'Pit Fits'}</h1></div>${g?'':'<button class="briefLink">Briefings</button><button class="physics">Physics</button>'}<button class="exit">${g?'Cancel':'Game'}</button></header>
     <div class="studio"><canvas></canvas><button class="pose">Walk</button><button class="zoom">Detail</button><span>Drag to turn</span></div>
     <nav></nav><div class="caption" aria-live="polite"></div><div class="choices"></div>
     <footer><button class="reset">Reset</button><button class="action">${g?'Wear it':'Copy look'}</button></footer>
@@ -160,6 +160,7 @@ export function fittingRoom(g?:Game) {
       sets.className='drive';choices.append(sets);
     }
   }
+  if(!g)find('.briefLink').onclick=()=>{location.hash='briefs';};
   if(!g)find('.physics').onclick=()=>{location.hash='physics';};
   find('.exit').onclick=close;
   find('.reset').onclick=()=>{if(tab==='Odd Jobs'){odd=defaultJob;select(tab);return;}outfit={};demo=-1;select(g?'Hats':'Outfits');};

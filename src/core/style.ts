@@ -21,6 +21,12 @@ export const STYLES: StyleKind[] = [
     { id: 'atom', name: 'Atomic', note: 'Three tilted orbits with bright little satellites.' },
     { id: 'burst', name: 'Jackpot', note: 'A comic sunburst with a chunky ink outline and gold sparks.' },
     { id: 'mint', name: 'Mint ring', note: 'Original look. A soft glow and a pulsing mint circle.' }] },
+  { id: 'briefs', name: 'Briefings', def: 'ticket', hint: 'Pick a mission, then open Details for the full brief.', opts: [
+    { id: 'slip', name: 'Quick Slip', note: 'One glance at the goal, prize and payout.' },
+    { id: 'radio', name: 'Radio Call', note: 'The driver gets a short message from the caller.' },
+    { id: 'sign', name: 'Road Sign', note: 'A big green sign puts the objective first.' },
+    { id: 'grid', name: 'Podium', note: 'Compare medal targets before you commit.' },
+    { id: 'ticket', name: 'Prize Ticket', note: 'A tear-off stub shows what you can win.' }] },
   { id: 'oddjobs', name: 'Odd Jobs', def: 'speech', hint: 'Compare the blue odd job with a gold story mission.', opts: [
     { id: 'clipboard', name: 'To-do List', note: 'A tilting clipboard with one task left to tick off.' },
     { id: 'toolbox', name: 'Fix It', note: 'A chunky toolbox with brass clasps and a white wrench.' },

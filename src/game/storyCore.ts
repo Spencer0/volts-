@@ -22,8 +22,8 @@ import { PART } from '../sim/parts';
 import { crateLoot } from '../sim/economy';
 import { Roads } from '../sim/driver';
 import { MarkerView } from '../render/markers';
-import { SCOUT } from '../data/scout';
-import { FOES } from '../data/foes';
+import { briefing } from './briefing';
+import { style } from '../core/style';
 import { Ghost } from './ghost';
 import { DecalView } from '../render/decals';
 import { RiderView } from '../render/riders';
@@ -108,8 +108,22 @@ export class Story {
     const g = this.g; const box = el('div', 'jobs'); side.append(box); const mine = MISSIONS.filter(m => !!m.snow === far); const L = this.open().filter(m => !!m.snow === far).sort((a, b) => (a.kind === 'side' ? 1 : 0) - (b.kind === 'side' ? 1 : 0) || a.n - b.n); const done = mine.filter(m => this.s.won[m.id]); const row = (m: MissionDef) => { const w = this.s.won[m.id] ?? 0; const b = html('job', `<i style="background:${w ? MC[w] : m.kind === 'side' ? '#37b8dc' : m.kind === 'main' ? '#f7b32b' : '#e5402f'}"></i><b>${esc(m.name)}</b><span>${esc(m.brief.goal)}</span>`, 'button'); b.dataset.id = m.id; b.onclick = () => { this.track(m); onSel(m.id); for (const k of box.querySelectorAll('.jd')) k.remove(); const d = el('div', 'jd'); d.append(html('', `${NAMES_OF[m.giver] ? esc(NAMES_OF[m.giver]) + '. ' : ''}Bronze pays ${volts(m.volts[0])}, gold pays ${volts(m.volts[2])}.${this.s.best[m.id] ? ' Best ' + mmss(this.s.best[m.id]) + '.' : ''}`, 'p')); d.append(html('', this.run ? 'Marked. The pointer shows up once this job is over.' : 'Marked on your map. Follow the pointer and drive in to take it on.', 'p'), el('div', 'row', g.ui.btn('Clear marker', () => { this.untrack(); d.remove(); onSel(''); }, { cls: 'plain small' }))); b.after(d); }; return b; }; for (const m of L) box.append(row(m)); if (!L.length) box.append(html('', 'Nobody needs anything. Suspicious.', 'p')); if (done.length) { box.append(html('', `Done (${done.length} of ${mine.length})`, 'h3')); for (const m of done) box.append(row(m)); } }
   // ---------- starting
   brief(m: MissionDef) {
-    const g = this.g; if (g.mode === 'garage') g.toBuild(false); const seen = !!this.s.seen['i_' + m.id]; const e = el('div', 'screen dim'), c = html('card brief', ''); const w = this.s.won[m.id] ?? 0; const d = m.lend ?? (g.b.on ? g.b.d : g.design); const bad = !m.lend && m.rule ? m.rule.check(d, stats(d)) : null; const L = el('div', 'bl'), R = el('div', 'br'); if (NAMES_OF[m.giver]) L.append(g.scr.face(m.giver)); L.append(html('', NAMES_OF[m.giver] ?? 'The town', 'b')); const lines = m.intro.filter(l => l.who === m.giver || !seen).slice(0, 5); R.append(html('', `${m.kind === 'boss' ? '<span class="tag">Serious</span> ' : m.kind === 'side' ? '<span class="tag g">Odd job</span> ' : ''}${esc(m.name)}`, 'h2')); if (!seen) for (const l of lines) R.append(html('ln', `${l.who !== m.giver ? `<b>${esc(NAMES_OF[l.who] ?? 'Someone')}:</b> ` : ''}${esc(l.text)}`, 'p')); const tb = el('div', 'facts'); for (const [k, v] of [['Job', m.brief.goal], ['Ground', m.brief.terrain], ['Conditions', m.brief.conditions], ['Trouble', m.brief.opposition]]) if (v) tb.append(html('', `<b>${k}</b><span>${esc(v)}</span>`)); if (m.rule) tb.append(html(bad ? 'badr' : '', `<b>Rule</b><span>${esc(m.rule.text)}</span>`)); if (m.lend) tb.append(html('', `<b>Vehicle</b><span>Provided: ${esc(m.lend.name)}. No refunds.</span>`)); const who = SCOUT[m.id]; if (who) { const sc = el('div', 'scout'); for (const id of who) if (FOES[id]) sc.append(el('div', '', g.icons.design(FOES[id]), html('', esc(FOES[id].name), 'small'))); R.append(sc); } R.append(tb); const md = el('div', 'meds'); m.medals.forEach((t, i) => md.append(html('med' + (w > i ? ' got' : ''), `<i style="background:${MC[i + 1]}"></i><b>${MN[i + 1]}</b><span>${esc(t)}</span><em>${volts(m.volts[i])}</em>`))); R.append(md); if (!w && m.parts.length) { const p = el('div', 'prize', html('', 'First win:', 'b')); for (const x of m.parts) p.append(g.icons.part(x), html('', esc(PART[x].name), 'span')); R.append(p); } if (bad) R.append(html('badr', esc(bad), 'p'));
-    const row = el('div', 'row end'); row.append(g.ui.btn('Another time', () => g.ui.close(e), { cls: 'plain' })); if (!m.lend) row.append(g.ui.btn('Change vehicle', () => { g.ui.closeAll(); this.pending = m; this.banner(); if (g.mode !== 'build') g.toBuild(); }, { cls: bad ? 'red' : 'plain', first: !!bad })); if (!bad) row.append(g.ui.btn(m.lend ? 'Hand me the keys' : `Take ${esc(d.name.slice(0, 22))}`, () => { g.ui.closeAll(); if (m.kind === 'finale') { g.keepDesign(); this.cast(m); } else this.start(m, m.lend ?? d); }, { cls: 'red', first: true })); R.append(row); c.append(L, R); e.append(c); g.ui.open(e); if (!seen && m.intro[0]) g.audio.voice(m.intro[0].who, m.intro[0].text); if (m.act >= 1) this.post(m.act);
+    const g = this.g; if (g.mode === 'garage') g.toBuild(false); const seen = !!this.s.seen['i_' + m.id]; const e = el('div', 'screen dim');
+    const d = m.lend ?? (g.b.on ? g.b.d : g.design);
+    const bad = MissionRun.refuse(m,d);
+    const actions = el('div','dbActions');
+    actions.append(g.ui.btn('Later', () => g.ui.close(e), { cls:'plain' }));
+    if (!m.lend) actions.append(g.ui.btn('Change vehicle', () => {
+      g.ui.closeAll(); this.pending = m; this.banner(); if (g.mode !== 'build') g.toBuild();
+    }, { cls:bad?'red':'plain', first:!!bad }));
+    if (!bad) actions.append(g.ui.btn(m.lend?'Borrow & go':'Start', () => {
+      g.ui.closeAll();
+      if (m.kind === 'finale') { g.keepDesign(); this.cast(m); }
+      else this.start(m, m.lend ?? d);
+    }, { cls:'red', first:true, tip:d.name }));
+    e.append(briefing(m,style('briefs'),{face:id=>g.scr.face(id),icons:g.icons},
+      {won:this.s.won[m.id]??0,bad,vehicle:d.name,actions}));
+    g.ui.open(e); if (!seen && m.intro[0]) g.audio.voice(m.intro[0].who, m.intro[0].text); if (m.act >= 1) this.post(m.act);
   }
   private post(act: number) { HOA_LETTERS.forEach((l, i) => { if (!this.s.letters.includes(i) && (l.act < act || l.act === act && i < this.mainWins() / 2.6 + 1)) { this.s.letters.push(i); this.g.store.mark(); } }); }
   /** the little slip in the workshop that says a job is waiting */

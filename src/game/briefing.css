@@ -1,0 +1,112 @@
+/* A short face on every card, with the full mission one tap away. */
+.dossier.card{width:570px;max-width:100%;padding:0;overflow:auto;max-height:90dvh;container-type:inline-size;overscroll-behavior:contain}
+.dbBody,.dbExtra,.dbFoot{padding:16px 20px}
+.dbBody{display:grid;gap:12px}
+.dbHead,.dbFoot,.dbActions,.dbCall,.dbRoad,.dbWave{display:flex;align-items:center;gap:10px}
+.dbTitle{flex:1;min-width:0}
+#ui .dbTitle h2{font-size:clamp(22px,6cqw,32px);overflow-wrap:anywhere}
+.dossier small{display:block;font:900 11px/1.25 Nunito,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.dbTitle small{color:#99502c;margin-bottom:4px}
+.dbFace{background:var(--mus);width:64px;flex-shrink:0;border:3px solid var(--ink);border-radius:16px;overflow:hidden}
+.dbFace:empty,.dbPrize:empty{display:none}
+.dbFace canvas{display:block;width:100%}
+.dbPay{font:400 25px/1 var(--head);color:#006a5a;text-align:center;margin-left:auto}
+.dbPay small{color:#73431b;margin-top:3px}
+.dbGoal{font:900 clamp(18px,4.7cqw,24px)/1.16 Nunito,sans-serif;text-wrap:pretty}
+.dbPrize{display:grid;gap:8px;min-width:0;--burst:#ffb435;--shine:#fff092;--badge:#371f17}
+.dbItem{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;border:3px solid var(--ink);border-radius:14px;color:var(--ink);background:var(--shine);box-shadow:0 3px 0 var(--ink)}
+.dbArt{position:relative;isolation:isolate;flex:none;width:42%;max-width:205px;display:grid;place-items:center}
+.dbArt:before{content:'';position:absolute;inset:-85% -18%;background:radial-gradient(ellipse closest-side,#fffdeb 15%,transparent 86%),repeating-conic-gradient(var(--burst) 0deg 11deg,transparent 11deg 24deg);mask-image:linear-gradient(90deg,black 65%,transparent);z-index:-1}
+.dbArt:after{content:'';position:absolute;top:12%;left:10%;width:16px;height:20px;background:white;clip-path:polygon(50% 0,63% 38%,100% 50%,63% 62%,50% 100%,37% 62%,0 50%,37% 38%)}
+.dbArt canvas{display:block;width:100%;aspect-ratio:1.35;object-fit:contain;transform:scale(1.08) rotate(-5deg);filter:drop-shadow(0 3px 0 #48221254)}
+.dbLabel{position:relative;padding:10px 9px 10px 0;min-width:0}
+.dbLabel small{display:inline-block;color:white;background:var(--badge);border-radius:6px;padding:4px 7px;letter-spacing:.045em;font-size:clamp(10px,2.8cqw,13px)}
+.dbLabel strong{display:block;font:400 clamp(24px,7.7cqw,42px)/.99 var(--head);margin-top:6px;text-wrap:balance;overflow-wrap:anywhere}
+.db-radio .dbPrize{--shine:#86ffe2;--burst:#2cccbf;--badge:#282044}
+.db-radio .dbItem{border-color:#fff;box-shadow:0 4px 0 #6951ae;color:#282044}
+.db-sign .dbItem{--shine:#ffdb45;--burst:#ffa326;--badge:#006453;border-radius:8px;outline:2px solid #fff;outline-offset:-6px}
+.db-grid .dbItem{--shine:#fff9e0;--badge:#bc3225}
+.db-grid .dbArt{max-width:170px}
+.dbReady,.dbError{font-size:14px;font-weight:900;background:#cff2d9;color:#114833;padding:7px 11px;border-radius:8px}
+.dbError{background:#ffddd3;color:#8d2519}
+.dbError b{display:block}
+.dbFoot{justify-content:space-between;flex-wrap:wrap;background:#f1dfb7;border-top:2px dashed #a28860;padding:12px 16px 16px}
+.dbActions{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.dbActions .btn{font-size:16px;padding:10px 14px}
+.dbMore{border:0;border-bottom:2px solid;background:transparent;color:inherit;font:900 15px Nunito;cursor:pointer;padding:5px 0}
+.dbExtra{background:#fffaf0;border-top:2px solid var(--ink);font-size:14px}
+.dbExtra .dbFace{float:left;margin:0 10px 6px 0}
+.dbExtra .facts{clear:both;border-width:2px}
+.dbExtra .scout{margin-top:12px;flex-wrap:wrap}
+.dbMedals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dbMedals>div{--tier:#d98b52;border:2px solid var(--ink);border-radius:10px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;text-align:center;background:white}
+.dbMedals>div:nth-child(2){--tier:#c2d5df}
+.dbMedals>div:nth-child(3){--tier:#ffce32}
+.dbMedals small{background:var(--tier);padding:6px 0}
+.dbMedals span{font-size:13px;padding:6px 2px;overflow-wrap:anywhere}
+.dbMedals b{font:400 20px var(--head);color:#006a5a;padding-bottom:6px}
+.dbMedals .earned{background:#dff7cf}
+.db-radio .dbBody{background:#272040;color:white}
+.db-radio .dbCall{gap:18px}
+.db-radio .dbCall>div:last-child{flex:1}
+.db-radio .dbTitle small{color:#73e7d8}
+.db-radio .dbFace{border-radius:50%;width:21%;border-color:#6bf2dc;box-shadow:0 0 0 5px #403860}
+.dbWave{float:right;gap:3px;padding-left:5px}
+.dbWave i{background:#77f7da;border-radius:6px;width:4px}
+.db-radio .dbGoal{position:relative;background:white;color:var(--ink);padding:12px 14px;border-radius:12px;margin-top:9px;font-size:18px}
+.db-radio .dbGoal:before{content:'';position:absolute;top:13px;left:-10px;border:6px solid transparent;border-right:6px solid white}
+.db-radio .dbPay,.db-radio .dbPay small{color:#ffda51}
+.dbRoad{padding:16px 12px;background:#006453;color:white;border-radius:12px;box-shadow:inset 0 0 0 4px #006453,inset 0 0 0 7px white,0 3px 0 var(--ink)}
+.dbArrow{width:16%;flex:none}
+.dbRoad small{color:#ccfff0}
+.dbRoad .dbGoal{font:400 clamp(23px,6cqw,34px)/1.1 var(--head);margin-top:6px}
+#ui .dbRoad h2{font:900 15px Nunito;background:#ffce32;color:var(--ink);display:inline-block;padding:2px 7px;border-radius:5px}
+.db-grid .dbBody{background:linear-gradient(140deg,#ffda61,#ffad3b)}
+.db-grid .dbHead{border-bottom:3px solid;padding-bottom:10px}
+.db-grid .dbHead:after{content:'';width:58px;height:32px;transform:skew(-10deg);background:repeating-conic-gradient(var(--ink) 0 25%,white 0 50%) 0 0/16px 16px}
+.db-grid .dbTitle small{color:var(--ink)}
+.db-ticket .dbBody{background:#f55940;padding:12px}
+.dbTicket{display:grid;grid-template-columns:1fr 32%;border:3px solid var(--ink);border-radius:10px;background:var(--paper)}
+.dbTicket>div{padding:12px}
+.db-ticket .dbGoal{margin-top:14px}
+.dbStub{overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr);background:#ffda50;border-left:3px dashed var(--ink);display:grid;align-content:center;gap:12px;text-align:center}
+.dbStub .dbPay{margin:auto;font-size:31px}
+.dbTicket:has(.dbPrize){grid-template-columns:minmax(0,1fr) 44%}
+.dbTicket .dbStub:has(.dbPrize){background:#ffdf53;padding:0}
+.dbStub .dbItem{flex-direction:column;gap:0;padding:6px 4px 12px;box-shadow:none;border:0;border-radius:0;background:none;--burst:#ffab27}
+.dbStub .dbArt{width:100%;max-width:190px}
+.dbStub .dbArt:before{mask-image:linear-gradient(black 55%,transparent 71%)}
+.dbStub .dbLabel{padding:0 3px}
+.dbStub .dbLabel strong{font-size:clamp(20px,6.3cqw,34px)}
+.dbStub .dbLabel small{font-size:clamp(9px,2.5cqw,12px)}
+.dbStub .dbItem+.dbItem{border-top:2px dashed var(--ink)}
+@container(max-width:475px){
+ .dbBody,.dbExtra{padding:12px}
+ .dbFoot{padding:9px 9px 12px;gap:6px}
+ .dbActions{gap:5px}
+ .dbActions .btn{padding:10px 7px;font-size:14px;border-width:2px}
+ .dbMore{font-size:13px}
+ .dbFace{width:48px;border-radius:10px}
+ .dbPay{font-size:21px}
+ .dbTicket>div{padding:9px}
+ .dbTicket .dbStub{padding:9px 4px}
+ .dbTicket .dbHead{flex-direction:column;align-items:start}
+ .dbTicket .dbGoal{font-size:16px}
+ .dbStub .dbPay{font-size:24px}
+ .dbMedals small{font-size:10px}
+ .db-grid .dbHead:after{width:34px}
+}
+.dbStage,.dbMobile{background:radial-gradient(ellipse at top,#734952,transparent 75%),repeating-linear-gradient(-45deg,#2c2031 0 25px,#302336 25px 50px);pointer-events:auto}
+.dbStage{display:flex;flex-direction:column;align-items:center;gap:12px;height:100%;padding:16px;overflow:auto}
+.dbStage select,.dbMobile a{font:900 15px Nunito;color:var(--ink);background:white;border:3px solid var(--ink);border-radius:12px;padding:9px;cursor:pointer;max-width:100%}
+.dbHost{width:min(570px,100%);margin:auto;min-width:0}
+.dbStage .dossier{max-height:none}
+.dbStatus{color:white;font-weight:900;text-align:center}
+.dbMobile{position:absolute;inset:0;overflow:auto;padding:14px 10px 32px}
+.dbMobile header,.dbOptions{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:600px;margin:0 auto 14px;color:white}
+.dbOptions{justify-content:center;flex-wrap:wrap}
+.dbMobile a{text-decoration:none;font-size:14px}
+.dbOptions button{padding:9px;font-size:16px}
+.dbOptions button[aria-pressed=true]{background:#ffda50}
+.dbMobile .dbStage{background:none;height:auto;padding:4px 0}
+#ui .dbMobile h2{font-size:clamp(18px,6vw,26px)}

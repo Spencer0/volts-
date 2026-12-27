@@ -1,3 +1,4 @@
+import briefCss from './briefing.css';
 /** Small DOM toolkit in the town's printed style: cards, toasts, subtitles, prompts, dialogs, screens. */
 import css from './style.css';
 import type { Input } from './input';
@@ -11,7 +12,7 @@ export interface BtnO { cls?: string; key?: string; tip?: string; off?: boolean;
 export class UI {
   root = document.getElementById('ui')!; hud = el('div', 'hud'); layer = el('div', 'screens'); toasts = el('div', 'toasts'); private sub = el('div', 'subs'); private promptEl = el('div', 'prompt'); private hintEl = el('div', 'hint'); private flash = el('div', 'flash'); stack: { e: HTMLElement; back: (() => void) | null; focus: HTMLElement | null }[] = []; sfx: (id: string) => void = () => { }; private sayQ: { who: string; text: string; face?: HTMLCanvasElement | null; name?: string; dur?: number; cb?: () => void }[] = []; private sayT = 0; subs = true; onStack: (() => void) | null = null; saying: string | null = null;
   constructor(public input: Input) {
-    document.head.append(el('style', '', css)); this.root.append(this.hud, this.promptEl, this.hintEl, this.sub, this.layer, this.toasts, this.flash); input.navRoot = () => this.top?.e ?? null; input.onBack = () => this.back(); input.onNav = () => this.sfx('ui_hover');
+    document.head.append(el('style', '', css+briefCss)); this.root.append(this.hud, this.promptEl, this.hintEl, this.sub, this.layer, this.toasts, this.flash); input.navRoot = () => this.top?.e ?? null; input.onBack = () => this.back(); input.onNav = () => this.sfx('ui_hover');
     this.root.addEventListener('pointerover', e => { const b = (e.target as HTMLElement).closest('button'); if (b && b !== this.last) { this.last = b; if (!(b as HTMLButtonElement).disabled) this.sfx('ui_hover'); } else if (!b) this.last = null; });
   } private last: Element | null = null;
   get top() { return this.stack[this.stack.length - 1]; }

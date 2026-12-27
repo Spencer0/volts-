@@ -1,7 +1,11 @@
+import { previewBrief } from './briefLab';
 /** The Style Lab: choose how the game looks and sounds, with the real game running behind the panel. */
 import type { Game } from './game'; import { el, html } from './ui'; import { Vector3 } from 'three'; import { SLOTS, type Slot } from '../audio/audio'; import { STYLES, style, setStyle, chosen, picksText, readPicks } from '../core/style'; import { peopleStage } from '../render/characters_stage';
 /** kinds may add their own stage here: what the player looks at while choosing. Returned function tidies up. */
-export const STAGES: Record<string, (g: Game, box: HTMLElement) => (() => void) | void> = { people: (_, box) => peopleStage(box) };
+export const STAGES: Record<string, (g: Game, box: HTMLElement) => (() => void) | void> = {
+  people: (_, box) => peopleStage(box),
+  briefs: (g,box) => previewBrief(box,{face:id=>g.scr.face(id),icons:g.icons})
+};
 /** Effects: each kind goes off in turn, in the clear part of the view; press one to keep it going */
 const SHOWS: [string, number, (g: Game, x: number, y: number, z: number, t: number) => void][] = [
   ['Dust', 2.4, (g, x, y, z, t) => { if (Math.random() < .5) g.fx.dust(x + Math.sin(t * 2.4) * 2.6, y + .12, z + Math.cos(t * 2.4) * 1.2, 1.2, 0xead39a); }],
