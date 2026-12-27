@@ -3,7 +3,7 @@
 export interface StyleOpt { id: string; name: string; /** one plain line: what is different about it */ note: string; /** who made it, when it was not made for this game */ credit?: string }
 export interface StyleKind { id: string; name: string; /** what to look at while choosing */ hint: string; /** the option new players get, when it is not the first */ def?: string; opts: StyleOpt[] }
 export const STYLES: StyleKind[] = [
-  { id: 'loading', name: 'Load screen', hint: 'What you see while the town is being put up. Shown here with a pretend load.', def: 'battery', opts: [
+  { id: 'loading', name: 'Load screen', hint: 'What you see while the town is being put up. Shown here with a pretend load.', def: 'neon', opts: [
     { id: 'battery', name: 'Jump Start', note: 'A big battery on jump leads. Six cells fill, with sparks.' },
     { id: 'dash', name: 'Dashboard', note: 'A needle climbs to twelve while the warning lights go out.' },
     { id: 'fuse', name: 'Fuse Box', note: 'Twelve coloured fuses, pushed in one at a time.' },
