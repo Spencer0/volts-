@@ -1,6 +1,6 @@
 import { previewBrief } from './briefLab';
 /** The Style Lab: choose how the game looks and sounds, with the real game running behind the panel. */
-import type { Game } from './game'; import { el, html } from './ui'; import { Vector3 } from 'three'; import { SLOTS, type Slot } from '../audio/audio'; import { STYLES, style, setStyle, chosen, picksText, readPicks } from '../core/style'; import { peopleStage } from '../render/characters_stage';
+import type { Game } from './game'; import { el, html } from './ui'; import { Vector3 } from 'three'; import { SLOTS, type Slot } from '../audio/audio'; import { STYLES, DECIDED, style, setStyle, chosen, picksText, readPicks } from '../core/style'; import { peopleStage } from '../render/characters_stage';
 /** kinds may add their own stage here: what the player looks at while choosing. Returned function tidies up. */
 export const STAGES: Record<string, (g: Game, box: HTMLElement) => (() => void) | void> = {
   people: (_, box) => peopleStage(box),
@@ -34,16 +34,26 @@ STAGES.music = (g, box) => {
   const tell = () => { const p = A.playing, k = style('music'), at = SLOTS.find(s => s.id === p.slot)?.name ?? ''; B.forEach((b, i) => b.classList.toggle('on', SLOTS[i].id === p.slot)); const s = g.set.music * g.set.master < .01 ? '<b>The music is turned right down</b><span>Settings, Sound.</span>' : k === 'none' ? '<b>No music</b><span>Only the short fanfares.</span>' : p.state === 'record' ? `<b>${p.track!.t}</b><span>${p.track!.by}. ${at}</span>` : p.state === 'loading' ? `<b>Finding the record</b><span>${at}</span>` : p.state === 'fallback' ? `<b>House band</b><span>${p.loose ? 'This soundtrack lives in files beside the game, and a page opened from disk cannot read them.' : 'This soundtrack did not load, so the band is filling in.'}</span>` : p.state === 'house' ? `<b>House band</b><span>${at}</span>` : `<b>Nothing playing</b><span>${p.slot ? 'Press anywhere if your browser is waiting for you.' : 'The car radio is on. Press a button to hear the soundtrack.'}</span>`; if (s !== was) now.innerHTML = was = s; };
   tell(); const c = setInterval(tell, 300); return () => { clearInterval(c); A.audition(null); };
 };
-export function openLab(g: Game, first = g.mode === 'build' ? 'desk' : STYLES[0].id) {
-  const e = el('div', 'screen lab'), card = html('card labcard', ''), kinds = el('div', 'labkinds'), list = el('div', 'lablist scroll'), hint = html('labhint', '', 'p'), stage = el('div', 'labstage'); let kind = first, off: (() => void) | undefined;
+export function openLab(g: Game, first?: string) {
+  const choosable = STYLES.filter(s => s.opts.length > 1), open = choosable.filter(s => !DECIDED.has(s.id)), done = choosable.filter(s => DECIDED.has(s.id));
+  const e = el('div', 'screen lab'), card = html('card labcard', ''), kinds = el('div', 'labkinds'), list = el('div', 'lablist scroll'), hint = html('labhint', '', 'p'), stage = el('div', 'labstage'), past = el('div', 'labpast'); let kind = first ?? open[0]?.id ?? '', unfolded = DECIDED.has(kind), off: (() => void) | undefined;
   const save = () => { g.set.style = chosen(); g.store.mark(); };
   const shut = () => { off?.(); off = undefined; g.ui.close(e); save(); };
+  const foot = el('div', 'row', g.ui.btn('Copy my picks', () => g.scr.copyOut('My picks', picksText(), 'Paste this back to whoever is making the game.'), { cls: 'plain small' }), g.ui.btn('Paste picks', () => g.ui.text('Paste picks', '', t => { const n = readPicks(t); save(); draw(); g.ui.toast(n ? `${n} looks set.` : 'No picks in that text.', n ? 'good' : 'bad'); }, { area: true, ok: 'Use them' }), { cls: 'plain small' }), g.ui.btn('Done', shut, { cls: 'red' }));
   const draw = (keep = false) => {
-    const K = STYLES.find(s => s.id === kind)!; e.classList.toggle('desk', kind === 'desk'); kinds.replaceChildren(...STYLES.filter(s => s.opts.length > 1).map(s => { const b = html(s.id === kind ? 'on' : '', `${s.name}<small>${s.opts.length}</small>`, 'button'); b.setAttribute('data-tab', ''); b.onclick = () => { kind = s.id; g.ui.sfx('ui_click'); draw(); }; return b; })); hint.textContent = kind === 'desk' ? K.opts.find(o => o.id === style(kind))!.note : K.hint; /* the workshop chooser is kept short, so it describes only the choice in use */
-    list.replaceChildren(...K.opts.map(o => { const on = style(kind) === o.id; const b = html('labopt' + (on ? ' on' : ''), `<b>${o.name}</b><span>${o.note}</span>${o.credit ? `<em>${o.credit}</em>` : ''}`, 'button'); b.onclick = () => { setStyle(kind, o.id); g.ui.sfx('ui_click'); save(); draw(true); }; if (on) b.setAttribute('data-first', ''); return b; }));
+    const K = STYLES.find(s => s.id === kind); e.classList.toggle('desk', kind === 'desk');
+    const tab = (s: typeof choosable[number]) => { const b = html(s.id === kind ? 'on' : '', `${s.name}<small>${s.opts.length}</small>`, 'button'); b.setAttribute('data-tab', ''); b.onclick = () => { kind = s.id; g.ui.sfx('ui_click'); draw(); }; return b; };
+    kinds.replaceChildren(...open.map(tab)); kinds.style.display = open.length ? '' : 'none';
+    const fold = html('labfold', `Style archive<small>${done.length}</small><i>${unfolded ? '▾' : '▸'}</i>`, 'button'); fold.setAttribute('aria-expanded', String(unfolded));
+    fold.onclick = () => { unfolded = !unfolded; if (!unfolded && DECIDED.has(kind)) kind = open[0]?.id ?? ''; g.ui.sfx('ui_click'); draw(); (past.firstElementChild as HTMLElement).focus(); };
+    const shelf = el('div', 'labkinds'); shelf.append(...done.map(tab)); past.replaceChildren(fold, ...(unfolded ? [shelf] : []));
+    /* the options sit directly under the tab that chose them */
+    if (DECIDED.has(kind)) card.insertBefore(past, hint); else card.insertBefore(past, foot);
+    hint.textContent = !K ? 'Nothing new to choose right now. Settled looks are in the style archive.' : kind === 'desk' ? K.opts.find(o => o.id === style(kind))!.note : K.hint; /* the workshop chooser is kept short, so it describes only the choice in use */
+    list.replaceChildren(...(K?.opts ?? []).map(o => { const on = style(kind) === o.id; const b = html('labopt' + (on ? ' on' : ''), `<b>${o.name}</b><span>${o.note}</span>${o.credit ? `<em>${o.credit}</em>` : ''}`, 'button'); b.onclick = () => { setStyle(kind, o.id); g.ui.sfx('ui_click'); save(); draw(true); }; if (on) b.setAttribute('data-first', ''); return b; }));
     if (!keep) { off?.(); stage.replaceChildren(); off = STAGES[kind]?.(g, stage) || undefined; stage.style.display = stage.childElementCount ? '' : 'none'; }
   };
-  const step = (d: number) => { const K = STYLES.find(s => s.id === kind)!, i = K.opts.findIndex(o => o.id === style(kind)); setStyle(kind, K.opts[(i + d + K.opts.length) % K.opts.length].id); save(); draw(true); };
+  const step = (d: number) => { const K = STYLES.find(s => s.id === kind); if (!K) return; const i = K.opts.findIndex(o => o.id === style(kind)); setStyle(kind, K.opts[(i + d + K.opts.length) % K.opts.length].id); save(); draw(true); };
   e.addEventListener('keydown', k => { const c = (k as KeyboardEvent).code; if (c === 'ArrowLeft' || c === 'ArrowRight') { step(c === 'ArrowLeft' ? -1 : 1); k.preventDefault(); k.stopPropagation(); } });
-  card.append(html('', 'Style Lab', 'h2'), kinds, hint, list, el('div', 'row', g.ui.btn('Copy my picks', () => g.scr.copyOut('My picks', picksText(), 'Paste this back to whoever is making the game.'), { cls: 'plain small' }), g.ui.btn('Paste picks', () => g.ui.text('Paste picks', '', t => { const n = readPicks(t); save(); draw(); g.ui.toast(n ? `${n} looks set.` : 'No picks in that text.', n ? 'good' : 'bad'); }, { area: true, ok: 'Use them' }), { cls: 'plain small' }), g.ui.btn('Done', shut, { cls: 'red' }))); e.append(card, stage); draw(); g.ui.open(e, shut); return e;
+  card.append(html('', 'Style Lab', 'h2'), kinds, hint, list, foot); e.append(card, stage); draw(); g.ui.open(e, shut); return e;
 }

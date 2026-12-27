@@ -12,7 +12,7 @@ export const STYLES: StyleKind[] = [
     { id: 'felt', name: 'Puppets', note: 'Felt skin, ping-pong eyes, thin arms.' },
     { id: 'paper', name: 'Paper', note: 'Flat cut-outs with a white card edge.' },
     { id: 'clay', name: 'Clay', note: 'As first made: big glassy eyes, round noses.' }] },
-  { id: 'wheels', name: 'Wheels', hint: 'Every wheel on your vehicle.', def: 'wood', opts: [{ id: 'hotrod', name: 'Hot rod', note: 'White bands, chrome rings and shiny moon caps.' }, { id: 'maker', name: 'As made', note: 'As first made: each wheel looks like the thing it came from.' },
+  { id: 'wheels', name: 'Wheels', hint: 'Every wheel on your vehicle.', def: 'toy', opts: [{ id: 'hotrod', name: 'Hot rod', note: 'White bands, chrome rings and shiny moon caps.' }, { id: 'maker', name: 'As made', note: 'As first made: each wheel looks like the thing it came from.' },
     { id: 'toy', name: 'Toy box', note: 'Fat round tyres, bowl hubs and one big button in the middle.' }, { id: 'wire', name: 'Wire spoke', note: 'Thin tyres and laced wires you can see through.' }, { id: 'lug', name: 'Off-road', note: 'Deep tread, bolted rings and names moulded in the rubber.' }, { id: 'disc', name: 'Solid disc', note: 'One smooth cover with a painted swirl, no spokes.' }, { id: 'wood', name: 'Wagon', note: 'Painted wood spokes in an iron band. No rubber at all.' }] },
   { id: 'pickups', name: 'Pickups', hint: 'Choose how collectible parts look on the road. Try different parts on the right.', def: 'marquee', opts: [
     { id: 'bubble', name: 'Bubble gum', note: 'A pink soap bubble with a pearly rim and drifting bubbles.' },
@@ -27,21 +27,21 @@ export const STYLES: StyleKind[] = [
     { id: 'sign', name: 'Road Sign', note: 'A big green sign puts the objective first.' },
     { id: 'grid', name: 'Podium', note: 'Compare medal targets before you commit.' },
     { id: 'ticket', name: 'Prize Ticket', note: 'A tear-off stub shows what you can win.' }] },
-  { id: 'oddjobs', name: 'Odd Jobs', def: 'speech', hint: 'Compare the blue odd job with a gold story mission.', opts: [
+  { id: 'oddjobs', name: 'Odd Jobs', def: 'payday', hint: 'Compare the blue odd job with a gold story mission.', opts: [
     { id: 'clipboard', name: 'To-do List', note: 'A tilting clipboard with one task left to tick off.' },
     { id: 'toolbox', name: 'Fix It', note: 'A chunky toolbox with brass clasps and a white wrench.' },
     { id: 'hotline', name: 'Hotline', note: 'A ringing phone with bright mint sound waves.' },
     { id: 'letter', name: 'Air Mail', note: 'A winged envelope that swoops between beats.' },
     { id: 'payday', name: 'Payday', note: 'A gold-edged Volts token rocking in the light.' },
     { id: 'speech', name: 'Ask Around', note: 'A neon question mark inside a bouncing speech bubble.' }] },
-  { id: 'effects', name: 'Effects', hint: 'Smoke, dust, sparks, fire, explosions, splashes, boost and confetti, going off in turn.', def: 'signal', opts: [
+  { id: 'effects', name: 'Effects', hint: 'Smoke, dust, sparks, fire, explosions, splashes, boost and confetti, going off in turn.', def: 'paper', opts: [
     { id: 'puffs', name: 'Puffs', note: 'As first made: soft round smoke.' },
     { id: 'comic', name: 'Comic book', note: 'Flat colour, thick ink outlines, speed lines, and the noise written out.' },
     { id: 'blocks', name: 'Blocks', note: 'Everything is a solid tumbling cube, lit by the sun.' },
     { id: 'film', name: 'Film', note: 'Drifting smoke, fireballs that darken, embers and heat.' },
     { id: 'signal', name: 'Signal', note: 'Clean glowing rings, streaks and triangles. No smoke to hide the road.' },
     { id: 'paper', name: 'Cut paper', note: 'Torn card shapes that flap and flutter, with a shadow under each.' }] },
-  { id: 'music', name: 'Music', hint: 'Each soundtrack has its own garage, day, night, job, boss and finale tune.', def: 'exotica', opts: [
+  { id: 'music', name: 'Music', hint: 'Each soundtrack has its own garage, day, night, job, boss and finale tune.', def: 'funk', opts: [
     { id: 'house', name: 'House band', note: 'As first made: played live by the game.' },
     { id: 'twang', name: 'Twang', note: 'Surf guitar and garage rock.', credit: 'Mr Smith, Kevin MacLeod, Lemon Knife. CC BY 4.0' },
     { id: 'funk', name: 'Funk', note: 'Wah guitar, fat bass, slow swagger.', credit: 'Mr Smith, Kevin MacLeod. CC BY 4.0' },
@@ -61,6 +61,8 @@ export const STYLES: StyleKind[] = [
     { id: 'plain', name: 'Clear print', note: 'A bit larger. No handwriting, no speckles, darker lettering.' }] },
 ];
 const pick: Record<string, string> = {}; const ears: Record<string, ((id: string) => void)[]> = {};
+/** kinds whose look is settled: the Style Lab folds them away in its archive. A kind not listed here is still up for choosing. */
+export const DECIDED = new Set(['people', 'wheels', 'pickups', 'briefs', 'oddjobs', 'effects', 'music', 'town', 'light', 'desk']);
 export const kindOf = (k: string) => STYLES.find(s => s.id === k)!;
 export const style = (k: string): string => pick[k] ?? kindOf(k).def ?? kindOf(k).opts[0].id;
 /** called after a choice changes; returns a function that stops listening */
