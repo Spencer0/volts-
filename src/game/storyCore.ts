@@ -19,7 +19,7 @@ import { PART } from '../sim/parts';
 import { Roads } from '../sim/driver';
 import { MarkerView } from '../render/markers';
 import { MissionView } from '../render/missionMarks';
-import { briefing } from './briefing';
+import { briefing, debriefing } from './briefing';
 import { style } from '../core/style';
 import { Ghost } from './ghost';
 import { DecalView } from '../render/decals';
@@ -197,7 +197,16 @@ export class Story {
   /** story changes the town keeps */
   world() { const w = this.g.world, S = this.ever(), n = this.mainWins(); if (S.lawn_enforcement) w.setState('lawnsMown', true); if (Object.keys(S).some(k => MISSION[k]?.tag === 'billboards')) w.setState('billboardsDown', true); if (Object.keys(S).some(k => /plug/.test(k))) w.setState('lakeDrained', false); const fin = !!this.s.flags.finale; w.setState('tarmac1', n >= 12 && !fin); w.setState('tarmac2', n >= 19 && !fin); w.setState('tarmac3', n >= 26 && !fin); w.setState('bannerWin', fin); }
   private results(r: MissionRun) {
-    const g = this.g, m = r.def, X = r as any; if (m.kind === 'finale' && !X._end) { X._end = 1; g.hud.show(false); this.ending.play((r as any).variance ?? null, () => { g.hud.show(true); g.pay(X._pay); g.ui.closeAll(); this.after(r); }); return; } g.pay(X._pay); const e = el('div', 'screen dim'), c = html('card res', ''); c.append(html('bigm', `<i style="background:${MC[r.medal]}">${r.medal === 3 ? '★' : r.medal === 2 ? '✓✓' : '✓'}</i><div><h2>${esc(m.name)}</h2><p>${MN[r.medal]}${r.t ? `, ${mmss(r.t)}` : ''}${X._pb ? '. Your best yet.' : ''}</p></div><b>+${volts(X._pay)}</b>`)); const wl = m.win[0]; if (wl) { const w = el('div', 'said', NAMES_OF[wl.who] ? g.scr.face(wl.who, 'happy') : null, html('', m.win.slice(0, 3).map(l => `<p>${l.who !== wl.who ? `<b>${esc(NAMES_OF[l.who] ?? '')}:</b> ` : ''}${esc(l.text)}</p>`).join(''))); c.append(w); g.audio.voice(wl.who, wl.text, 'happy'); } if (X._first && m.parts.length) { const p = el('div', 'prize'); for (const x of m.parts) p.append(g.icons.part(x), html('', `<b>${esc(PART[x].name)}</b><small>${esc(PART[x].job)}</small>`, 'span')); c.append(html('', 'Yours now', 'h3'), p); } if (r.medal < 3) c.append(html('snote', `${MN[r.medal + 1]}: ${esc((m.medals as string[])[r.medal])}`)); if (m.others.length) c.append(html('others', `<b>Other people did it like this</b>${m.others.slice(0, 2).map(o => `<span>${esc(o)}</span>`).join('')}`)); c.append(el('div', 'row end', g.ui.btn('Do it again', () => { g.ui.closeAll(); this.restart(); }, { cls: 'plain' }), g.ui.btn('Workshop', () => { g.ui.closeAll(); this.toWorkshop(); }, { cls: 'plain' }), g.ui.btn('Carry on', () => { g.ui.closeAll(); this.after(r); }, { cls: 'red', first: true }))); e.append(c); g.ui.open(e, () => { g.ui.closeAll(); this.after(r); });
+    const g = this.g, m = r.def, X = r as any; if (m.kind === 'finale' && !X._end) { X._end = 1; g.hud.show(false); this.ending.play((r as any).variance ?? null, () => { g.hud.show(true); g.pay(X._pay); g.ui.closeAll(); this.after(r); }); return; } g.pay(X._pay);
+    const wl = m.win[0]; if (wl) g.audio.voice(wl.who, wl.text, 'happy');
+    const e = el('div', 'screen dim'), actions = el('div', 'dbActions');
+    actions.append(
+      g.ui.btn('Do it again', () => { g.ui.closeAll(); this.restart(); }, { cls: 'plain' }),
+      g.ui.btn('Workshop', () => { g.ui.closeAll(); this.toWorkshop(); }, { cls: 'plain' }),
+      g.ui.btn('Carry on', () => { g.ui.closeAll(); this.after(r); }, { cls: 'red', first: true }));
+    e.append(debriefing(m, style('briefs'), { face: (id, mood) => g.scr.face(id, mood), icons: g.icons },
+      { medal: r.medal, time: r.t, pay: X._pay, first: !!X._first, best: !!X._pb, won: this.s.won[m.id] ?? r.medal, actions }));
+    g.ui.open(e, () => { g.ui.closeAll(); this.after(r); });
   }
   private after(r: MissionRun) { const g = this.g; const p = g.pos().clone(), y = Math.atan2(-(g.v?.fwd.x ?? 0), -(g.v?.fwd.z ?? -1)); const m = r.def; this.quit(true); const safe = g.ph.water(p.x, p.z) > g.ph.height(p.x, p.z) + .5 || p.y - g.ph.height(p.x, p.z) > 6 ? this.spot(m.spot) : null; if (safe) g.enter(g.design, safe.x, safe.y, safe.z, safe.yaw); else g.enter(g.design, p.x, p.y + .3, p.z, y); const n = this.open().filter(q => q.kind !== 'side').length; if (n && this.mainWins() === 1) g.ui.toast('More missions on the map now. Any order you like.', '', 4500); }
 }

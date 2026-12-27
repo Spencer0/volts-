@@ -33,7 +33,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | emergent gameplay | partial | Physics allows unplanned solutions (recoil as thrust earns a certificate, `deeds.ts` `won()`); no play records yet to show it happens |
 | systemic design | present | Fire, glue, acid, ice, magnets and charge act on any part, friend or foe: `vehicle.ts` `hurt()`, `phys.ts` zones |
 | possibility space | present | 150 parts, 8 materials, 24 orientations, 17 x 13 x 27 cells: `parts.ts`, `design.ts` |
-| lateral thinking | present | The result card tells how other people did it: `others` lines in `missions_act1.ts`, shown by `storyCore.ts` `results()` |
+| lateral thinking | present | The result card tells how other people did it: `others` lines in `missions_act1.ts`, shown by `briefing.ts` `debriefing()` |
 | multiple solutions | present | 56 of 59 jobs won by three or more kinds of vehicle; the three that are not are named: `docs/BOT_REPORT.md`, Targets |
 | depth versus complexity | present | Four action buttons and one build screen carry all 150 parts; more tools appear later: `builderUi.ts` |
 | elegance | present | One rule for every part: it has a cell, a weight, hit points and faces: `design.ts` `graph()` |
@@ -328,7 +328,7 @@ Every term from the "Lexicon" lines of `BRIEF.md`, in the same order, with the p
 | demolition | present | Toll Revolt: `kernels.ts` `topple()` |
 | siege | present | Hostile Takeover defends three lemonade stands, Statue of Limitations the founders: `missions_act4.ts` |
 | king of the hill | present | Sumo Sunday: hold the ring and push others out: `kernels.ts` `sumo()` |
-| scoring rubric | present | Medal lines are shown before and after a job: `mission.ts` `medals`, `storyCore.ts` `results()` |
+| scoring rubric | present | Medal lines are shown before and after a job: `mission.ts` `medals`, `briefing.ts` |
 
 ## §9 Economy
 

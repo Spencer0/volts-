@@ -6,7 +6,7 @@ import { MISSIONS, MISSION } from '../data/missions';
 import { BLUE } from '../sim/blueprints';
 import { MissionRun } from '../sim/mission';
 import { el } from './ui';
-import { briefing, type BriefArt } from './briefing';
+import { briefing, debriefing, type BriefArt } from './briefing';
 import css from './style.css';
 import briefCss from './briefing.css';
 
@@ -27,9 +27,18 @@ export function previewBrief(box:HTMLElement,art:BriefArt){
   const status=el('div','dbStatus');
   status.setAttribute('aria-live','polite');
   const cars=[BLUE.snowcar.d,BLUE.first.d,BLUE.snowtaxi.d];
-  let index=0;
+  let index=0,medal=3,over=false;
+  const when=button('',()=>{over=!over;draw();},'plain small');
   const draw=()=>{
     const m=MISSION[select.value],d=m.lend??cars[index];
+    when.textContent=over?'Show before':'Show after a win';
+    if(over){
+      const actions=el('div','dbActions');
+      actions.append(button('Do it again',()=>{medal=medal%3+1;draw();}),button('Workshop',()=>{over=false;draw();}),button('Carry on',()=>{over=false;draw();},'red'));
+      host.replaceChildren(debriefing(m,style('briefs'),art,{medal,time:29.3,pay:m.volts[medal-1],first:medal===3,best:medal===3,won:medal,actions}));
+      status.textContent='Preview · '+(medal===3?'first win':'a repeat win');
+      return;
+    }
     const bad=MissionRun.refuse(m,d);
     const actions=el('div','dbActions');
     actions.append(button('Later',()=>{select.selectedIndex=(select.selectedIndex+1)%select.length;draw();}));
@@ -41,7 +50,7 @@ export function previewBrief(box:HTMLElement,art:BriefArt){
     status.textContent='Preview · '+d.name+(m.lend?' (loaner)':'');
   };
   select.onchange=draw;
-  stage.append(select,host,status);box.append(stage);
+  stage.append(el('div','dbPick',select,when),host,status);box.append(stage);
   draw();
   return onStyle('briefs',draw);
 }
