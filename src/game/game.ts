@@ -21,7 +21,7 @@ import { Design, clone, stats } from '../sim/design';
 import { BLUE } from '../sim/blueprints';
 import { PART } from '../sim/parts';
 import { stageOf } from '../sim/economy';
-import { AudioSys, SFX } from '../audio/audio';
+import { AudioSys, SFX, HUD_SFX } from '../audio/audio';
 import { clamp, damp, angDiff } from '../core/math';
 import { Input } from './input';
 import { UI, volts } from './ui';
@@ -44,7 +44,7 @@ import { ARCH } from './storyCore';
 export type Mode = 'load' | 'title' | 'build' | 'garage' | 'drive' | 'foot' | 'photo' | 'cine';
 export const PAD = new T.Vector3(-250, 5, 140), PADYAW = 0;
 export interface Use { id: string; label: string; x: number; y: number; z: number; r: number; go(): void; foot?: boolean; car?: boolean }
-const OK = new Set<string>(SFX as readonly string[]);
+const OK = new Set<string>([...SFX, ...HUD_SFX]);
 type Pose = Map<number, { p: T.Vector3; q: T.Quaternion }>;
 const V = new T.Vector3(), V2 = new T.Vector3(), Q = new T.Quaternion();
 export class Game {
@@ -175,7 +175,7 @@ export class Game {
   }
   /** how full the last tank was, for when new bodies do not come refilled */ private tankLeft = 1;
   /** one shout when the tank runs dry; armed again once there is a real amount back in */
-  private dry = false; private fuelCheck(v: Vehicle) { if (v.fuelMax) this.tankLeft = v.fuel / v.fuelMax; if (v.fuel > v.fuelMax * .05) this.dry = false; else if (!this.dry && v.fuel <= 0 && v.parts.some(p => p.alive && (p.d.engine?.use ?? p.d.jet?.use) === 'fuel')) { this.dry = true; this.sfx('ui_deny'); this.ui.toast('Out of fuel!', 'bad', 4000); } }
+  private fuelCheck(v: Vehicle) { if (v.fuelMax) this.tankLeft = v.fuel / v.fuelMax; /* the dashboard makes the fuss: see dash/ */ }
   horn() { const v = this.v; if (!v) return; const h = v.design.cos?.find((c: any) => String(c.id ?? c).startsWith('horn')); this.sfx(String((h as any)?.id ?? h ?? 'horn0'), v.pos.x, v.pos.y, v.pos.z); (this.town as any).horn?.(v.pos.x, v.pos.z); }
   private walk(dt: number) {
     const I = this.input, f = this.foot; if (I.press('pause')) { this.scr.pause(); return; } if (I.press('map')) { this.scr.map(); return; } if (I.press('photo')) { this.scr.photo(); return; } const kx = I.val('right') - I.val('left'), kz = I.dev === 'pad' ? -I.ly : (I.down('thr') ? 1 : 0) - (I.down('brk') ? 1 : 0); const y = this.cam.yaw; const l = Math.max(1, Math.hypot(kx, kz)); f.mx = (kx * Math.cos(y) - kz * Math.sin(y)) / l; f.mz = (-kx * Math.sin(y) - kz * Math.cos(y)) / l; f.run = I.down('run'); if (I.press('jump')) f.jump = true; if (I.locked || I.dev === 'pad') this.cam.orbit(((I.locked ? I.mdx * .0026 * I.sens : 0) + I.rx * dt * 2.9 * I.padSens), ((I.locked ? I.mdy * .0022 * I.sens : 0) + I.ry * dt * 1.9 * I.padSens) * (I.invY ? -1 : 1));
@@ -218,10 +218,11 @@ export class Game {
   }
   private st = { engines: [] as { kind: string; n: number }[], jets: [] as { kind: string; on: number; n: number }[], props: [] as { kind: 'air' | 'water' | 'rotor'; n: number; spin: number }[], load: 0, rpm: 0, speed: 0, surface: 0, slip: 0, grounded: 0, damage: 0, inWater: 0, fuelLow: false };
   /** describe a vehicle to the sound engine */
+  /** a nearly empty tank misfires: heard, not felt */ private cough(s: any) { if (this.hud.dash.m.cough > .25) { s.load = 0; s.rpm *= .45; } return s; }
   soundState(v: Vehicle) { const E = new Map<string, number>(), J = new Map<string, { n: number; on: number }>(), P = new Map<string, { n: number; spin: number }>(); let sf = 0, slip = 0, tch = 0; for (const p of v.parts) { if (!p.alive || !v.att(p)) continue; const d = p.d; if (d.engine) E.set(d.engine.kind, (E.get(d.engine.kind) ?? 0) + 1); if (d.jet) { const q = J.get(d.jet.kind) ?? { n: 0, on: 0 }; q.n++; q.on = Math.max(q.on, d.jet.spool ? p.spool : p.on ? 1 : 0); J.set(d.jet.kind, q); } if (d.prop) { const k = d.prop.up ? 'rotor' : d.prop.med; const q = P.get(k) ?? { n: 0, spin: 0 }; q.n++; q.spin = Math.max(q.spin, Math.abs(p.spool)); P.set(k, q); } if (d.wheel && p.touch) { tch++; sf = p.surf; slip = Math.max(slip, p.slip); } } const s = this.st; s.engines = v.fuel <= 0 && v.fuelMax > 0 && ![...E.keys()].some(k => !['mower', 'four', 'v8', 'diesel', 'steam'].includes(k)) ? [] : [...E].map(([kind, n]) => ({ kind, n })); s.jets = [...J].map(([kind, q]) => ({ kind, on: q.on, n: q.n })); s.props = [...P].map(([kind, q]) => ({ kind: kind as any, n: q.n, spin: clamp(q.spin) })); s.load = clamp(Math.abs(v.ctl.thr)); s.rpm = clamp(v.rpm); s.speed = v.speed; s.surface = sf; s.slip = clamp(slip); s.grounded = v.nWheel ? tch / v.nWheel : 0; s.damage = 1 - v.health; s.inWater = clamp(v.wetT); s.fuelLow = v.fuelMax > 0 && v.fuel / v.fuelMax < .12; return s; }
   private hearT = 0;
   private sound(dt: number) {
-    const c = this.gfx.cam, A = this.audio; V.set(0, 0, -1).applyQuaternion(c.quaternion); const v = this.v; A.listener(c.position.x, c.position.y, c.position.z, V.x, V.y, V.z, v?.vel.x ?? 0, v?.vel.y ?? 0, v?.vel.z ?? 0); if (this.mode === 'drive' && v && !this.paused) A.vehicle('me', this.soundState(v), v.pos.x, v.pos.y, v.pos.z, v.vel.x, v.vel.y, v.vel.z); else if (this.paused || this.mode !== 'drive') A.vehicle('me', null); this.hearT += dt; if (this.hearT > .1 && !this.paused) { this.hearT = 0; let n = 0; for (const o of this.ph.vehicles) if (o !== v && !o.empty && o.pos.distanceTo(c.position) < 110 && n++ < 5) A.vehicle('v' + o.id, { ...this.soundState(o) }, o.pos.x, o.pos.y, o.pos.z, o.vel.x, o.vel.y, o.vel.z); const p = this.pos(); const roof = this.indoor > .5 ? 1 : (this.ph.cast(c.position.x, c.position.y, c.position.z, 0, 1, 0, 16, 1) ? 1 : 0); this.roof += (roof - this.roof) * .25; A.room(this.roof); this.lensCap(); { const sd = this.gfx.sunDir(); this.gfx.eye = this.indoor > .1 ? 0 : this.roof; this.gfx.sunSeen = this.ph.cast(c.position.x, c.position.y, c.position.z, sd.x, sd.y, sd.z, 260, 1) ? 0 : 1; } if (this.mode !== 'load') A.ambience(this.hud.district(p.x, p.z), this.night(), this.gfx.rain, .4, this.indoor, this.gfx.uw); if (this.frames % 30 < 3) this.music(); } A.update(dt);
+    const c = this.gfx.cam, A = this.audio; V.set(0, 0, -1).applyQuaternion(c.quaternion); const v = this.v; A.listener(c.position.x, c.position.y, c.position.z, V.x, V.y, V.z, v?.vel.x ?? 0, v?.vel.y ?? 0, v?.vel.z ?? 0); if (this.mode === 'drive' && v && !this.paused) A.vehicle('me', this.cough(this.soundState(v)), v.pos.x, v.pos.y, v.pos.z, v.vel.x, v.vel.y, v.vel.z); else if (this.paused || this.mode !== 'drive') A.vehicle('me', null); this.hearT += dt; if (this.hearT > .1 && !this.paused) { this.hearT = 0; let n = 0; for (const o of this.ph.vehicles) if (o !== v && !o.empty && o.pos.distanceTo(c.position) < 110 && n++ < 5) A.vehicle('v' + o.id, { ...this.soundState(o) }, o.pos.x, o.pos.y, o.pos.z, o.vel.x, o.vel.y, o.vel.z); const p = this.pos(); const roof = this.indoor > .5 ? 1 : (this.ph.cast(c.position.x, c.position.y, c.position.z, 0, 1, 0, 16, 1) ? 1 : 0); this.roof += (roof - this.roof) * .25; A.room(this.roof); this.lensCap(); { const sd = this.gfx.sunDir(); this.gfx.eye = this.indoor > .1 ? 0 : this.roof; this.gfx.sunSeen = this.ph.cast(c.position.x, c.position.y, c.position.z, sd.x, sd.y, sd.z, 260, 1) ? 0 : 1; } if (this.mode !== 'load') A.ambience(this.hud.district(p.x, p.z), this.night(), this.gfx.rain, .4, this.indoor, this.gfx.uw); if (this.frames % 30 < 3) this.music(); } A.update(dt);
   }
   // ---------- money and things
   pay(n: number, why = '', at?: { x: number; y: number; z: number }) { n = Math.round(n); if (!n) return; this.s.volts = Math.max(0, this.s.volts + n); if (n > 0) this.s.st.earned += n; this.sfx(n > 0 ? 'ui_coin' : 'ui_deny'); this.hud.purse(n); if (why) this.ui.toast(`${n > 0 ? '+' : ''}${volts(n)} ${why}`, n > 0 ? 'gold' : 'bad', 2200); this.store.mark(); void at; }

@@ -9,16 +9,20 @@
     "dev": "node tools/build.mjs --serve",
     "check": "tsc --noEmit",
     "bots": "node tools/run.mjs bots/suite.ts",
-    "test": "node tools/run.mjs bots/smoke.ts && node tools/run.mjs bots/guard.ts && node tools/run.mjs bots/governor.ts"
+    "test": "node tools/run.mjs bots/smoke.ts && node tools/run.mjs bots/guard.ts && node tools/run.mjs bots/governor.ts && node tools/run.mjs bots/dial.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@fontsource/bungee": "^6.0.1",
     "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/michroma": "^6.0.1",
     "@fontsource/nunito": "^5.3.1",
+    "@fontsource/oleo-script": "^6.0.0",
     "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/righteous": "^6.0.0",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
     "esbuild": "^0.28.2",
