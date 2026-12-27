@@ -105,7 +105,7 @@ The shop can order a part one stage early for 20% more.
 | --- | --- | --- | --- | --- | --- |
 | **Jerrycan** | Ten litres of getting there. | Heavy when full, exciting when hit. | Fuel weighs something, so a full can is ballast that disappears as you drive. | 0 | yours from the start |
 | **Car Battery** | Charge for electric motors and gadgets. | Dense, dull, dies when zapped. | Low and heavy: the cheapest way to stop a tall build tipping. | 1 | shop, ϟ120 |
-| **Bladder-Buster Keg** | Forty-eight litres. Crosses the map and back. | A quarter of a tonne when full, and it goes up like a wedding. | Shoot off your own keg next to somebody else. | 2 | shop, ϟ320 |
+| **Bladder-Buster Keg** | Forty-eight litres. Crosses the map and back. | Heavier than two passengers when full, and it goes up like a wedding. | Shoot off your own keg next to somebody else. | 2 | shop, ϟ320 |
 | **Bottomless Fryer** | Turns engine heat into more fuel. You never quite run out. | Heavy, and it spits: catches fire easily. | Hold it upside down (briefly) to leave a grease slick. | 2 | won on "The Loop Nobody Leaves" (act 2) |
 | **Hamster Dynamo** | Makes charge from movement: braking, downhill, being towed. | Slows you slightly, all the time. | Get towed by somebody faster and arrive with a full battery. | 2 | found in a crate |
 | **Drop Tank** | Eighteen litres you can throw away. | Gone is gone, until the garage. | It is still full of whatever you did not use. Drop it on someone. | 3 | found in a crate |

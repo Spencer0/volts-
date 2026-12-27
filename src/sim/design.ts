@@ -53,7 +53,7 @@ export function autoOri(id: string, o: number, f: number): number { if (facesOf(
 export const partMass = (q: Placed) => { const d = PART[q.id]; return d.mass * (d.mats ? MAT[q.m ?? 'ply'].mass : 1); };
 export const partHp = (q: Placed) => { const d = PART[q.id]; return d.hp * (d.mats ? MAT[q.m ?? 'ply'].hp : 1); };
 export const partBuoy = (q: Placed) => { const d = PART[q.id]; return d.buoy * (d.mats ? MAT[q.m ?? 'ply'].buoy : 1); };
-export const DRIVER_KG = 40, PAX_KG = 45, FUEL_KG = 4;
+export const DRIVER_KG = 40, PAX_KG = 45, FUEL_KG = 2;
 
 export interface Stats {
   n: number; mass: number; kw: number; top: number; accel: number; grip: number; lift: number; hoverLift: number; buoy: number; strength: number; fuel: number; charge: number; range: number; dps: number; thrust: number; wheels: number; load: number; air: boolean; boat: boolean; armed: boolean; size: [number, number, number];

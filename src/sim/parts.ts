@@ -105,7 +105,7 @@ E('espresso', 'Espresso Boiler', [1, 2, 1], 90, 100, 640, 3, 'mission', 'Builds 
 
 const F = add('energy');
 F('jerry', 'Jerrycan', [1, 1, 1], 10, 40, 0, 0, 'start', 'Ten litres of getting there.', 'Heavy when full, exciting when hit.', 'Fuel weighs something, so a full can is ballast that disappears as you drive.', 'Jerry would like it back.', { fuel: 12 });
-F('keg', 'Bladder-Buster Keg', [2, 1, 2], 40, 90, 320, 2, 'pickup', 'Forty-eight litres. Crosses the map and back.', 'A quarter of a tonne when full, and it goes up like a wedding.', 'Shoot off your own keg next to somebody else.', 'Officially a "medium".', { fuel: 48, buoy: 120 });
+F('keg', 'Bladder-Buster Keg', [2, 1, 2], 40, 90, 320, 2, 'pickup', 'Forty-eight litres. Crosses the map and back.', 'Heavier than two passengers when full, and it goes up like a wedding.', 'Shoot off your own keg next to somebody else.', 'Officially a "medium".', { fuel: 48, buoy: 120 });
 F('droptank', 'Drop Tank', [1, 1, 2], 14, 30, 260, 3, 'crate', 'Eighteen litres you can throw away.', 'Gone is gone, until the garage.', 'It is still full of whatever you did not use. Drop it on someone.', 'Litter, but aerodynamic.', { fuel: 18, act: 'tap', util: { kind: 'drop', v: 1 } });
 F('battery', 'Car Battery', [1, 1, 1], 24, 60, 120, 1, 'shop', 'Charge for electric motors and gadgets.', 'Dense, dull, dies when zapped.', 'Low and heavy: the cheapest way to stop a tall build tipping.', 'Not yours. It was in a trolley.', { charge: 60 });
 F('powerwall', 'Garage Powerwall', [1, 2, 2], 120, 140, 860, 4, 'shop', 'Four batteries\' worth of charge in one slab.', 'It is a slab.', 'Heavy enough to be a keel, tough enough to be a door.', 'Saves the planet, one enormous vehicle at a time.', { charge: 320 });
