@@ -1,7 +1,8 @@
 /** Style Lab stages for wheels, buildings and light: a camera on something worth judging, and an hour slider. Everything is put back when the stage closes. */
+import { MarkerView } from '../render/markers';
 import { PickupView } from '../render/pickups';
 import * as T from 'three';
-import type { Game } from './game'; import { el, html } from './ui'; import { STAGES } from './lab'; import { GB, M } from '../render/kit'; import { uber } from '../render/material'; import { VehicleView } from '../render/vehicleView'; import { BLUE } from '../sim/blueprints'; import type { Item } from '../world/layout_core'; import type { Design } from '../sim/design';
+import { PAD, PADYAW, type Game } from './game'; import { el, html } from './ui'; import { STAGES } from './lab'; import { GB, M } from '../render/kit'; import { uber } from '../render/material'; import { VehicleView } from '../render/vehicleView'; import { BLUE } from '../sim/blueprints'; import type { Item } from '../world/layout_core'; import type { Design } from '../sim/design';
 type P3 = [number, number, number]; type Shot = { p: P3; l: P3; f: number; /** the view is under the workshop roof */ in?: boolean };
 /** turn the camera a little so the subject sits in the part of the screen the panel leaves free */
 function aside(s: Shot): Shot { const w = innerWidth, k = Math.min(374, w * .46) / w, dx = s.l[0] - s.p[0], dz = s.l[2] - s.p[2], L = Math.hypot(dx, s.l[1] - s.p[1], dz), h = Math.hypot(dx, dz) || 1, o = L * k * Math.tan(s.f * Math.PI / 360) * w / innerHeight; return { ...s, l: [s.l[0] + dz / h * o, s.l[1], s.l[2] - dx / h * o] }; }
@@ -77,5 +78,53 @@ STAGES.pickups = (g, box) => {
     preview.dispose();
     g.shotCam = previous.camera;
     g.under = previous.under;
+  };
+};
+
+/** the real workshop panels, around a small chooser. Opened from elsewhere, they are stood up for the look and taken down again. */
+STAGES.desk = g => {
+  // nothing that drives off, undoes or renames should be pressed from in here; the parts bin stays live to look through
+  const still = ['.form', '.note', '.tools', '.go'].map(q => g.bui.root.querySelector<HTMLElement>(q)!); for (const e of still) e.inert = true;
+  let down = () => { };
+  if (g.mode !== 'build') {
+    const C = g.cam, was = { s: g.shotCam, u: g.under, yaw: C.yaw, pitch: C.pitch, dist: C.dist, look: C.look.clone() };
+    g.b.open(g.design ?? g.scr.starter(), PAD, PADYAW); g.bui.show(true); g.shotCam = { p: [PAD.x + 5.5, PAD.y + 3.6, PAD.z - 5.5], l: [PAD.x, PAD.y + .6, PAD.z], f: 55 }; g.under = true;
+    down = () => { g.bui.show(false); g.b.close(); g.shotCam = was.s; g.under = was.u; C.yaw = was.yaw; C.pitch = was.pitch; C.dist = was.dist; C.look.copy(was.look); };
+  }
+  return () => { for (const e of still) e.inert = false; down(); };
+};
+
+// Use the same markers as free roam, independent of mission availability.
+STAGES.oddjobs = (g,box)=>{
+  const preview=new MarkerView(), previous={camera:g.shotCam,under:g.under};
+  const x=-262,z=74,y=g.ph.height(x,z)+.03;
+  const jobs=[{m:{kind:'side'},s:{x,y,z:z-6}},{m:{kind:'main'},s:{x,y,z:z+6}}];
+  g.gfx.scene.add(preview.group);
+  const singleJob=jobs.slice(0,1);
+  const row=el('div','labplay');
+  let shot=0;
+  const aim=()=>{
+    const width=Math.max(.25,(innerWidth-Math.min(374,innerWidth*.46))/innerHeight);
+    const d=shot===1?Math.max(9,8/width):Math.max(15,(shot===2?56:36)/width);
+    const at=shot===1?z-6:z;
+    g.shotCam=aside({p:[x+d,y+4+d*.22,at],l:[x,y+3.2,at],f:40});
+  };
+  ['Compare','Close up','Far away'].forEach((name,i)=>{
+    const b=html(i?'':'on',name,'button');
+    b.onclick=()=>{shot=i;aim();for(const item of row.children)item.classList.toggle('on',item===b);};
+    row.append(b);
+  });
+  box.append(row);
+  g.under=false;
+  aim();addEventListener('resize',aim);
+  let frame=0;
+  const tick=(t:number)=>{
+    preview.jobs(shot===1?singleJob:jobs,g.gfx.cam.position,t/1000);
+    frame=requestAnimationFrame(tick);
+  };
+  frame=requestAnimationFrame(tick);
+  return ()=>{
+    removeEventListener('resize',aim);cancelAnimationFrame(frame);
+    preview.dispose();g.shotCam=previous.camera;g.under=previous.under;
   };
 };

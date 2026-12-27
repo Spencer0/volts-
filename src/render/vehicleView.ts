@@ -11,6 +11,7 @@ import { Design, Placed, centre, PALETTE } from '../sim/design';
 import { Vehicle, PartRt, RIDE } from '../sim/vehicle';
 import { Character, CharId } from './characters';
 import { onStyle } from '../core/style';
+import { SEATY, SEATZ, seatOff } from '../sim/riders';
 
 const HEAD = `attribute float bone;uniform highp sampler2D uBones;varying vec4 vSt;vec4 Rx,Ry,Rz;`;
 const NORM = `{int b=int(bone+.5);ivec2 u=ivec2((b%64)*4,b/64);Rx=texelFetch(uBones,u,0);Ry=texelFetch(uBones,u+ivec2(1,0),0);Rz=texelFetch(uBones,u+ivec2(2,0),0);vSt=texelFetch(uBones,u+ivec2(3,0),0);objectNormal=normalize(vec3(dot(Rx.xyz,objectNormal),dot(Ry.xyz,objectNormal),dot(Rz.xyz,objectNormal)));}`;
@@ -46,7 +47,7 @@ export const pieceTris = (q: Placed) => piece(q).tris;
 interface NodeRt { part: number; n: AnimNode; bone: number; ang: number; prev: T.Quaternion }
 const ONES = new T.Vector3(1, 1, 1);
 export class VehicleView {
-  group = new T.Group(); solid!: T.Mesh; glass: T.Mesh | null = null; tex!: T.DataTexture; data!: Float32Array; nodes: NodeRt[] = []; pieces: Piece[] = []; mat: T.Material; gmat: T.Material; depth: T.Material; U: Record<string, any>; tris = 0; driver: Character | null = null; pax: Character[] = []; flash = new Float32Array(256); private hp: Float32Array = new Float32Array(256); t = Math.random() * 9; extra: T.Object3D | null = null; cen: T.Vector3[] = []; private seatOf = new Map<Character, PartRt>(); design!: Design; ghost = false; explode = 0; hideSet: Set<number> | null = null; mark = new Map<number, number>(); heat: number[] | null = null; pop = new Float32Array(256);
+  group = new T.Group(); solid!: T.Mesh; glass: T.Mesh | null = null; tex!: T.DataTexture; data!: Float32Array; nodes: NodeRt[] = []; pieces: Piece[] = []; mat: T.Material; gmat: T.Material; depth: T.Material; U: Record<string, any>; tris = 0; driver: Character | null = null; pax: Character[] = []; flash = new Float32Array(256); private hp: Float32Array = new Float32Array(256); t = Math.random() * 9; extra: T.Object3D | null = null; cen: T.Vector3[] = []; private seatOf = new Map<Character, PartRt>(); private placeOf = new Map<Character, number>(); design!: Design; ghost = false; explode = 0; hideSet: Set<number> | null = null; mark = new Map<number, number>(); heat: number[] | null = null; pop = new Float32Array(256);
   constructor(d: Design, public v: Vehicle | null = null, opt: { ghost?: boolean; driver?: CharId | null; pax?: CharId[] } = {}) {
     this.ghost = !!opt.ghost; this.U = { uBones: { value: null }, uPat: { value: 0 }, uPatC: { value: new T.Color(1, 1, 1) }, uGhost: { value: opt.ghost ? .55 : 0 }, uGhostC: { value: new T.Color(.3, 1, .4) }, uGhostMix: { value: .6 }, uXray: { value: 0 }, uHeatM: { value: 0 } };
     const fh = 'uniform float uPat,uGhost,uGhostMix,uXray,uHeatM;uniform vec3 uPatC,uGhostC;varying vec4 vSt;'; const mk = (tr: boolean) => { const m = uber({ sway: false, detail: .5, key: 'veh' + (tr ? 't' : ''), transparent: tr, depthWrite: !tr || !!opt.ghost, vertexHead: HEAD, normalBody: NORM, vertexBody: BODY, fragBody: FRAG, uniforms: this.U }); const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + fh); }; return m; };
@@ -54,6 +55,9 @@ export class VehicleView {
     this.off = onStyle('wheels', () => this.rewheel()); this.build(d); if (opt.driver !== null && v) { this.driver = new Character(opt.driver ?? 'player'); this.driver.wheel = false; this.driver.helm = this.helm(v.root); this.group.add(this.driver.group); this.seatOf.set(this.driver, v.root); }
     if (v && opt.pax) { const seats: PartRt[] = []; for (const p of v.parts) for (let i = 0; i < (p.d.seat?.pax ?? 0); i++) seats.push(p); opt.pax.forEach((id, i) => { if (!seats[i]) return; const c = new Character(id); c.wheel = false; this.pax.push(c); this.group.add(c.group); this.seatOf.set(c, seats[i]); }); }
   }
+  /** somebody climbs aboard: from now on the vehicle carries and poses them. Whoever handed them over still owns them. */
+  seat(c: Character, p: PartRt, k: number) { c.wheel = false; c.helm = null; this.group.add(c.group); this.seatOf.set(c, p); this.placeOf.set(c, k); }
+  unseat(c: Character) { if (!this.placeOf.delete(c)) return; this.seatOf.delete(c); c.group.removeFromParent(); }
   /** the seat's own steering wheel, seen from the driver's hips */
   private helm(p: PartRt) { const k = SEATK[p.d.id] ?? 1, at = v0.set(0, SEATY[p.d.id] ?? -.12, SEATZ[p.d.id] ?? .08); if (p.d.id === 'gunner') return { p: new T.Vector3(0, .075, -.3).sub(at), r: .25, tilt: 0, still: true }; const w = partMesh(p.d.id, 'ply').nodes.find(n => n.name === 'wheel' && n.anim === 'steer'); if (!w) return null; let r = 0; for (let i = 0; i < w.g.p.length; i += 3) r = Math.max(r, w.g.p[i]); return { p: new T.Vector3(...w.pivot).sub(at).divideScalar(k), r: (r - .026) / k, tilt: Math.asin(w.axis[1]) }; }
   private off: () => void;
@@ -111,8 +115,8 @@ export class VehicleView {
     this.tex.needsUpdate = true; this.folk(dt);
   }
   private folk(dt: number) {
-    const v = this.v!; for (const [c, p] of this.seatOf) { const G = v.grp[p.g]; if (G.dead || v.ejected && c === this.driver) { c.group.visible = false; continue; } c.group.visible = !this.hideFolk; m1.compose(v0.copy(p.c), ORI[p.q.o], ONES).premultiply(GM[p.g]); const n = c === this.driver ? 0 : this.pax.indexOf(c); const s = p.d.seat as any; const off = s?.pax > 1 ? ((n % s.pax) - (s.pax - 1) / 2) * p.hs.x * 2 / s.pax * .9 : 0; m2.makeTranslation(off, SEATY[p.d.id] ?? -.12, SEATZ[p.d.id] ?? .08); m1.multiply(m2); m1.decompose(c.group.position, c.group.quaternion, v1); c.group.scale.setScalar(SEATK[p.d.id] ?? 1);
-      const ax = v0.copy(v.vel).sub(this.lv); if (dt > 0) ax.divideScalar(dt); this.acc.lerp(ax.clampLength(0, 40), .12); if (c === this.driver) { c.steer = v.ctl.steer; c.speed = v.speed; } q0.copy(c.group.quaternion).invert(); c.lean.copy(this.acc).multiplyScalar(-.03).applyQuaternion(q0); const air = v.grounded < .05 && !v.flying && v.wetT <= 0 && v.airT > .5; const bad = v.wrecked || v.jolt > 14 || v.up.y < .1 || v.parts[0]?.fire > 0; this.fear = Math.max(0, this.fear - dt); if (bad) this.fear = 1.2; if (v.jolt > 9) this.fear = Math.max(this.fear, .7); if (this.joy > 0) this.joy -= dt; c.pose = this.joy > 0 ? 'cheer' : this.fear > .1 || (air && v.vel.y < -9) ? 'panic' : p.d.seat?.driver ? 'drive' : 'sit'; c.mood = this.joy > 0 ? 'happy' : this.fear > 0 || air ? 'scared' : v.speed > 24 ? 'happy' : 'neutral'; c.update(dt); }
+    const v = this.v!; for (const [c, p] of this.seatOf) { const G = v.grp[p.g]; if (G.dead || v.ejected && c === this.driver || this.placeOf.has(c) && !p.alive) { c.group.visible = false; continue; } c.group.visible = !this.hideFolk; m1.compose(v0.copy(p.c), ORI[p.q.o], ONES).premultiply(GM[p.g]); const off = seatOff(p, this.placeOf.get(c) ?? (c === this.driver ? 0 : this.pax.indexOf(c) % (p.d.seat?.pax || 1))); m2.makeTranslation(off, SEATY[p.d.id] ?? -.12, SEATZ[p.d.id] ?? .08); m1.multiply(m2); m1.decompose(c.group.position, c.group.quaternion, v1); c.group.scale.setScalar(SEATK[p.d.id] ?? 1);
+      const ax = v0.copy(v.vel).sub(this.lv); if (dt > 0) ax.divideScalar(dt); this.acc.lerp(ax.clampLength(0, 40), .12); if (c === this.driver) { c.steer = v.ctl.steer; c.speed = v.speed; } q0.copy(c.group.quaternion).invert(); c.lean.copy(this.acc).multiplyScalar(-.03).applyQuaternion(q0); const air = v.grounded < .05 && !v.flying && v.wetT <= 0 && v.airT > .5; const bad = v.wrecked || v.jolt > 14 || v.up.y < .1 || v.parts[0]?.fire > 0; this.fear = Math.max(0, this.fear - dt); if (bad) this.fear = 1.2; if (v.jolt > 9) this.fear = Math.max(this.fear, .7); if (this.joy > 0) this.joy -= dt; c.pose = this.joy > 0 ? 'cheer' : this.fear > .1 || (air && v.vel.y < -9) ? 'panic' : c === this.driver && p.d.seat?.driver ? 'drive' : 'sit'; c.mood = this.joy > 0 ? 'happy' : this.fear > 0 || air ? 'scared' : v.speed > 24 ? 'happy' : 'neutral'; c.update(dt); }
     this.lv.copy(v.vel);
   }
   private trim: Trim[] = []; private trimK = ''; private nx = 0; private nz = 0;
@@ -126,7 +130,6 @@ const GM: T.Matrix4[] = []; /** how far the moving side of a sliding joint has c
 function travel(v: Vehicle, p: PartRt) { const a = v.grp[p.g], b = v.grp[p.jg]; if (!b || b.dead || b.chunk !== a.chunk) return 0; TA.copy(p.c).applyQuaternion(b.q).add(b.p); TB.copy(p.c).applyQuaternion(a.q).add(a.p); return TA.sub(TB).length(); }
 const SC = new T.Vector3(1, 1, 1), TA = new T.Vector3(), TB = new T.Vector3(); const MID0 = new T.Vector3(); const UP = new T.Vector3(0, 1, 0), Q1 = new T.Quaternion();
 /** where the sitter's hips go, relative to the part's middle */
-export const SEATY: Record<string, number> = { fishbowl: -.35, recliner: -.02 }; export const SEATZ: Record<string, number> = { recliner: -.04 };
 /** sealed seats: the sitter is drawn a little smaller, so that the hat stays under the glass */
 const SEATK: Record<string, number> = { fishbowl: .66 };
 /** one rendered picture of a design, for blueprint cards. Returns a data URL. */

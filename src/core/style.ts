@@ -21,6 +21,13 @@ export const STYLES: StyleKind[] = [
     { id: 'atom', name: 'Atomic', note: 'Three tilted orbits with bright little satellites.' },
     { id: 'burst', name: 'Jackpot', note: 'A comic sunburst with a chunky ink outline and gold sparks.' },
     { id: 'mint', name: 'Mint ring', note: 'Original look. A soft glow and a pulsing mint circle.' }] },
+  { id: 'oddjobs', name: 'Odd Jobs', def: 'speech', hint: 'Compare the blue odd job with a gold story mission.', opts: [
+    { id: 'clipboard', name: 'To-do List', note: 'A tilting clipboard with one task left to tick off.' },
+    { id: 'toolbox', name: 'Fix It', note: 'A chunky toolbox with brass clasps and a white wrench.' },
+    { id: 'hotline', name: 'Hotline', note: 'A ringing phone with bright mint sound waves.' },
+    { id: 'letter', name: 'Air Mail', note: 'A winged envelope that swoops between beats.' },
+    { id: 'payday', name: 'Payday', note: 'A gold-edged Volts token rocking in the light.' },
+    { id: 'speech', name: 'Ask Around', note: 'A neon question mark inside a bouncing speech bubble.' }] },
   { id: 'effects', name: 'Effects', hint: 'Smoke, dust, sparks, fire, explosions, splashes, boost and confetti, going off in turn.', def: 'signal', opts: [
     { id: 'puffs', name: 'Puffs', note: 'As first made: soft round smoke.' },
     { id: 'comic', name: 'Comic book', note: 'Flat colour, thick ink outlines, speed lines, and the noise written out.' },
@@ -40,6 +47,12 @@ export const STYLES: StyleKind[] = [
     { id: 'story', name: 'Storybook', note: 'Timber frames, lattice windows, flower boxes, fat curved tiles and lanterns.' }, { id: 'lido', name: 'Seaside modern', note: 'Smooth white walls, ribbon windows, portholes, metal roofs and neon that lights at night.' }] },
   { id: 'light', name: 'Light', hint: 'Sun, sky, shade and colour.', def: 'neon', opts: [{ id: 'film', name: 'Golden hour', note: 'A low warm sun all day, long blue shadows and a little film grain.' }, { id: 'postcard', name: 'Postcard', note: 'As first made: bright, blue and sunny.' },
     { id: 'table', name: 'Tabletop', note: 'Like a model under a studio lamp: crisp, deep shade, the distance slightly out of focus.' }, { id: 'comic', name: 'Ink and paint', note: 'Two flat tones, black pen lines, printed dots in the shade.' }, { id: 'neon', name: 'Neon dusk', note: 'It is always nearly dark. Windows stay lit and the roads shine.' }, { id: 'pastel', name: 'Picture book', note: 'Thin washes of colour on paper with a pencil line.' }] },
+  { id: 'desk', name: 'Workshop panels', hint: 'The parts bin, readings and buttons, shown at their real size.', def: 'names', opts: [
+    { id: 'now', name: 'As it is', note: 'As first made: compact panels, small print.' },
+    { id: 'big', name: 'Bigger', note: 'Same layout, everything larger. The smallest print grows most.' },
+    { id: 'huge', name: 'Much bigger', note: 'Further again, if the window has room. Less view of the vehicle.' },
+    { id: 'names', name: 'Big names', note: 'One part to a row, with a large name beside its picture.' },
+    { id: 'plain', name: 'Clear print', note: 'A bit larger. No handwriting, no speckles, darker lettering.' }] },
 ];
 const pick: Record<string, string> = {}; const ears: Record<string, ((id: string) => void)[]> = {};
 export const kindOf = (k: string) => STYLES.find(s => s.id === k)!;

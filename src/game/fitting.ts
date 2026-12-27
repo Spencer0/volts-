@@ -1,3 +1,5 @@
+import { MarkerView } from '../render/markers';
+import { kindOf } from '../core/style';
 import * as T from 'three';
 import type { Game } from './game';
 import { Character,dressDriver,studioLight,studioScene } from '../render/characters';
@@ -9,7 +11,7 @@ import { VehicleView } from '../render/vehicleView';
 import { BLUE } from '../sim/blueprints';
 import css from './fitting.css';
 
-const slots=[...racks,'Cargo','Pit Fits'] as const;
+const slots=[...racks,'Cargo','Pit Fits','Odd Jobs'] as const;
 type Tab=typeof slots[number];
 const colors=(n:number)=>'#'+n.toString(16).padStart(6,'0');
 const sampleKey='pit-fits-sample-v2';
@@ -47,7 +49,12 @@ export function fittingRoom(g?:Game) {
   const ride=new T.Group();ride.add(car.group);
   scene.add(pivot);pivot.add(driver.group,gate,...gifts,road,ride);
   const original=g?.s.wearing??{};
-  let outfit:Lookbook=g?{...original}:sample(), tab:Tab=g?'Hats':'Outfits', kind:Freight='Timber', angle=-.28;
+  let outfit:Lookbook=g?{...original}:sample(), tab:Tab=g?'Hats':location.hash==='#jobs'?'Odd Jobs':'Outfits', kind:Freight='Timber', angle=-.28;
+  const markers=new MarkerView(), options=kindOf('oddjobs').opts;
+  const jobs=[{m:{kind:'side'},s:{x:-6,y:0,z:0}},{m:{kind:'main'},s:{x:6,y:0,z:0}}];
+  const defaultJob=options.find(o=>o.id===kindOf('oddjobs').def) ?? options[0];
+  let odd=defaultJob;
+  scene.add(markers.group);
   const cursors={Timber:0,Armored:0,Ice:0};
   const tools=['hammer','thaw'].map(id=>{
     const view=new VehicleView({name:id,parts:[{id,p:[0,0,0],o:0}]});
@@ -63,12 +70,13 @@ export function fittingRoom(g?:Game) {
   pivot.add(fire);
   const debris=new Fragments(pivot);
   let gearOnly=false,inspect=false,broken=false,zoom=false;
+  const singleJob=jobs.slice(0,1);
   let demo=-1, frame=0, last=0, closed=false, pose=0;
   function close(){
     if(closed)return;
     closed=true;
     cancelAnimationFrame(frame);
-    driver.dispose();car.dispose();tools.forEach(o=>o.view.dispose());
+    markers.dispose();driver.dispose();car.dispose();tools.forEach(o=>o.view.dispose());
     pivot.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();}});
     renderer.dispose();renderer.forceContextLoss();
     if(g){dressDriver(g.s.wearing);g.ui.close(root);}
@@ -90,7 +98,23 @@ export function fittingRoom(g?:Game) {
     nav.replaceChildren(...(g?racks:slots).map(s=>button(s,tab===s,()=>select(s))));
     choices.replaceChildren();
     const box=tab==='Cargo', shop=tab==='Pit Fits';
-    poseButton.hidden=box||shop;
+    const jobsTab=tab==='Odd Jobs';
+    root.classList.toggle('jobsTab',jobsTab);
+    find('h1').textContent=jobsTab?'Odd Jobs':g?'Changing room':'Pit Fits';
+    find('.action').textContent=jobsTab?'Copy pick':g?'Wear it':'Copy look';
+    find('.studio span').textContent=jobsTab?(zoom?'Odd job':'Odd job · Story'):'Drag to turn';
+    poseButton.hidden=box||shop||jobsTab;
+    if(jobsTab){
+      find('.zoom').hidden=false;
+      find('.zoom').textContent=zoom?'Compare':'Close up';
+      caption.textContent=odd.name+' · '+odd.note;
+      for(const [i,opt] of options.entries()){
+        const pick=button(opt.name,opt===odd,()=>{odd=opt;draw();});
+        pick.dataset.number=String(i+1);
+        choices.append(pick);
+      }
+      return;
+    }
     find('.zoom').hidden=box||shop;
     find('.zoom').textContent=zoom?'Full view':'Detail';
     if(box||shop){
@@ -138,14 +162,14 @@ export function fittingRoom(g?:Game) {
   }
   if(!g)find('.physics').onclick=()=>{location.hash='physics';};
   find('.exit').onclick=close;
-  find('.reset').onclick=()=>{outfit={};demo=-1;select(g?'Hats':'Outfits');};
+  find('.reset').onclick=()=>{if(tab==='Odd Jobs'){odd=defaultJob;select(tab);return;}outfit={};demo=-1;select(g?'Hats':'Outfits');};
   find('.action').onclick=async()=>{
     if(g){g.s.wearing={...outfit};g.store.flush();close();g.ui.toast('Outfit saved','good');return;}
-    const text='Roadunworthy · Pit Fits\n'+racks.map(r=>r+': '+(garment(outfit[r])?.name??'Original')).join('\n');
-    try {await navigator.clipboard.writeText(text);caption.textContent='Look copied. Paste it into chat.';}
+    const text=tab==='Odd Jobs'?'Odd Jobs: '+odd.name+' (oddjobs='+odd.id+')':'Roadunworthy · Pit Fits\n'+racks.map(r=>r+': '+(garment(outfit[r])?.name??'Original')).join('\n');
+    try {await navigator.clipboard.writeText(text);caption.textContent=tab==='Odd Jobs'?'Copied '+odd.name+'.':'Look copied. Paste it into chat.';}
     catch {window.prompt('Copy your look',text);}
   };
-  find('.zoom').onclick=()=>{zoom=!zoom;find('.zoom').textContent=zoom?'Full view':'Detail';};
+  find('.zoom').onclick=()=>{zoom=!zoom;if(tab==='Odd Jobs'){draw();return;}find('.zoom').textContent=zoom?'Full view':'Detail';};
   poseButton.onclick=()=>{
     pose=(pose+1)%3;driver.pose=(['idle','walk','drive'] as const)[pose];
     poseButton.textContent=['Walk','Drive','Stand'][pose];
@@ -161,6 +185,17 @@ export function fittingRoom(g?:Game) {
       if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)) renderer.setSize(w,h,false);
       const t=ms/1000,box=tab==='Cargo',shop=tab==='Pit Fits',driving=demo>=0;
       const f=driving?Math.min(1,(ms-demo)/1650):0;
+      markers.group.visible=tab==='Odd Jobs';
+      pivot.visible=!markers.group.visible;
+      if(markers.group.visible){
+        camera.aspect=w/h;
+        const x=zoom?-6:0, d=Math.max(zoom?9:18,(zoom?9:41)/camera.aspect);
+        camera.position.set(x,4+d*.22,d);camera.lookAt(x,zoom?3.87:3.1,0);camera.updateProjectionMatrix();
+        markers.jobs(zoom?singleJob:jobs,camera.position,t,odd.id);
+        studioLight(()=>renderer.render(scene,camera));
+        frame=requestAnimationFrame(tick);
+        return;
+      }
       pivot.rotation.y=driving?-1.02:angle+.09*Math.sin(t*1.5);
       driver.group.visible=!box&&!shop;
       driver.group.position.y=pose===2?.397:0;

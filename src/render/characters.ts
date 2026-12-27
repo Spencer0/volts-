@@ -8,7 +8,7 @@ import { B, BODY, Body, Sk, makeBones } from './characters_kit';
 import { CAST, Cast, Sec } from './characters_cast';
 import { LOOKS, Look } from './characters_looks';
 import { onStyle, style } from '../core/style';
-export type CharId = 'player' | 'odile' | 'constance' | 'gerald' | 'lorna' | 'desmond' | 'delia' | 'mab' | 'reg' | 'fern' | 'whit' | 'ramona' | 'nils' | 'bev' | 'otis' | 'pip' | 'dale' | 'goon';
+export type CharId = 'player' | 'odile' | 'constance' | 'gerald' | 'lorna' | 'desmond' | 'delia' | 'mab' | 'reg' | 'fern' | 'whit' | 'ramona' | 'nils' | 'bev' | 'otis' | 'pip' | 'dale' | 'goon' | 'pupil0' | 'pupil1' | 'pupil2' | 'pupil3' | 'pupil4' | 'pupil5';
 export type Pose = 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'sit' | 'drive' | 'carry' | 'climb' | 'push' | 'cheer' | 'panic' | 'talk' | 'swim' | 'wave' | 'shrug';
 export type Mood = 'neutral' | 'happy' | 'scared' | 'angry' | 'smug';
 export const CHAR_IDS = Object.keys(CAST) as CharId[];

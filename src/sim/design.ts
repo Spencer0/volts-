@@ -31,6 +31,8 @@ export function edges(d: Design, occ = occupancy(d)): Edge[] {
 export const movingFace = (d: PartDef): number => { const k = d.joint?.kind; if (!k || ['spring', 'gyro', 'detach', 'winch', 'dock'].includes(k)) return -1; return d.faces?.startsWith('+y') ? 2 : 5; };
 export const isJoint = (d: PartDef) => movingFace(d) >= 0;
 export interface Graph { edges: Edge[]; group: number[]; groups: number; root: number; loose: number[]; joints: { part: number; a: number; b: number }[]; adj: number[][] }
+/** places for somebody besides the driver: every seat holds one, a bench two. Parts that will be left behind do not count. */
+export function passengerRoom(d: Design) { const G = graph(d), loose = new Set(G.loose); return G.root < 0 ? 0 : d.parts.reduce((n, q, i) => { const s = PART[q.id].seat; return s && !loose.has(i) ? n + (s.pax || 1) - (i === G.root ? 1 : 0) : n; }, 0); }
 /** rigid groups separated by moving joints. root = the driver's seat. loose = parts not connected to the root. */
 export function graph(d: Design, E = edges(d)): Graph {
   const n = d.parts.length, par = d.parts.map((_, i) => i); const find = (i: number): number => par[i] === i ? i : par[i] = find(par[i]); const adj: number[][] = d.parts.map(() => []); const je: Edge[] = [];

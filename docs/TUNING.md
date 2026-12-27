@@ -38,7 +38,7 @@ Also: Pigeon 17 flies at 18 m, so fly or shoot; Amphibious Landing and The Plug 
 ## Changed by hand, with the reason (new value in brackets)
 
 - Medal times and scores: most jobs in acts 1-4 moved towards what the bots needed (gold about the best quarter). Bronze tightened where nearly everybody won: speedlimit, mediumdrink, trolleys, mattresses, flume, toll, boss_sprungs, geese, signs, backwards, ducks, couch, draingp, fiveparts.
-- schoolrun: three of six pupils are enough. burgers gives the bench, schoolrun the balloon (the bench is what you need BEFORE the school run).
+- schoolrun: needs six spare seats (commuter seats are free from the start, so it never waits for the bench from burgers). Pupils only ride in seats. Three delivered still wins, for when a seat breaks off. Boarding costs about 10 s, so par went up with it (b 210, s 115, g 76). The per-mission bot numbers below are from before this.
 - quarryclimb: rubble slower and rarer.
 - pedalos: nearer; a delivered pedalo is left alone by rope and hooks; a floating load is fended off the hull.
 - noengine, firstflight: medals fitted; firstflight rings bigger and lower. parasol now comes from the Sprungs, garagewing from firstflight, so copters exist when airlift does.
@@ -49,7 +49,6 @@ Also: Pigeon 17 flies at 18 m, so fly or shoot; Amphibious Landing and The Plug 
 ## Still open
 
 - dropoff: only things that hover. Planes are flown badly between houses by the bot driver; people may do better.
-- schoolrun: needs seats or sides. Only two kinds of car at stage 1 have them.
 - weight: the medal is about ballast. The bots needed a special builder for it.
 
 <!-- from bots/tune.ts -->
