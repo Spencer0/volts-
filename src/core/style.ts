@@ -43,14 +43,14 @@ export const STYLES: StyleKind[] = [
     { id: 'finger', name: 'Foam Finger', note: 'A giant foam hand, jabbing at the exact spot.' },
     { id: 'paint', name: 'Fresh Paint', note: 'Nearly all of it is on the road: a painted star, a turning hoop and four cones.' },
     { id: 'first', name: 'As first made', note: 'As first made: a gold diamond over a beam of light.' }] },
-  { id: 'carhud', name: 'Car HUD', row: 'Style', hint: 'Speed, fuel and warning lights. Pick a style and a position, then press the test buttons.', opts: [
+  { id: 'carhud', name: 'Car HUD', row: 'Style', def: 'arcade', hint: 'Speed, fuel and warning lights. Pick a style and a position, then press the test buttons.', opts: [
     { id: 'cruiser', name: 'Sunday Cruiser', note: 'A 1950s chrome dashboard with cream dials, fat red needles and glowing bulbs.' },
     { id: 'tuner', name: 'Street Tuner', note: 'A dark performance gauge with a lit arc, neon edges and a needle that snaps.' },
     { id: 'arcade', name: 'Arcade Cabinet', note: 'Enormous slanted numbers, and fuel that burns down like a fuse.' },
     { id: 'junk', name: 'Junk Drawer', note: 'An oven timer, a measuring jug, fridge magnets and sticky notes.' },
     { id: 'marker', name: 'Marker Pen', note: 'Wobbly ink that redraws itself and scribbles off the edge.' },
     { id: 'first', name: 'As first made', note: 'As first made: one white number and a few small bars.' }] },
-  { id: 'carpos', name: 'Car HUD position', row: 'Position', with: 'carhud', hint: '', opts: [
+  { id: 'carpos', name: 'Car HUD position', row: 'Position', with: 'carhud', def: 'corner', hint: '', opts: [
     { id: 'dash', name: 'Dashboard', note: 'A wide cluster along the bottom.' },
     { id: 'corner', name: 'Corner', note: 'Everything packed into the bottom right.' },
     { id: 'split', name: 'Split', note: 'Fuel and lights on one side, speed on the other.' },
